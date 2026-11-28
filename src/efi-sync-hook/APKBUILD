@@ -1,0 +1,26 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# efi-sync-hook — the APK COMMIT hook (dual-disk layouts) that mirrors
+# /boot/efi to /boot/efi2 after a kernel-package commit. SELF-GUARDING:
+# single-disk systems (no /boot/efi2) no-op silently — one package for
+# every layout (user decision 2026-11-28: no installer-written hooks).
+# GENERIC: matches any linux-* kernel commit; fixes the installer-written
+# copy-efi.sh dead-code pipeline (grep -qE | grep -q could never match).
+pkgname=efi-sync-hook
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS apk commit hook: rsync /boot/efi -> /boot/efi2 after kernel commits (dual-disk; self-guarding)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="rsync"
+makedepends=""
+source="copy-efi.sh"
+options="!check" # fires at apk commits on dual-disk layouts; the single-disk no-op is exercised by every standard proof
+
+package() {
+	install -Dm755 "$srcdir/copy-efi.sh" "$pkgdir/etc/apk/commit_hooks.d/copy-efi.sh"
+}
+sha512sums="
+18d25d972f125563e99527dfe6e1b9d40030a5b5d13aeefca76211f259dcc0d0cc42438dca35ee6001bd820952cea335b51fae3d54dd5fff8f6c02cf9c7715b3  copy-efi.sh
+"

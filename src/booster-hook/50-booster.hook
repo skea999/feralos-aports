@@ -26,7 +26,15 @@ cmdline="$(/usr/sbin/assemble-cmdline)" || true
 [ -n "${cmdline}" ] || { echo 'refusing: kernel cmdline is empty after fragment assembly; refusing to build the UKI (apk kernel hook)' >&2; exit 1; }
 output_dir="/boot/efi/Alpine"
 output_name="linux-${FLAVOR}.efi"
+# ROLLBACK: preserve the PREVIOUS UKI BEFORE building the new one — if the
+# new kernel is broken, the firmware file browser / an EFI boot entry can
+# boot linux-<flavor>-backup.efi = the last known-good generation. (The
+# copy used to run AFTER the build, which made backup.efi a useless copy
+# of the new kernel.) Rolling window of one generation.
 mkdir -p "${output_dir}"
+if [ -f "${output_dir}/${output_name}" ]; then
+    cp -af "${output_dir}/${output_name}" "${output_dir}/linux-${FLAVOR}-backup.efi"
+fi
 if [ -f /boot/amd-ucode.img ]; then
   efi-mkuki \
       -c "${cmdline}" \
@@ -47,9 +55,6 @@ else
       -o "${output_dir}/${output_name}" \
       "/boot/vmlinuz-${FLAVOR}" \
       "${tmpdir}/initramfs"
-fi
-if [ -f "${output_dir}/${output_name}" ]; then
-    cp -af "${output_dir}/${output_name}" "${output_dir}/linux-${FLAVOR}-backup.efi"
 fi
 mkdir -p "${output_dir}/../EFI/BOOT"
 cp -af "${output_dir}/${output_name}" "${output_dir}/../EFI/BOOT/BOOTX64.EFI"

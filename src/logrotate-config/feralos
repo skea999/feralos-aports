@@ -1,11 +1,17 @@
 # FeralOS generic rotation: EVERY log under /var/log (top level + one
-# dir level: dinit/, audit/, clamav/, btrbk/, incus/...). copytruncate is
-# universal-safe for every log holder (vector, auditd, fail2ban — fds stay
-# valid, no reload/restart); auditd also self-rotates via auditd.conf
-# (harmless overlap). Binary wtmp/btmp are excluded by the *.log glob.
-# New logs are covered automatically — nothing to maintain per file.
-/var/log/*.log /var/log/*/*.log {
+# dir level: dinit/, audit/, clamav/, btrbk/, incus/...) AND the suffix-less
+# /var/log/messages (vector's unrouted catch-all — the only non-.log file).
+# copytruncate is universal-safe for every log holder (vector, auditd,
+# fail2ban — fds stay valid, no reload/restart); auditd also self-rotates
+# via auditd.conf (harmless overlap). Binary wtmp/btmp are excluded by the
+# *.log glob. New logs are covered automatically — nothing to maintain per
+# file. SIZE-BASED ROTATION: maxsize + the hourly cron
+# (/etc/periodic/hourly/logrotate) rotate oversized logs WITHIN the day —
+# daily stays the schedule anchor, maxsize fires early when a log grows
+# past 20M (user request 2026-11-28: rotate also by size).
+/var/log/*.log /var/log/messages /var/log/*/*.log {
     daily
+    maxsize 20M
     rotate 14
     compress
     delaycompress

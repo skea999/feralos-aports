@@ -17,23 +17,26 @@
 # does not reach them; they stay inert (docs: docs/architecture/package-configs.md).
 pkgname=logrotate-config
 pkgver=0.1.0
-pkgrel=0
-pkgdesc="FeralOS logrotate policy (generic /var/log rule)"
+pkgrel=1
+pkgdesc="FeralOS logrotate policy (generic /var/log rule, maxsize rotation + hourly size check)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="logrotate"
 replaces="fail2ban"
 makedepends=""
-source="feralos fail2ban"
+source="feralos fail2ban hourly-logrotate"
 options="!check" # static config, exercised by every daily run
 
 package() {
 	install -Dm644 "$srcdir/feralos" "$pkgdir/etc/logrotate.d/feralos"
 	# comment-only stub: the generic rule already rotates fail2ban.log
 	install -Dm644 "$srcdir/fail2ban" "$pkgdir/etc/logrotate.d/fail2ban"
+	# hourly size check: maxsize rotates oversized logs within the day
+	install -Dm755 "$srcdir/hourly-logrotate" "$pkgdir/etc/periodic/hourly/logrotate"
 }
 sha512sums="
-563dff19dfb722ea89777d69a1a8567e3c99a6a43d10a05775f585fb4c8a0abc06b37a334f817f0559728dfcc90e5563f6c6f9d639a3eeef130ed773832afe89  feralos
+dcc874683f9ab996153f7c1cb2beb2a36923ac5b8608367452b39d4f466f7fad1a93a0761cc52603b078fb854df2709ee89f0160dc392ad411f63c9cf9e8c477  feralos
 e43a98f1610c2895b66a5274b64ae29e206f340a4e21d85185dd236d72660e1e6391cd81a1ad2b8517d3898c46bb418cc98e09ad3cf5559b1a9b35842f5ca64e  fail2ban
+b9a0338ee403de3d035e52ab669df2e1e53ea7cc402e99b75d351bbcdbc9116ba52e73f670619a9203496f7160edf19bc639253173fe010990b30bb17b4a15b6  hourly-logrotate
 "

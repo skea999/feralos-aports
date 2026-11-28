@@ -1,0 +1,7 @@
+#!/bin/sh
+# FeralOS size-based rotation: logrotate runs HOURLY (cronie) so the
+# maxsize threshold in /etc/logrotate.d/feralos rotates oversized logs
+# WITHIN the day — the daily run stays the schedule anchor; this run
+# rotates ONLY when maxsize is exceeded (the logrotate state file tracks
+# dates, so the daily rule never double-rotates).
+/usr/sbin/logrotate /etc/logrotate.conf

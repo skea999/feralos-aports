@@ -1,5 +1,7 @@
 # Vector configuration for FeralOS (vector-config package)
-# GENERIC 1:1 pattern — one glob source, one dedicated /var/log file.
+# EXCLUSIVE ROUTING (2026-11-28): every line lands in ONE file — the
+# facility sinks own their streams and the messages sink receives ONLY the
+# unrouted remainder (plus vector's internal_logs). No duplicates.
 # A new log producer = repeat the pattern (one source + one sink each).
 # Sources WITHOUT their files are inert (ignore_not_found: true — dinit
 # absent on OpenRC, incus not installed, no session runtime logs): the
@@ -75,15 +77,23 @@ transforms:
     inputs:
       - syslog
     condition: 'contains(to_string(.message) ?? "", "firewalld")'
+  # UNROUTED syslog lines (facility/content with NO dedicated file) — the
+  # ONLY stream the messages sink receives. Every routed line lands in its
+  # dedicated file ALONE: /var/log/messages no longer duplicates auth.log /
+  # daemon.log / kern.log / sudo.log / firewalld.log (user request
+  # 2026-11-28 — messages used to mirror the whole syslog stream).
+  unrouted_logs:
+    type: filter
+    inputs:
+      - syslog
+    condition: '!(.facility == "auth" || .facility == "authpriv") && .facility != "daemon" && .facility != "kern" && !contains(to_string(.message) ?? "", "firewalld")'
 
 sinks:
   messages:
     type: file
     inputs:
-      - syslog
+      - unrouted_logs
       - internal_logs
-      - dinit_services
-      - incus_logs
     path: "/var/log/messages"
     buffer:
       type: disk
@@ -146,6 +156,26 @@ sinks:
     encoding:
       codec: text
 
+  dinit_log:
+    type: file
+    inputs:
+      - dinit_services
+    path: "/var/log/dinit.log"
+    buffer:
+      type: disk
+      max_size: 268435488
+    encoding:
+      codec: text
+  incus_log:
+    type: file
+    inputs:
+      - incus_logs
+    path: "/var/log/incus.log"
+    buffer:
+      type: disk
+      max_size: 268435488
+    encoding:
+      codec: text
   user_session_log:
     type: file
     inputs:

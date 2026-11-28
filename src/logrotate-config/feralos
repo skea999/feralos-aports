@@ -9,7 +9,7 @@
 # (/etc/periodic/hourly/logrotate) rotate oversized logs WITHIN the day —
 # daily stays the schedule anchor, maxsize fires early when a log grows
 # past 20M (user request 2026-11-28: rotate also by size).
-/var/log/*.log /var/log/messages /var/log/*/*.log {
+/var/log/*.log /var/log/messages /var/log/dmesg /var/log/*/*.log {
     daily
     maxsize 20M
     rotate 14

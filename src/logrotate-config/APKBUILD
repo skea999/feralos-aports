@@ -17,7 +17,7 @@
 # does not reach them; they stay inert (docs: docs/architecture/package-configs.md).
 pkgname=logrotate-config
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS logrotate policy (generic /var/log rule, maxsize rotation + hourly size check)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"

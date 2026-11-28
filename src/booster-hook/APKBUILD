@@ -1,0 +1,30 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# booster-hook — the apk KERNEL HOOK (static, package content) that builds
+# the initramfs and assembles the UKI at every kernel install/upgrade:
+# booster build -> cmdline assembled LIVE from /etc/kernel/cmdline.d/*.conf
+# -> efi-mkuki into /boot/efi/Alpine/linux-<flavor>.efi (+ the fallback
+# BOOTX64.EFI and the /boot/efi2 mirror). CPU-AGNOSTIC: the microcode
+# branch tests the standard Alpine image paths (/boot/amd-ucode.img,
+# /boot/intel-ucode.img) and picks whichever exists — one hook for AMD and
+# Intel alike (user decision 2026-11-28: no installer-written hooks, no
+# rules-derived paths). The kernel FLAVOR stays runtime-driven ($1/$2 from
+# the apk kernel-hook invocation).
+pkgname=booster-hook
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS apk kernel hook: booster initramfs + UKI assembly (CPU-agnostic microcode detection)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="booster efi-mkuki"
+makedepends=""
+source="50-booster.hook"
+options="!check" # the hook runs at kernel install/upgrade — exercised by every harness proof
+
+package() {
+	install -Dm755 "$srcdir/50-booster.hook" "$pkgdir/etc/kernel-hooks.d/50-booster.hook"
+}
+sha512sums="
+ec941d71d8168e4fb4d61a5a17c1bea3284bd83d3a39567ab17526a536ebee3d773565a5f95a968404d8ac6f9c2764aa7c8670cb6f23fca9c2caa1fac1ed16b1  50-booster.hook
+"

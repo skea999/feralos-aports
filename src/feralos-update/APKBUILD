@@ -2,12 +2,12 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=feralos-update
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS system update: apk -> flatpak -> nix, best-effort phases (DMS updater + CLI)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="ISC"
-depends="sudo"
+depends="sudo-rs"  # sudo-rs PROVIDES the sudo command; real sudo CONFLICTS with it (cmd:sudo)
 makedepends=""
 source="feralos-update.sh"
 build() { return 0; }

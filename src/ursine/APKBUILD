@@ -50,6 +50,22 @@
 #     [--json]` (catalogue schema ursine.actions/1); man page extended.
 #   * 0.49.0: AppArmor profile backups go to /var/backups/ursine/apparmor,
 #     created by the daemon at run time (not a package directory).
+# v0.50.0 (wire protocol still v7; main now carries a -dev version between
+# tags, so a build from an untagged commit never reports a release number):
+#   * Five security-stack modules for the FeralOS complete-security family:
+#     auditd (status, rules, ausearch/aureport, read only), aide (baseline
+#     status, check, create/update the baseline), fail2ban (jails, ban/unban,
+#     owns /etc/fail2ban/jail.d/90-ursine.conf), tracee (status + detection
+#     events, read only), lynis (report + audit run). Their tools are NOT
+#     depends: each module is capability-gated and stays off until its tool
+#     is installed (complete-security-config pulls audit, aide, fail2ban +
+#     fail2ban-config, tracee, lynis).
+#   * New read actions system_identity and list_timezones, wallpaper_set
+#     (runs `wayle wallpaper set` as the session user), Wi-Fi network names
+#     on saved profiles, multi-word package searches, typed job failures,
+#     error code read_only, catalogue `writes_when`.
+#   * Packaging: man page extended, launcher entry keeps one main category;
+#     no new build depends, no new installed paths.
 #   * Service files (dinit unit, wrapper, conf, OpenRC initd) are unchanged
 #     upstream since 0.35.0; Cargo.toml still pins libcosmic rev 430f3d48.
 #   * rust-toolchain.toml asks for Rust 1.99.1 (rustup channel; abuild
@@ -62,7 +78,7 @@
 # by the FeralOS installer services map, never by the package itself
 # (post-install only creates the config/log dirs).
 #
-# check() runs the member set from 0.27.0 (unchanged through 0.49.0;
+# check() runs the member set from 0.27.0 (unchanged through 0.50.0;
 # -p list below): the
 # src/ursinectl integration tests (e2e/inprocess) are calibrated for
 # upstream's root CI container ("runs as root ... the same condition the
@@ -76,7 +92,7 @@
 # plus the -crt-static=off rustflag: dynamic musl, the GUI links
 # libxkbcommon dynamically).
 pkgname=ursine
-pkgver=0.49.0
+pkgver=0.50.0
 pkgrel=0
 pkgdesc="FeralOS control center: shadow-authenticated root daemon + libcosmic GUI client"
 url="https://github.com/skea999/ursine"
@@ -225,7 +241,7 @@ package() {
 }
 
 sha512sums="
-644b385130bc61e4d58743110170fd75fc3d4461863ead3e180abc1e4c0b851dd24239b3b6eeee0644d2a06ba57c97e341a4eb170fc2a4b0f4b1b3fabe7e909f  ursine-v0.49.0.tar.gz
+d001e7137a07583676d4b06f9ffd578f2ee7237d02743f73dc7ec4094680ea4e7a86b48ccaf6f84e4e0f22a823b6d10ec86bb0c4a1b70d0854efa0e57458fe0c  ursine-v0.50.0.tar.gz
 076dcc24d4a86ffb207668b08b1c908a2b8e874f9702293c7dd618a0c70753971fd82ef36e55cfa133cce243540a4a7fd02281bb17992778d4c1d9f7f58d67be  ursined.dinit
 0c579b35c886812e935848b66bb9951945e4cf13025ad52175ded5329ad4f3590f0980e2e111a3ede85dac7824eddeffc5ade5ae2140d2da99528fb21e36c705  ursined.script
 c00cac245ceb52886690e0c139f086c0fe4367b75dd5b9abd200701631f32ae56b7b682d247910c0fd32f2ad7fe51e9d30e7c7a08f581eb985a45acafee8ca9b  ursined.conf

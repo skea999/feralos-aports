@@ -13,7 +13,7 @@ source="feralos-update.sh"
 build() { return 0; }
 check() { return 0; }
 package() {
-	install -Dm755 "$srcdir/feralos-update.sh" "$pkgdir/usr/local/bin/feralos-update"
+	install -Dm755 "$srcdir/feralos-update.sh" "$pkgdir/usr/bin/feralos-update"
 }
 sha512sums="
 05287d479f9c8e725cd166886e6b7f06fd7c7ee2e92faa92691956b81f95fabb139f77a4e0eeb9fc66224228bae2f9a7728613cbbc8f6ede214fb87debd81aeb  feralos-update.sh

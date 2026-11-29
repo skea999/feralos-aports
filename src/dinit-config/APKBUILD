@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=dinit-config
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS dinit glue: conventional reboot/soft-reboot wrappers + elogind shutdown bridge"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -23,6 +23,13 @@ package() {
 	# wrappers MUST exec the prefixed binaries explicitly.
 	install -Dm755 "$srcdir/reboot.sh" "$pkgdir/usr/bin/reboot"
 	install -Dm755 "$srcdir/soft-reboot.sh" "$pkgdir/usr/bin/soft-reboot"
+	# poweroff/halt/shutdown: PLAIN SYMLINKS (installer parity) — the
+	# helpers derive the action from base_name(argv[0]): "poweroff" and
+	# "halt" match no prefixed name and take the default power-down path;
+	# "shutdown" matches "dinit-shutdown".
+	ln -sf /usr/sbin/dinit-poweroff "$pkgdir/usr/bin/poweroff"
+	ln -sf /usr/sbin/dinit-halt "$pkgdir/usr/bin/halt"
+	ln -sf /usr/sbin/dinit-shutdown "$pkgdir/usr/bin/shutdown"
 	install -Dm755 "$srcdir/50-feralos-dinit.sh" \
 		"$pkgdir/etc/elogind/system-shutdown/50-feralos-dinit.sh"
 }

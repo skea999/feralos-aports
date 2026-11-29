@@ -1,0 +1,32 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+pkgname=dinit-config
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="FeralOS dinit glue: conventional reboot/soft-reboot wrappers + elogind shutdown bridge"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="ISC"
+depends="dinit-shutdown"
+makedepends=""
+source="reboot.sh
+	soft-reboot.sh
+	hooks/50-feralos-dinit.sh"
+build() { return 0; }
+check() { return 0; }
+package() {
+	# /usr/bin precedes /sbin in PATH -> these shadow the busybox applets,
+	# which dinit cannot use (busybox poweroff sends SIGUSR2 — dinit ignores
+	# it). The helpers derive the action from the invocation name: a
+	# "reboot"-named link matches neither "dinit-reboot" nor
+	# "dinit-soft-reboot" and would power down instead of rebooting, so the
+	# wrappers MUST exec the prefixed binaries explicitly.
+	install -Dm755 "$srcdir/reboot.sh" "$pkgdir/usr/bin/reboot"
+	install -Dm755 "$srcdir/soft-reboot.sh" "$pkgdir/usr/bin/soft-reboot"
+	install -Dm755 "$srcdir/hooks/50-feralos-dinit.sh" \
+		"$pkgdir/etc/elogind/system-shutdown/50-feralos-dinit.sh"
+}
+sha512sums="
+24efedcdb5b356702d062860d0afb33a6458d45d9e61b4328b78c401300da4d93a55f66f07f673978d586ab53edc084e8b9a4d89fc4cba68973c4b0cc65f88b8  reboot.sh
+32762e9a23206904134b4420da010b0b27d797cde9db3491d901e3eb8a3aaef536799f75cbd6c926cf195c48b74b5145ceb96f41ebc938da3824b70f728a398c  soft-reboot.sh
+f226512ce08714507165d2be949a42cb83812eafd33fb8944041c42fca3140b8be957114f3ede3c123eb56ea9c8d4e2aaec8bf19760b02b76814ec932dfcff71  hooks/50-feralos-dinit.sh"

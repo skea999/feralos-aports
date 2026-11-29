@@ -1,0 +1,20 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+pkgname=feralos-update
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="FeralOS system update: apk -> flatpak -> nix, best-effort phases (DMS updater + CLI)"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="ISC"
+depends="sudo"
+makedepends=""
+source="feralos-update.sh"
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm755 "$srcdir/feralos-update.sh" "$pkgdir/usr/local/bin/feralos-update"
+}
+sha512sums="
+05287d479f9c8e725cd166886e6b7f06fd7c7ee2e92faa92691956b81f95fabb139f77a4e0eeb9fc66224228bae2f9a7728613cbbc8f6ede214fb87debd81aeb  feralos-update.sh
+"

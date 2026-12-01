@@ -85,6 +85,28 @@ echo "$(date '+%F %T') niri session started"
 for s in wayle.user veila.user polkit-agent.user wayvnc.user stasis.user; do
     [ -f "/etc/dinit.d/user/$s" ] && dinitctl --user start "$s"
 done
+# Wayle wallpaper: the shell owns the awww engine (engine-enabled defaults
+# true — the wayle-wallpaper service spawns awww-daemon itself when it
+# mounts; awww ships the binaries in PATH). Seed the FeralOS default ONCE
+# per user home (marker in ~/.config/wayle): apk updates replace THIS
+# script but never re-impose the default — the marker lives in the user's
+# home. Retry while the shell's D-Bus service settles; the marker is
+# created ONLY on success, so a failed login retries next login.
+wallpaper="/usr/share/wallpapers/feralos-default.png"
+marker="$HOME/.config/wayle/.wallpaper-seeded"
+if [ -f "$wallpaper" ] && [ ! -f "$marker" ]; then
+    i=0
+    while [ "$i" -lt 15 ]; do
+        if wayle wallpaper set "$wallpaper" >/dev/null 2>&1; then
+            mkdir -p "$(dirname "$marker")" 2>/dev/null || :
+            : > "$marker"
+            echo "$(date '+%F %T') wayle-session: default wallpaper seeded"
+            break
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+fi
 
 if hash dinit-monitor >/dev/null 2>&1; then
     # Upstream mechanism: watch the niri service; when it stops or fails,

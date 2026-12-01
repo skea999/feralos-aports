@@ -13,18 +13,22 @@
 # niri-session mechanism this script mirrors.
 #
 # This package owns the niriWayle wayland-session entry (wayle itself
-# deliberately ships none). stasis = idle orchestrator (its own package);
+# deliberately ships none). awww = the wallpaper engine binaries the wayle
+# wallpaper service spawns (engine-enabled defaults true); the session
+# script seeds the FeralOS default wallpaper once per user home
+# (marker ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose
+# it; the daemon restores the user choice from its cache at startup). stasis = idle orchestrator (its own package);
 # veila.user runs through the veilad-session env wrapper (WAYLAND_DISPLAY/
 # NIRI_SOCKET resolution — upstream's veilad.service PassEnvironment's the
 # same variables).
 pkgname=wayle-session
 pkgver=0.1.0
-pkgrel=11
+pkgrel=12
 pkgdesc="Wayle session — niri compositor + Wayle shell session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
-depends="niri-user-dinit wayle veila raffi stasis dinit"
+depends="niri-user-dinit wayle veila raffi stasis dinit awww"
 makedepends=""
 # polkit-agent.user / wayvnc.user are started existence-filtered by the
 # session script; they ship with polkit-agent-user-dinit / wayvnc and stay

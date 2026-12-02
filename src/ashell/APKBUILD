@@ -7,12 +7,12 @@
 # Config: ~/.config/ashell/config.toml (hot-reload; zero-config ready).
 pkgname=ashell
 pkgver=0.12.1
-pkgrel=1
+pkgrel=2
 pkgdesc="A ready to go status bar for Wayland compositors (niri/Hyprland)"
 url="https://github.com/MalpenZibo/ashell"
 arch="all"
 license="MIT"
-makedepends="cargo pkgconf"
+makedepends="cargo pkgconf pipewire-dev"
 options="!check"
 source="https://github.com/MalpenZibo/ashell/archive/refs/tags/$pkgver/ashell-$pkgver.tar.gz"
 prepare() {

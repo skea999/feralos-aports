@@ -83,7 +83,7 @@ echo "$(date '+%F %T') niri session started"
 # greeter session runs greeter.sh (niri -- regreet), never this script,
 # so the greeter never gets ashell/veila/wayvnc/polkit-agent/stasis.
 # Existence-filtered.
-for s in ashell.user veila.user polkit-agent.user wayvnc.user stasis.user; do
+for s in ashell.user veila-ashell.user polkit-agent.user wayvnc.user stasis.user; do
     [ -f "/etc/dinit.d/user/$s" ] && dinitctl --user start "$s"
 done
 fi

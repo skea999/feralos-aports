@@ -7,12 +7,12 @@
 # Config: ~/.config/ashell/config.toml (hot-reload; zero-config ready).
 pkgname=ashell
 pkgver=0.12.1
-pkgrel=7
+pkgrel=8
 pkgdesc="A ready to go status bar for Wayland compositors (niri/Hyprland)"
 url="https://github.com/MalpenZibo/ashell"
 arch="all"
 license="MIT"
-makedepends="cargo pkgconf pipewire-dev clang22-libclang eudev-dev libxkbcommon-dev libpulse-dev"  # libpulse-dev: the audio module links libpulse.so.0 (the runtime lib = the auto so: dep on the target)  # clang22-libclang: the libspa-sys bindgen; eudev-dev: libudev-sys; libxkbcommon-dev: the smithay-client-toolkit xkbcommon probe
+makedepends="cargo pkgconf pipewire-dev clang22-libclang eudev-dev libxkbcommon-dev pulseaudio-dev"  # libpulse-dev: the audio module links libpulse.so.0 (the runtime lib = the auto so: dep on the target)  # clang22-libclang: the libspa-sys bindgen; eudev-dev: libudev-sys; libxkbcommon-dev: the smithay-client-toolkit xkbcommon probe
 options="!check"
 source="https://github.com/MalpenZibo/ashell/archive/refs/tags/$pkgver/ashell-$pkgver.tar.gz"
 prepare() {

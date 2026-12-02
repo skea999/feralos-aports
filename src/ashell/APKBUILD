@@ -14,7 +14,7 @@ arch="all"
 license="MIT"
 makedepends="cargo pkgconf"
 options="!check"
-source="https://github.com/MalpenZibo/ashell/archive/refs/tags/v$pkgver/ashell-$pkgver.tar.gz"
+source="https://github.com/MalpenZibo/ashell/archive/refs/tags/$pkgver/ashell-$pkgver.tar.gz"
 prepare() {
 	default_prepare
 	cargo fetch --target="$CTARGET" --locked

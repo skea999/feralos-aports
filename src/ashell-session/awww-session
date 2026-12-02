@@ -1,0 +1,25 @@
+#!/bin/sh
+# awww wallpaper launcher: resolve the compositor wayland socket
+# (guaranteed by the wait-wayland.user dependency), export it, start the
+# daemon (it restores the last wallpaper from the user cache at startup),
+# then seed the FeralOS default ONCE per user home (marker
+# ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose it).
+# The wrapper holds the daemon for the session lifetime (dinit
+# type=process supervision).
+for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+    [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
+done
+export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
+awww-daemon &
+sleep 1
+if [ -f /usr/share/wallpapers/feralos-default.png ] && [ ! -f "$HOME/.config/wayle/.wallpaper-seeded" ]; then
+    i=0
+    until awww img /usr/share/wallpapers/feralos-default.png >/dev/null 2>&1; do
+        i=$((i + 1))
+        [ "$i" -ge 15 ] && break
+        sleep 1
+    done
+    mkdir -p "$HOME/.config/wayle" 2>/dev/null || :
+    : > "$HOME/.config/wayle/.wallpaper-seeded"
+fi
+wait

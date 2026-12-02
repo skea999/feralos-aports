@@ -27,5 +27,5 @@ package() {
 	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 sha512sums="
-b6f13d5daa2b4a1db8e6f4b1f14d075f05a935c0f6be1da78cb47a6b44a6cf4e57923ea6191ec8795c5b0f77c9c0a05e6a2f21a6a2f74b8da1ab34a5a96c37f35  ashell-0.12.1.tar.gz
+9cfebff5255d5eb688d69213361f6123f5c02274e6271e9c4ff337eb4862db9d3d099b2fcf8c4d03def57a188a1615c50308195cc68d2da64caa1d1b87008488  ashell-0.12.1.tar.gz
 "

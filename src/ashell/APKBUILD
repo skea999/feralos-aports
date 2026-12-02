@@ -1,0 +1,31 @@
+# Maintainer: FeralOS <dev@feralos.org>
+# ashell: the MalpenZibo status bar for Wayland compositors (niri/Hyprland
+# native support). Absent from Alpine (checked 2026-12). Rust/cargo
+# package (matugen/wayle pattern: fetch --locked + build --frozen).
+# iced_layershell = a git dep pinned by Cargo.lock — cargo fetch resolves
+# it (network available at build time in CI).
+# Config: ~/.config/ashell/config.toml (hot-reload; zero-config ready).
+pkgname=ashell
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="A ready to go status bar for Wayland compositors (niri/Hyprland)"
+url="https://github.com/MalpenZibo/ashell"
+arch="all"
+license="MIT"
+makedepends="cargo pkgconf"
+options="!check"
+source="https://github.com/MalpenZibo/ashell/archive/refs/tags/v$pkgver/ashell-$pkgver.tar.gz"
+prepare() {
+	default_prepare
+	cargo fetch --target="$CTARGET" --locked
+}
+build() {
+	cargo build --frozen --release
+}
+package() {
+	install -Dm755 target/release/ashell -t "$pkgdir"/usr/bin/
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+sha512sums="
+b6f13d5daa2b4a1db8e6f4b1f14d075f05a935c0f6be1da78cb47a6b44a6cf4e57923ea6191ec8795c5b0f77c9c0a05e6a2f21a6a2f74b8da1ab34a5a96c37f35  ashell-0.12.1.tar.gz
+"

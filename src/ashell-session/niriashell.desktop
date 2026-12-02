@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=niriAshell
+Comment=FeralOS niri + Ashell session
+Exec=/usr/bin/ashell-session
+Type=Application
+DesktopNames=niriAshell;niri;

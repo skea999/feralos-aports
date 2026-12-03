@@ -23,7 +23,7 @@
 # same variables).
 pkgname=wayle-session
 pkgver=0.1.0
-pkgrel=16
+pkgrel=17
 pkgdesc="Wayle session — niri compositor + Wayle shell session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -43,8 +43,6 @@ package() {
 	install -Dm644 "$srcdir/wayle.user" "$pkgdir/etc/dinit.d/user/wayle.user"
 	install -Dm755 "$srcdir/wayle-shell-session" \
 		"$pkgdir/etc/dinit.d/user/scripts/wayle-shell-session"
-	install -Dm755 "$srcdir/veilad-session" \
-		"$pkgdir/etc/dinit.d/user/scripts/veilad-session"
 	install -Dm644 "$srcdir/niriwayle.desktop" \
 		"$pkgdir/usr/share/wayland-sessions/niriwayle.desktop"
 }

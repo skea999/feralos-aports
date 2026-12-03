@@ -1,8 +1,8 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=3
-pkgdesc="FeralOS Ashell session config: skel config.toml + the niri static base + the greeter script"
+pkgrel=4
+pkgdesc="FeralOS Ashell session config: skel config.toml (zero-config ready, hot-reload)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
@@ -16,8 +16,6 @@ package() {
 	install -m644 "$srcdir/config.toml" "$pkgdir/etc/skel/.config/ashell/config.toml"
 	# niri static base (DE-agnostic — shared shape with wayle-config):
 	# prefer-no-csd, env, xwayland-satellite, the full binds set.
-	install -d "$pkgdir/usr/share/ashell/niri"
-	install -m644 "$srcdir/niri-base.kdl" "$pkgdir/usr/share/ashell/niri/base.kdl"
 }
 sha512sums="
 63bd4316702e66241b5fdd5f56c7b9c1dcebc3748fc8355cefb903892a45e5c294f1556401fed76b90cf1113fede5992b2d4e5bb2127ca284acc9720718de913  config.toml"

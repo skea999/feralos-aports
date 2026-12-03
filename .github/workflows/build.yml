@@ -410,9 +410,13 @@ jobs:
           # names, and gnome-keyring vs oo7-server on the secrets activation
           # file. dolphin-user-dinit (kde set) conflicts with
           # nautilus-user-dinit (niri set) on org.freedesktop.FileManager1.
-          # The build job smoke-installs each variant standalone;
-          # here (one simulated machine) we install the remaining packages.
-          skip_pkgs="incus-dinit incus-feature-agent-dinit incus-feature-user-dinit polkit-elogind-dinit gnome-keyring-user-dinit dolphin-user-dinit"
+          # greetd-wayle-config + greetd-dux-config + wayle-config + dms-config:
+          # the niriAshell chain = the FLAGSHIP (kept); the three greetd-*-config
+          # all ship /etc/greetd/config.toml and the DE config packages pull
+          # theirs as a dependency — one simulated machine installs exactly one
+          # DE chain. The build job smoke-installs each variant standalone;
+          # here we install the remaining packages.
+          skip_pkgs="incus-dinit incus-feature-agent-dinit incus-feature-user-dinit polkit-elogind-dinit gnome-keyring-user-dinit dolphin-user-dinit" greetd-wayle-config greetd-dux-config wayle-config dms-config
           for d in src/*/APKBUILD; do
             pkg=$(basename "$(dirname "$d")")
             [ "$pkg" = feralos-keyring ] && continue

@@ -1,0 +1,27 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# awww-session: the awww wallpaper USER DINIT chain as ONE package
+# (the 2026-12-03 dedup — issue feralos#16). The wrapper resolves the
+# compositor wayland socket (wait-wayland.user gate), starts awww-daemon
+# and seeds the FeralOS default ONCE per user home (marker
+# ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose it).
+pkgname=awww-session
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="awww wallpaper session chain — the user dinit unit + the launcher wrapper (DE-agnostic)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="MIT"
+depends="awww dinit"
+makedepends=""
+source="awww.user awww-session"
+options="!check"
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm644 "$srcdir/awww.user" "$pkgdir/etc/dinit.d/user/awww.user"
+	install -Dm755 "$srcdir/awww-session" "$pkgdir/etc/dinit.d/user/scripts/awww-session"
+}
+sha512sums="
+8db0c8325745bb948e6cb65f090955441e4ab6d5810998be32ff5e0ade7ce5c947e50c8e94dbad6df285400cedef69f7675cb02bf7c0e469d0f3d5e8c04ada23  awww.user
+3fc2602aa6a385c3859da9be3d2646a011918263381ee6822988b9d2e34a495b5fddeac2fcab7507cfd9e2eb89d722b9804f2a535b41baa7c26ff4093e30bed5  awww-session"

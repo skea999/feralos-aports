@@ -23,17 +23,17 @@
 # same variables).
 pkgname=wayle-session
 pkgver=0.1.0
-pkgrel=14
+pkgrel=16
 pkgdesc="Wayle session — niri compositor + Wayle shell session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
-depends="niri-user-dinit wayle veila raffi stasis dinit awww"
+depends="niri-user-dinit wayle veila-session raffi stasis dinit awww"
 makedepends=""
 # polkit-agent.user / wayvnc.user are started existence-filtered by the
 # session script; they ship with polkit-agent-user-dinit / wayvnc and stay
 # optional here (same posture as the niri/DMS stack).
-source="wayle-session wayle.user veila.user veilad-session niriwayle.desktop wayle-shell-session"
+source="wayle-session wayle.user niriwayle.desktop wayle-shell-session"
 
 build() { return 0; }
 check() { return 0; }
@@ -43,7 +43,6 @@ package() {
 	install -Dm644 "$srcdir/wayle.user" "$pkgdir/etc/dinit.d/user/wayle.user"
 	install -Dm755 "$srcdir/wayle-shell-session" \
 		"$pkgdir/etc/dinit.d/user/scripts/wayle-shell-session"
-	install -Dm644 "$srcdir/veila.user" "$pkgdir/etc/dinit.d/user/veila.user"
 	install -Dm755 "$srcdir/veilad-session" \
 		"$pkgdir/etc/dinit.d/user/scripts/veilad-session"
 	install -Dm644 "$srcdir/niriwayle.desktop" \
@@ -51,9 +50,7 @@ package() {
 }
 
 sha512sums="
-5d259fab91101918faf5c7ca51130350b4fd8f2443699e07615bc9bb8f31622f4eb40afaa3ca856b8fca3544f4100e7af02932bb188764893eb7a9a3cd3cd3b4  wayle-session
+9a990b0b1a6bc57a0dc341779b1a5a2f5a615aa2647afe9881a5d68400f09f278411d6bf2944c5b72c852a8b83c53ed7f5f641c4050c3be06fbfc0706db5194a  wayle-session
 d98bbe2bdaee23605c1132f892b5a20617ab144704f1f52cbcfb141d085678a320b22afd5d49274f115b7cfc1204621cc3e5ddb48d75dc557941db525ea063b8  wayle.user
-d221db1fa5dda9e065ba6fc505b9a845c97a46ecd67d7ea3646023aaeb6caacbfc4c19566e0661ed25e9fbd2c4be7c36e4e6c7badf0d8849a574fd723352964c  veila.user
-81731434a6a1f243f924103d31112fda0d466cd9e81cd09c91904b9f458de786ed3b5ab77cf99654c34525c7949322f0bb888f7de74f2207879236e6c4b49817  veilad-session
 457b41e0639ae4a101ec81391eddd7c4a1ef54e07905597742dcf9013da5986700f5dd19c8f8a01bb52aee75a581838bb3f4d28bc93a6a87a791553ac63c198b  niriwayle.desktop
 2a293ab0bf24af15d9d939d9e516a97b9758105a682abd2a7e249dc8c0d27d0a426825b306724b16da065815947670647530862467313b7127ee0e33090b614b  wayle-shell-session"

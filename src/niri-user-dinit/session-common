@@ -1,0 +1,70 @@
+#!/bin/sh
+# session-common.sh — the SHARED session launcher library, sourced by the
+# niri-family DE session launchers (wayle-session, ashell-session; 2026-12-03
+# dedup: the three launchers were ~90% identical copies and the drift
+# already bit once — the ashell-session double-file bug, run
+# 2026-12-02T23-48-56Z). Shipped by niri-user-dinit (every niri-family
+# session package depends on it). All functions echo timestamped milestones
+# to stdout — the launcher redirects them into its /var/log session log.
+
+# Wait for turnstiled's async user-dinit spawn (up to 15s). Probe =
+# dinitctl list (proves the control path answers, unlike a bare process
+# check). Returns non-zero when no user dinit ever appeared — the caller
+# falls back to bare `exec niri --session`.
+session_wait_user_dinit() {
+    i=0
+    while [ "$i" -lt 30 ]; do
+        dinitctl --user list >/dev/null 2>&1 && break
+        sleep 0.5
+        i=$((i + 1))
+    done
+    echo "$(date '+%F %T') user dinit ready (waited $((i / 2))s)"
+    pgrep -u "$(id -u)" dinit >/dev/null 2>&1
+}
+
+# The niri user service already runs (a previous session never cleaned up).
+session_niri_already_running() {
+    dinitctl --quiet --user is-started niri >/dev/null 2>&1
+}
+
+# Import the login manager environment into dinit (upstream mechanism):
+# turnstiled exports a seatless pseudo session, the REAL seated session env
+# from greetd must win so niri can open the session. dbus already-started
+# gets its environment updated too.
+session_import_env() {
+    awk 'BEGIN{for(v in ENVIRON) if (v != "AWKPATH" && v != "AWKLIBPATH") print v}' 2>/dev/null | xargs dinitctl --quiet --user setenv 2>/dev/null
+    if hash dbus-update-activation-environment >/dev/null 2>&1; then
+        dbus-update-activation-environment --all >/dev/null 2>&1
+    fi
+}
+
+# Start the niri user service (the greetd session lifetime holder). Fails
+# the caller on refusal.
+session_start_niri() {
+    echo "$(date '+%F %T') starting the niri user session"
+    dinitctl --user start niri >/dev/null 2>&1 || { echo "$(date '+%F %T') FAILED to start the niri session."; return 1; }
+    echo "$(date '+%F %T') niri session started"
+}
+
+# Hold THIS script open until the niri user service ends — the greetd
+# session lifetime. dinit-monitor when available, an is-started poll
+# otherwise; either way the caller's process exits when niri dies, so
+# greetd sees the session end.
+session_hold() {
+    if hash dinit-monitor >/dev/null 2>&1; then
+        dinit-monitor --user --initial -c 'sh -c "
+            if [ "%s" = "stopped" ] || [ "%s" = "failed" ]; then
+                ppid=$(ps -o ppid= -p $$)
+                kill "$ppid"
+            fi"' niri >/dev/null 2>&1
+    else
+        while dinitctl --user is-started niri >/dev/null 2>&1; do
+            sleep 0.5
+        done
+    fi
+}
+
+# Unset the environment we set (upstream behavior, post-session).
+session_unset_env() {
+    dinitctl --quiet --user unsetenv WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP NIRI_SOCKET 2>/dev/null
+}

@@ -30,18 +30,17 @@
 #     packages would collide on the same path; CI run 45301085299).
 pkgname=wayle-config
 pkgver=0.1.6
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS niriWayle statics: greeter script, niri base.kdl, wayle session config"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="greetd-wayle-config greetd-config feralos-reboot"
 makedepends=""
-source="niri-base.kdl config.toml"
+source="config.toml"
 options="!check" # static pieces, proven live by the greeter + wayle harness checks
 
 package() {
-	install -Dm644 "$srcdir/niri-base.kdl" "$pkgdir/usr/share/wayle/niri/base.kdl"
 	# skel: EVERY user (install-time via the adduser skel copy — packages
 	# install before user creation — and future users) gets the wayle
 	# session config; user-editable after
@@ -49,5 +48,4 @@ package() {
 	install -m644 "$srcdir/config.toml" "$pkgdir/etc/skel/.config/wayle/config.toml"
 }
 sha512sums="
-352e8fd62ffc74c9958ce6de97394b2afdbc8b3cc4d294d0acaa0cfa666369f34c694611d3a96aac89915a7dad43f551183aa1c1bf4d7bb59eb373adb2ad0aa3  niri-base.kdl
 688bf9af9cc003d38d253fb4e3b077846236c13dd3199ea981653d1e199b7ebe05b4115c2d0d6b99f1f01a8218808daf87ae5140a776edf0e91ac72fc88da2b0  config.toml"

@@ -1,0 +1,29 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# veila-session: the Veila lock screen USER DINIT chain as ONE package
+# (the 2026-12-03 dedup: wayle-session and ashell-session shipped two
+# byte-identical copies under two names — the rename hack existed only to
+# dodge the smoke shared-root collision and already bit once: the renamed
+# unit kept commanding the old wrapper path, run 2026-12-03T02-56-58Z).
+# veila.user supervises veilad through the env-resolving wrapper; both DE
+# session launchers start it by the existence-filtered units loop.
+pkgname=veila-session
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Veila lock screen session chain — the user dinit unit + the env-resolving wrapper (DE-agnostic)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="MIT"
+depends="veila dinit"
+makedepends=""
+source="veila.user veilad-session"
+options="!check"
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm644 "$srcdir/veila.user" "$pkgdir/etc/dinit.d/user/veila.user"
+	install -Dm755 "$srcdir/veilad-session" "$pkgdir/etc/dinit.d/user/scripts/veilad-session"
+}
+sha512sums="
+d221db1fa5dda9e065ba6fc505b9a845c97a46ecd67d7ea3646023aaeb6caacbfc4c19566e0661ed25e9fbd2c4be7c36e4e6c7badf0d8849a574fd723352964c  veila.user
+81731434a6a1f243f924103d31112fda0d466cd9e81cd09c91904b9f458de786ed3b5ab77cf99654c34525c7949322f0bb888f7de74f2207879236e6c4b49817  veilad-session"

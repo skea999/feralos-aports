@@ -47,7 +47,7 @@
 # for both DEs; owner rule: aesthetic merges).
 pkgname=dms-config
 pkgver=0.3.2
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS niri (DMS) statics: greeter script, niri base.kdl, /etc/xdg global defaults, skel seeds"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"

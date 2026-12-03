@@ -1,7 +1,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS Ashell session config: skel config.toml + the niri static base + the greeter script"
 url="https://github.com/skea999/feralos-aports"
 arch="all"

@@ -30,7 +30,7 @@
 #     packages would collide on the same path; CI run 45301085299).
 pkgname=wayle-config
 pkgver=0.1.6
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS niriWayle statics: greeter script, niri base.kdl, wayle session config"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"

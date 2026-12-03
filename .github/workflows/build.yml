@@ -271,7 +271,7 @@ jobs:
           # dolphin-user-dinit (kde set) vs nautilus-user-dinit (niri set):
           # both ship the org.freedesktop.FileManager1 activation override —
           # mutually exclusive DE variants, keep nautilus here
-          skip_pkgs="incus-dinit incus-feature-agent-dinit incus-feature-user-dinit polkit-elogind polkit-elogind-dev polkit-elogind-libs polkit-elogind-dinit gnome-keyring-user-dinit dolphin-user-dinit greetd-wayle-config greetd-dux-config"
+          skip_pkgs="incus-dinit incus-feature-agent-dinit incus-feature-user-dinit polkit-elogind polkit-elogind-dev polkit-elogind-libs polkit-elogind-dinit gnome-keyring-user-dinit dolphin-user-dinit greetd-wayle-config greetd-dux-config wayle-config dms-config"
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue
             name=$(basename "$apkfile" | sed -E 's/-[0-9][^-]*-r[0-9]+\.apk$//')

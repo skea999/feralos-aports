@@ -5,7 +5,7 @@
 # the wait-wayland gate) — the user-dinit env has neither.
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/ashell.log
+logfile = /var/log/dinit/$USER/ashell.log
 command = /usr/bin/ashell
 smooth-recovery = true
 restart = on-failure

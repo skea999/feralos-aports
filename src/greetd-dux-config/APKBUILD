@@ -1,0 +1,28 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# greetd-dux-config: the niri (DMS) greetd configuration as its OWN apk package
+# (the 2026-12-03 split: greetd-config keeps only the genuinely general
+# pieces — regreet.toml + the greeter provisioning post-install; the
+# default_session command = the DE greeter script DIRECTLY, no dispatcher
+# probing other desktops' scripts). vt 7 (Alpine's default VT 1 collides
+# with getty@tty1).
+pkgname=greetd-dux-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS niri (DMS) greetd configuration (vt 7, the DE greeter script directly)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="MIT"
+depends="greetd greetd-config"
+makedepends=""
+source="config.toml greeter-niri.sh"
+options="!check"
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm644 "$srcdir/config.toml" "$pkgdir/etc/greetd/config.toml"
+	install -Dm755 "$srcdir/greeter-niri.sh" "$pkgdir/etc/greetd/greeter-niri.sh"
+}
+sha512sums="
+484e90bf995bdda9f2f40222bd298caf316af579152800e4c25148551c9096b3ffef87ac2bb5c905685978cc863625b586e9068af7159001a2eda5e7a671302a  config.toml
+838ae9c896762af49cc4db41eb514368c46f0d248a5d8f8a81b600600c907e5dc3f79fa3fe7d2c32f726aa34aecd8b2e8e16c42e42c753ab02bcef1b8a94c425  greeter-niri.sh"

@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=dbus-user-dinit
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="dinit user service for the D-Bus session bus"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -27,6 +27,5 @@ package() {
 }
 
 sha512sums="
-7d9e4e10bc5b3eff1486bee946321e5a78ded7784a816c7e21db15ef008c3b12989f399266ef3b033b92016d156d5fb4e18186fc6350576463dd923d5ca33e4f  dbus.user
-41b4f563b6e25580c56a843b25805ad0b4dab729cf3269ec64918fd18d7bf829a158cd0e7f3b4e924281ab82deb226730f59d2512b66fc49e7b4968ad4285e94  dbus-session
-"
+cf960db51a79bf1919dd8c1e88e1b841f92fbfdc498d6decf07b0c6d876e6362db2d7036486f41453275bd11b7eed76bbfb868397feeb91cd6edb71a96f84cd4  dbus.user
+41b4f563b6e25580c56a843b25805ad0b4dab729cf3269ec64918fd18d7bf829a158cd0e7f3b4e924281ab82deb226730f59d2512b66fc49e7b4968ad4285e94  dbus-session"

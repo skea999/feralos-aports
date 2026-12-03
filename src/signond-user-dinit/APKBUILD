@@ -10,7 +10,7 @@
 # package-shipped unit.
 pkgname=signond-user-dinit
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="User dinit service for signond (+ backup helper unit)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -37,8 +37,7 @@ package() {
 }
 
 sha512sums="
-b2710f112c0ecab916c472da62cc6d083443766ac79b366d78b8dd1de2c0379f0de8a73f60a323f16706382ca913c4111298a2f3f1fce6c622ee63326b624d7a  com.google.code.AccountsSSO.SingleSignOn.user
+2fd224615f20214817d9d96250035a572627d76b89809cf40f61f8f85a162c100337f3dda30ae865c7ec1e3e37c146933ee99d08442114177fb255304385b9ab  com.google.code.AccountsSSO.SingleSignOn.user
 c551f02795dff55e611f2deeec44975f80038613c17e3b2fa96f45848eb44510f38c77967c95f23242d6790a5d6229f85d19a4c3e3f6dcac8b7bacffa7138656  com.google.code.AccountsSSO.SingleSignOn.service
-ec21f19c0bef61b2504f55ec0e7650085f4e915e06ab228830c1578fe1312b496b9efe5b47ce3964afbd9f7c0a9691c1927a5bb8298e9de06a5be4ab29ee3fdd  com.nokia.SingleSignOn.Backup.user
-2d30b6c016090823b333e82c346526d907ed40fb4f0568a7f1e0463ff97725d13ec9239d5c075c84d3e0f362e835b000a6ec49fd6d2a5feef7b02545b15f431e  com.nokia.SingleSignOn.Backup.service
-"
+d0a04bc9b1f5e60f18d3676b9517d08a922197d9d008589b0e557322d7674b79357b486246212ffe5e75661c481edca3d58ad47270be57531f64e7461d446606  com.nokia.SingleSignOn.Backup.user
+2d30b6c016090823b333e82c346526d907ed40fb4f0568a7f1e0463ff97725d13ec9239d5c075c84d3e0f362e835b000a6ec49fd6d2a5feef7b02545b15f431e  com.nokia.SingleSignOn.Backup.service"

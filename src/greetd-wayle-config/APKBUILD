@@ -1,0 +1,28 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# greetd-wayle-config: the niriWayle greetd configuration as its OWN apk package
+# (the 2026-12-03 split: greetd-config keeps only the genuinely general
+# pieces — regreet.toml + the greeter provisioning post-install; the
+# default_session command = the DE greeter script DIRECTLY, no dispatcher
+# probing other desktops' scripts). vt 7 (Alpine's default VT 1 collides
+# with getty@tty1).
+pkgname=greetd-wayle-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS niriWayle greetd configuration (vt 7, the DE greeter script directly)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="MIT"
+depends="greetd greetd-config"
+makedepends=""
+source="config.toml greeter-wayle.sh"
+options="!check"
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm644 "$srcdir/config.toml" "$pkgdir/etc/greetd/config.toml"
+	install -Dm755 "$srcdir/greeter-wayle.sh" "$pkgdir/etc/greetd/greeter-wayle.sh"
+}
+sha512sums="
+825fcba6774a2aceacfafbcc33a0b321f0adf7dc47073c0919ff765fd9a6dba176671d55503f9f09996c23b2917863fd499dee8b8e1230949e1b74cec987340b  config.toml
+b5471f5b64bec376b7652b351a0734beb7933dd7b99ffb23d653ac0617ce011339d6cfabca2ebc89ec4f547dab7b132c22e65ee222b33b5d3b29c713e06710e0  greeter-wayle.sh"

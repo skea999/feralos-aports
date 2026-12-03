@@ -27,18 +27,24 @@ mkdir -p /var/lib/greetd/.config/niri /var/lib/regreet \
 	/var/lib/greetd/.local/share/dinit /var/lib/greetd/.cache/fontconfig
 chown -R greeter:greeter /var/lib/greetd /var/lib/regreet
 chmod 700 /var/lib/regreet
-# 2b. the greeter session log: PRE-CREATE owned by greeter. The greetd
-# OpenRC initd start_pre re-imposes greetd:greetd on /var/lib/greetd
-# (checkpath -d -m750 -o greetd:greetd, every start — "correcting owner"
-# in the boot log), so a greeter-spawned `>> session.log` CREATE fails
-# permission-denied and the whole greeter dies instantly with it (run
-# 2026-12-03T00-32-49Z: greetd started ok and was gone by the next
-# service). An EXISTING greeter-owned file only needs file-write for
-# >>, which no checkpath touch can revoke. The DE greeter scripts all
-# redirect here (greeter-{niri,wayle,ashell}.sh).
-touch /var/lib/greetd/session.log
-chown greeter:greeter /var/lib/greetd/session.log
-chmod 644 /var/lib/greetd/session.log
+# 2b. the greeter session log: /var/log per the 2026-12-03 logs policy
+# (ALL FeralOS logs under /var/log). PRE-CREATE owned by greeter: the
+# greetd OpenRC initd start_pre re-imposes greetd:greetd on
+# /var/lib/greetd (checkpath -d -m750 -o greetd:greetd, every start —
+# "correcting owner" in the boot log), so a greeter-spawned `>>` CREATE
+# in that dir fails permission-denied and the whole greeter dies with it
+# (run 2026-12-03T00-32-49Z). An EXISTING greeter-owned file only needs
+# file-write for >>, which no checkpath touch can revoke. The DE greeter
+# scripts redirect here (greeter-{niri,wayle,ashell}.sh).
+touch /var/log/greetd-session.log
+chown greeter:greeter /var/log/greetd-session.log
+chmod 644 /var/log/greetd-session.log
+# 2c. the user-dinit log dir for the greeter: the user dinit units now
+# log under /var/log/dinit/$USER (the /var/log policy); the greeter's
+# turnstile-spawned user dinit runs as uid greeter.
+mkdir -p /var/log/dinit/greeter
+chown greeter:greeter /var/log/dinit/greeter
+chmod 750 /var/log/dinit/greeter
 # 3. fontconfig USER cache pre-build — GTK4's first text render with a cold
 #    cache scans every system font (noto-cjk + noto-extra = thousands of
 #    files): the consistent 30-60s gray screen before the regreet login

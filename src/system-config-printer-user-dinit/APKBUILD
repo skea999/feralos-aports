@@ -11,7 +11,7 @@
 # package-shipped unit.
 pkgname=system-config-printer-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="User dinit service for system-config-printer (Config.Printing activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -40,6 +40,5 @@ package() {
 }
 
 sha512sums="
-836cbeffc747290ce914d7bcb871c496e0fe47b2cfb54dd9d3ae2362b279cdde04fa84b085c50a1e510fbaf24edc863c6867e534b35efa2cbf9249f1a7ce1e44  org.fedoraproject.Config.Printing.user
-b3053b528ac830dc5d4d2255ed64924bb1d22e83a2fcaa5d26e6930b58c28acb089825488d41c463099231febab0cd3b85a65bfb89098d58b2a364fb43fff096  org.fedoraproject.Config.Printing.service
-"
+c87cd04a986f1a99e6e47be68b1dcbbacf6a94fafe3f9bfbacfe8e7e7141ec9e4341f966c4caeadd97f07f212f819a475aad835b23cb7e0cf7ccdf0779ba2c32  org.fedoraproject.Config.Printing.user
+b3053b528ac830dc5d4d2255ed64924bb1d22e83a2fcaa5d26e6930b58c28acb089825488d41c463099231febab0cd3b85a65bfb89098d58b2a364fb43fff096  org.fedoraproject.Config.Printing.service"

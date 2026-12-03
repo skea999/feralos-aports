@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=kscreen-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.kde.kscreen.osdService (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.kde.kscreen.osdService.service"
 }
 sha512sums="
-05b96e118607b04569a2bc6d3f85b7a9029ee42c508f562e3376c3a77d2de4c3f3b58232435d6528f89cbae93286cb8fce4823290e7d271b5670974cda0ca198  org.kde.kscreen.osdService.user
-3aa61711ca9a01bb1dd837c50106ec211fe00c7294af522ffd44fea117386321dbcdeba6e999f01c5fa439db0adbb30f44d11c66413ac6a3b87665a95fa725e9  org.kde.kscreen.osdService.service
-"
+f812ff5399a298f8bad0811c17ff9585ac77e59c96b96fd4e634a463c5fb594ffcfe22aa8b4c686737365b37d56384ba56e2707c800409ecce588e6390f3f639  org.kde.kscreen.osdService.user
+3aa61711ca9a01bb1dd837c50106ec211fe00c7294af522ffd44fea117386321dbcdeba6e999f01c5fa439db0adbb30f44d11c66413ac6a3b87665a95fa725e9  org.kde.kscreen.osdService.service"

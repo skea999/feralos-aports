@@ -11,7 +11,7 @@
 # $XDG_RUNTIME_DIR/dbus-1/services).
 pkgname=gnome-calendar-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="user dinit services for gnome-calendar (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -33,6 +33,5 @@ package() {
 }
 
 sha512sums="
-eaf1fa4cd9ff72ed19d259d588462fd54f1489f19112b32c52866adbbd426f99592ac31629d3f8146c22f67b9f9a0ab7e35eff6de7f0cd1bab1853bb273841d3  org.gnome.Calendar.user
-c4386cc564d395bd0b98e6790d5b2f2a20e5c8a07e32f230962a7b54c868751de83ffc6e2d7b9b6704f077c11d69e94e21d1b0ba0cac1f740791b2384542d7b5  org.gnome.Calendar.service
-"
+baaae1a1b3455413366a1caf3088d43fb4764609e926682e04e8d25b56ddaa60796036b78b55845904b5a99493be6ba1e8e6c00bdd864b65854c72a962df5b56  org.gnome.Calendar.user
+c4386cc564d395bd0b98e6790d5b2f2a20e5c8a07e32f230962a7b54c868751de83ffc6e2d7b9b6704f077c11d69e94e21d1b0ba0cac1f740791b2384542d7b5  org.gnome.Calendar.service"

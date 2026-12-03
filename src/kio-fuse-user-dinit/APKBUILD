@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=kio-fuse-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.kde.KIOFuse (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.kde.KIOFuse.service"
 }
 sha512sums="
-adb5dfad8cf16315920ba313a3bed05eafb3edc0b504c80cef44d1218fdf3ec2a469ba05ef4887f8b3338e15b847972ef5fc0aa79556d994ef82ffcf1fbdf56b  org.kde.KIOFuse.user
-7e002e75683c9fc4005ec1fa78aec04938ae476f3d9a5c81d054d9f359c9d51fd366ab71896056b5d87d1afc3aadac53bf5577f68e627d049c6b6232ea7b88af  org.kde.KIOFuse.service
-"
+5c9d347aa3ff429988b5eb8dfcc7ba822b6c4207fd75a54c29dac61515242f0ab8118aa7dd582fc4222d1009db24a0fe3daa38208de0865f84a96ec797f62686  org.kde.KIOFuse.user
+7e002e75683c9fc4005ec1fa78aec04938ae476f3d9a5c81d054d9f359c9d51fd366ab71896056b5d87d1afc3aadac53bf5577f68e627d049c6b6232ea7b88af  org.kde.KIOFuse.service"

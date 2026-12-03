@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=xdg-desktop-portal-cosmic-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.freedesktop.impl.portal.desktop.cosmic (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.impl.portal.desktop.cosmic.service"
 }
 sha512sums="
-48acbe627aa21e2dc41d5fc960b94be36e5bd216d4a92d286b5bf887e7130836ecfc7f5b1a757388ada2bea5430e09e9fd17ed398589e2f57d72b8cd627870bc  org.freedesktop.impl.portal.desktop.cosmic.user
-20a6685716b710b897bc743dd9889c3c027619a8327675351296a319c7c89e453d9d7106bfdfdef0026ce9b49ab3f70126674ec78397ddfbc20116ab52d97e32  org.freedesktop.impl.portal.desktop.cosmic.service
-"
+2dcae60bbbb5e491609145df662fb559b50910e79c6162e020f2625cf16b5a9a6e4d092e24d9a0f4ba7ecfb0a4d8f9b85f580515592801ce82aaa9cb9ae98e5e  org.freedesktop.impl.portal.desktop.cosmic.user
+20a6685716b710b897bc743dd9889c3c027619a8327675351296a319c7c89e453d9d7106bfdfdef0026ce9b49ab3f70126674ec78397ddfbc20116ab52d97e32  org.freedesktop.impl.portal.desktop.cosmic.service"

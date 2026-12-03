@@ -5,7 +5,7 @@
 # (dinitctl setenv) so every later user service inherits it.
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/dbus.log
+logfile = /var/log/dinit/$USER/dbus.log
 command = /etc/dinit.d/user/scripts/dbus-session --print-address 3
 smooth-recovery = true
 restart = on-failure

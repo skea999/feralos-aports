@@ -6,5 +6,5 @@ command = /usr/libexec/evolution-source-registry
 smooth-recovery = true
 restart = false
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/org.gnome.evolution.dataserver.Sources5.log
+logfile = /var/log/dinit/$USER/org.gnome.evolution.dataserver.Sources5.log
 depends-on = dbus.user

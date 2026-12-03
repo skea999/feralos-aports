@@ -5,7 +5,7 @@
 # feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
 pkgname=xdg-desktop-portal-gtk-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="User dinit service for xdg-desktop-portal-gtk"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -26,6 +26,5 @@ package() {
 }
 
 sha512sums="
-7011aa10c44637f7758e299514ef84d2139b696d1ec9dfc40fe7f8bf685f8558d562161406e9e42c25aac049074862761584024a70f3a8ad8e189280b1165f5f  org.freedesktop.impl.portal.desktop.gtk.user
-9a34a99f432df34af6c5f27fa2403828c9e3dc4471c0d385d8d1c3de0c16a537e9ad9ebcddc2d2c1d0012025120feb625a3e5b804b8c693f1e6cfe5e76057c67  org.freedesktop.impl.portal.desktop.gtk.service
-"
+d0d9a27e33a212a681a2d1006e73efe373f690867c27c4f856bda73837fd7891de688d4b7813948c978f74680bce5b2b0158b4a50ae68b5c752d33fc3cd946bc  org.freedesktop.impl.portal.desktop.gtk.user
+9a34a99f432df34af6c5f27fa2403828c9e3dc4471c0d385d8d1c3de0c16a537e9ad9ebcddc2d2c1d0012025120feb625a3e5b804b8c693f1e6cfe5e76057c67  org.freedesktop.impl.portal.desktop.gtk.service"

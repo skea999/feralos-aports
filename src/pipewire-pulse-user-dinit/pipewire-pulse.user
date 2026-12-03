@@ -3,6 +3,6 @@ type = process
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/pipewire-pulse.log
+logfile = /var/log/dinit/$USER/pipewire-pulse.log
 command = pipewire-pulse
 depends-on = pipewire.user

@@ -2,5 +2,5 @@
 vt = 7
 
 [default_session]
-command = "/etc/greetd/greeter.sh"
+command = "/etc/greetd/greeter-niri.sh"
 user = "greeter"

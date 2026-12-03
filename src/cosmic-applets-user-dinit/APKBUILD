@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=cosmic-applets-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for com.system76.CosmicStatusNotifierWatcher (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/com.system76.CosmicStatusNotifierWatcher.service"
 }
 sha512sums="
-9324380c8d9820729a6888fa49387b760a1c49e60f07df1b290bbec30abf5a8131f8105b8d477719369ad4f5924b90bfd075f1948edb105877dd89304137d227  com.system76.CosmicStatusNotifierWatcher.user
-b40e151744088ddf33a400f43177ac5985aa3e81069323556873ca18d67c93440f846cd444b7d7d9e7c0ff4a7cc80913a7a680ca055729c0f9ddd1db24f10cfd  com.system76.CosmicStatusNotifierWatcher.service
-"
+7ec9902b9918f2ed4c802c115aef403d3d4e24fb1cf595d8f5fc2bafd3bddc46712c21a10ec51ecfa98c5cdef2a8be889ce0c199d8b74f7f305c534faaae36c5  com.system76.CosmicStatusNotifierWatcher.user
+b40e151744088ddf33a400f43177ac5985aa3e81069323556873ca18d67c93440f846cd444b7d7d9e7c0ff4a7cc80913a7a680ca055729c0f9ddd1db24f10cfd  com.system76.CosmicStatusNotifierWatcher.service"

@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=knighttime-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.kde.NightTime (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.kde.NightTime.service"
 }
 sha512sums="
-ee052eac668c54ef6e5cac2a26c5eed43380801a9bb5f28513e416909e7300bcfae9cc8e2e0599d2ca42c48b4ce644c9c5ad846b449a01eac8c3d5dbdc019ffc  org.kde.NightTime.user
-db0b1b48ff98c2bac1bf864b977f5b88d6a84d555c3b0ce2886a716a1ff81e1b9ced75f9dd8f2da710547fdda69e3fcaab465ed63e301aa219f66d364d829fff  org.kde.NightTime.service
-"
+0974aa1344e67434c6dfcfcf25b562a2ac58058d3de2ea2b527e79bf4d9a386202f1e1037264ee030d28253856de686e38e1dd7b2d870083765fe84fb690ec7c  org.kde.NightTime.user
+db0b1b48ff98c2bac1bf864b977f5b88d6a84d555c3b0ce2886a716a1ff81e1b9ced75f9dd8f2da710547fdda69e3fcaab465ed63e301aa219f66d364d829fff  org.kde.NightTime.service"

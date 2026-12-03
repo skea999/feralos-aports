@@ -11,7 +11,7 @@
 # package-shipped unit.
 pkgname=kglobalaccel-user-dinit
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="User dinit service for kglobalaccel"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -32,6 +32,5 @@ package() {
 }
 
 sha512sums="
-250c08e556a537e4a5d40482580a7e13f7f581ed6a753130b64842f1c9ad9a936e7d291479c1ef8d1d82b6d45abda5a62241b1df8ff9b6d617932ca77c77e404  org.kde.kglobalaccel.user
-f6af63e615d0eb16b45d1de451e3e91f8d1a93cc1242b512b86504b45c624ebaec8c500fedaed4618a6f18e152d2a2fd36f413e45b0497f5e61a570f4bef12b4  org.kde.kglobalaccel.service
-"
+c9a97513da81fcbd2d6798d0a1908d06dd4831e16bf20ba83fba01dab4b35e09253518365c1fd7dc23d36ed8f491dc26fecee4dcf7ccec5c5cb71cd013b8d0c4  org.kde.kglobalaccel.user
+f6af63e615d0eb16b45d1de451e3e91f8d1a93cc1242b512b86504b45c624ebaec8c500fedaed4618a6f18e152d2a2fd36f413e45b0497f5e61a570f4bef12b4  org.kde.kglobalaccel.service"

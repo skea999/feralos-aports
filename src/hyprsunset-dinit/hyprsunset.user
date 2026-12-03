@@ -10,7 +10,7 @@
 # (guaranteed by the wait-wayland.user dependency) before exec.
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/hyprsunset.log
+logfile = /var/log/dinit/$USER/hyprsunset.log
 command = /etc/dinit.d/user/scripts/hyprsunset-run
 smooth-recovery = true
 restart = on-failure

@@ -31,8 +31,11 @@
 # boot): diagnostics for login failures — the harness login_readiness
 # check tails this file into its failure detail. Timestamped milestones
 # make the slow stages visible.
-mkdir -p "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" 2>/dev/null || :
-exec >> "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ashell-session.log" 2>&1
+# Session log on /var/log (the 2026-12-03 logs policy — ALL logs under
+# /var/log): the INSTALLER pre-creates it owned by the primary user and
+# logrotate rotates it; a missing file means the session runs WITHOUT
+# logging instead of dying on the redirect.
+exec >> /var/log/ashell-session.log 2>&1
 echo "$(date '+%F %T') ashell-session: start (greetd session)"
 # wait for the control socket to actually answer (up to 15s), then
 # decide. Probe = dinitctl list (proves the control path works, unlike

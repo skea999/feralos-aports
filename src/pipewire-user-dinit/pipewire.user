@@ -3,6 +3,6 @@ type = process
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/pipewire.log
+logfile = /var/log/dinit/$USER/pipewire.log
 command = pipewire
 depends-on = dbus.user

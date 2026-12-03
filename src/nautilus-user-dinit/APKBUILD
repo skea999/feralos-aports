@@ -9,7 +9,7 @@
 # --gapplication-service).
 pkgname=nautilus-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="User dinit service for Nautilus (+ FileManager1 alias)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -33,7 +33,6 @@ package() {
 }
 
 sha512sums="
-0ea63ae289dac087e210e0ac6df112a705f9bd0b43a38a0efe641439c08e185a8d341c90b80208d743dd7095407b6cc0bbe2edf3de49bc7f5e7dd2b4a3a29ff0  org.gnome.Nautilus.user
+c69a0a0b8601f02a3186c1c2924c150b8e7b1ff7a2b2e378c954af389212ad75c4e14fd2787a799ed3f880207e10eea525b64b182d20ca4092ce316fbaf8d202  org.gnome.Nautilus.user
 7bcc87d090ae0bf7a92aa5b9538885c70f199fadf88122318522d1710cafae0f4f67110fc0ebf669c4ba912c585326267b928087fb4ca06d6d46df2cca13f7eb  org.gnome.Nautilus.service
-b7461d5557b238ed4fabd7ae34ceefd50ee0680cf670d3f2cd8c885823337580d070781010aef08213ca221e655f857f8c603d9963dcb3191a10342584a7a1e1  org.freedesktop.FileManager1.service
-"
+b7461d5557b238ed4fabd7ae34ceefd50ee0680cf670d3f2cd8c885823337580d070781010aef08213ca221e655f857f8c603d9963dcb3191a10342584a7a1e1  org.freedesktop.FileManager1.service"

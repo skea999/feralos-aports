@@ -14,7 +14,7 @@
 # unit would advertise a target that cannot start.
 pkgname=kio5-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for kio5 (kiod5 + kioexecd/kpasswdserver/kssld5 aliases)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -37,9 +37,8 @@ package() {
 	done
 }
 sha512sums="
-4908907999deb18b677c2cfead6edb6351b53c63f25f8d6282fb8f77c8e2cd6cfb7b714440121933fcbf089e6b964d9ce84beeddeab2b57946bd44a97f0c60dc  org.kde.kiod5.user
+3cf572cac0d2502d3df25094d60fde35fa50396c097f689fb909ed1ae66a45cea1cc7ba97e0dc0ddec23fdd931dea2fa0e825ef7b1f2e1418eaa57893ac450de  org.kde.kiod5.user
 32c17e608478051340c269bacd2e416605b60d37724604d44b37dff22f20169bbf4612041ba184ca1d0f46709f3d32a09ed1240506838a708451d18d1e06309f  org.kde.kiod5.service
 a83c22d03501c25ef905a4fcf6fae7f8f685c5c0bacb3f12b65373e8ccd191677f166d8689f1e37a05e493056497abd43bf2c6c3013c66af354dfa66cd2363fa  org.kde.kioexecd.service
 ee9c0ae8c964495e457e581903ce8af623d70897a4bb3d275e6c5abc7d425ccb08ad3fac2a7f723ba6be219af2a326a6a6246ae208da5432a48a92c5515ee92f  org.kde.kpasswdserver.service
-2a4d7fa0c10c37b30c01bd20fe39b167a042378aca7dc5ef2981dc9e033d52de651906ab66749fef2d521aee1e58e9e6b4f41fb31499d5fe8fa05e87f824beb1  org.kde.kssld5.service
-"
+2a4d7fa0c10c37b30c01bd20fe39b167a042378aca7dc5ef2981dc9e033d52de651906ab66749fef2d521aee1e58e9e6b4f41fb31499d5fe8fa05e87f824beb1  org.kde.kssld5.service"

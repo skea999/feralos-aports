@@ -15,7 +15,7 @@
 # package-shipped unit.
 pkgname=dolphin-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.freedesktop.FileManager1 (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -35,6 +35,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.FileManager1.service"
 }
 sha512sums="
-ab36d2f9284217ef97791c7070c47390302b97b6dde7da9f1b8e87e18b0012a050e05b736bca14b374e6de5b4b9efa67df286739080783bcadbd44038fdee3f2  org.freedesktop.FileManager1.user
-7a417431a404e8d18a1d0640db1a256e847b9c1b578ea24d2bf64d34d569d8b50f17b38a2765fb215af82ba8fe0a79f43d922e01a72822e17bad20b67f250272  org.freedesktop.FileManager1.service
-"
+8f29e32d827d5d34b8d177b3cf6ed5bad58b60569cc8f70177ed25b4844fc0f6caadbf3eac46ed17354d5276a571fb8619780660d5aaf3546e7c457b61ddff5c  org.freedesktop.FileManager1.user
+7a417431a404e8d18a1d0640db1a256e847b9c1b578ea24d2bf64d34d569d8b50f17b38a2765fb215af82ba8fe0a79f43d922e01a72822e17bad20b67f250272  org.freedesktop.FileManager1.service"

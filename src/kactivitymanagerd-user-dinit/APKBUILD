@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=kactivitymanagerd-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.kde.ActivityManager (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.kde.ActivityManager.service"
 }
 sha512sums="
-438fc629236a8895dc35b698f9bcee50f2979321f841f6eb35da88f74bc92dca3f4cb24acbef219e0bbe7978dbba251a6474aba5889ce1011de17a678a0650cb  org.kde.ActivityManager.user
-ca24e97e487596b158e770add239b0bd12142c8062c10886be0c6410f22dbef908adbc69339edb9a460bca44b68faa1dd3fa980b53a16a3afb81ffe3b1d8d441  org.kde.ActivityManager.service
-"
+7b6e6f0446fbc2b62a96ae5734e27d7895a1dd0fd29fd351305b683969002d56609cb482640867f03c77f3e98375361241ba56502e678f004d03c72d05d65c57  org.kde.ActivityManager.user
+ca24e97e487596b158e770add239b0bd12142c8062c10886be0c6410f22dbef908adbc69339edb9a460bca44b68faa1dd3fa980b53a16a3afb81ffe3b1d8d441  org.kde.ActivityManager.service"

@@ -5,7 +5,7 @@
 # feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
 pkgname=xdg-desktop-portal-wlr-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="User dinit service for xdg-desktop-portal-wlr"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -26,6 +26,5 @@ package() {
 }
 
 sha512sums="
-5f2be2f010b5ee9852a211f12c4c129e4869c57bb0a8a7ea717da09197af8998022d7c0f61fe290626d5568c7f19c362dd474e17d8ffbf11a1b59085b9589c93  org.freedesktop.impl.portal.desktop.wlr.user
-60351ead476c423fd83f306ee27a8f5e5e16f6185fd9febe6ef20ce8808579ed1213e41112ce2d48253b7011b69e15f895bba50bdb13b741997c2431c7a1231c  org.freedesktop.impl.portal.desktop.wlr.service
-"
+05fd70e39d1febf29fe791f98d0b8f65d4009728a20f9e20c96975ab61c8868c5ab81f4460c9e4736417cd6f12da235b552dd950f7d7ad6d66b50772fe0c17c5  org.freedesktop.impl.portal.desktop.wlr.user
+60351ead476c423fd83f306ee27a8f5e5e16f6185fd9febe6ef20ce8808579ed1213e41112ce2d48253b7011b69e15f895bba50bdb13b741997c2431c7a1231c  org.freedesktop.impl.portal.desktop.wlr.service"

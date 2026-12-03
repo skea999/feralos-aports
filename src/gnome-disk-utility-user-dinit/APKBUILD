@@ -11,7 +11,7 @@
 # $XDG_RUNTIME_DIR/dbus-1/services).
 pkgname=gnome-disk-utility-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="user dinit services for gnome-disk-utility (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -33,6 +33,5 @@ package() {
 }
 
 sha512sums="
-a9474391fb20715cc88daea2bed2ea7bdc2c746d2cfc30e8df083ac5328e216dd11f9dfadff5593da012493f0c5a3e8d0f8f99e12423a4e257a234cf7eff4ac7  org.gnome.DiskUtility.user
-85247f6153e94c75de0444d733256bd4feda82cc001e368ff8d047214eeddba6eca3ebb4f98bcfc835bc0ca457c1b1bed5ce887020a315d56960ba2bf45d9e87  org.gnome.DiskUtility.service
-"
+60a34cd722a2bb55181dd335639fbfdc8961b6c86dfd18faa524dab785c62cad9acd8c8fac9b36a198edbef714bb1c0f05f8b09ac5336d4c7039fd78e5a8d617  org.gnome.DiskUtility.user
+85247f6153e94c75de0444d733256bd4feda82cc001e368ff8d047214eeddba6eca3ebb4f98bcfc835bc0ca457c1b1bed5ce887020a315d56960ba2bf45d9e87  org.gnome.DiskUtility.service"

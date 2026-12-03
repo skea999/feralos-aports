@@ -7,5 +7,5 @@ command = /usr/lib/libexec/kio-fuse -f
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/org.kde.KIOFuse.log
+logfile = /var/log/dinit/$USER/org.kde.KIOFuse.log
 depends-on = dbus.user

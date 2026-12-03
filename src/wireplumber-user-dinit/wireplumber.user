@@ -1,7 +1,7 @@
 # dinit service: wireplumber (session/policy manager, user session)
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/wireplumber.log
+logfile = /var/log/dinit/$USER/wireplumber.log
 command = wireplumber
 smooth-recovery = true
 restart = on-failure

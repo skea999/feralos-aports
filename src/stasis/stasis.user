@@ -7,7 +7,7 @@
 # (wayle-shell-session pattern).
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/stasis.log
+logfile = /var/log/dinit/$USER/stasis.log
 command = /etc/dinit.d/user/scripts/stasis-session
 smooth-recovery = true
 restart = on-failure

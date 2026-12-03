@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=wireplumber-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="dinit user service for wireplumber"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -24,5 +24,4 @@ package() {
 }
 
 sha512sums="
-d19996c07fea7acd020e3492f40d901ee6600b3749496bf559a6aef8f996a5066deb00a761abf527bf0ccde8ae439a325844bcbeb7582b33ebcef17c155fa529  wireplumber.user
-"
+eadedc5f3b057d74a4b7ee8051a708c8c3117f8927c27ffaea2c2d713ede734e32f9d610cb2a92ee04b77d0128de61f290d3a275ea0654a746311acef2aa33ff  wireplumber.user"

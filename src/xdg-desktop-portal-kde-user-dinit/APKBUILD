@@ -9,7 +9,7 @@
 # package-shipped unit.
 pkgname=xdg-desktop-portal-kde-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="user dinit service for org.freedesktop.impl.portal.desktop.kde (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,6 +29,5 @@ package() {
 		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.impl.portal.desktop.kde.service"
 }
 sha512sums="
-dd9511db8912bd2add6197b4c4711cd89a8c675a1bbbbf789625125b5c1db7b6790bea6411f55c862616d770f50018e4cc8f82fc3e2925d87908e542fded18bc  org.freedesktop.impl.portal.desktop.kde.user
-92e78af594c55b0ab4bb88f897d4134a5918aa5af64336c96d88a0f7aa1978382dc56506d9bbd1bb62113d4c2346e81c4ae5dcce32cec80ba459a7638f24eb34  org.freedesktop.impl.portal.desktop.kde.service
-"
+e37a145354add7023162ded41ccf9c6db3c74535493d9d4ae88ab47a33e93b1ba4fc8e01d8129489a6225bf22d2d84181df8b016ed0b041d389fbba8b8518c8b  org.freedesktop.impl.portal.desktop.kde.user
+92e78af594c55b0ab4bb88f897d4134a5918aa5af64336c96d88a0f7aa1978382dc56506d9bbd1bb62113d4c2346e81c4ae5dcce32cec80ba459a7638f24eb34  org.freedesktop.impl.portal.desktop.kde.service"

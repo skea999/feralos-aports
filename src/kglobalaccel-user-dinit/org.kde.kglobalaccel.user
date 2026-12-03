@@ -8,5 +8,5 @@ smooth-recovery = true
 restart = on-failure
 working-dir = $HOME
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/org.kde.kglobalaccel.log
+logfile = /var/log/dinit/$USER/org.kde.kglobalaccel.log
 depends-on = dbus.user

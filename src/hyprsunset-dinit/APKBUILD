@@ -10,7 +10,7 @@
 # dinitSkipSessionManaged).
 pkgname=hyprsunset-dinit
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="dinit user service for hyprsunset (installed-but-unused by default)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -29,7 +29,6 @@ package() {
 }
 
 sha512sums="
-6c30bc8b6a960f4a9058d571dfec4f0fd0aca0dd69711ee7bbebfd3d77b373b0d1e1ca8d6c39971e9e19696d2c23b7ccf1306d127950eb2d15fc430d92b182dd  hyprsunset.user
+eeec408b05b31db98bb514b6c51bf4ebba3189ecb6153197d15bcdde9bd5044cbdb2a96cba7cfcd9328c5eee52b04990d20691424bdd70dd8b5d5120705ee36d  hyprsunset.user
 4fa6a6d926939074f472a1408273b433307f9e25166b5c23cb622d7764f5cea07ef35adb514968ae445852a35594a1c662ab8e8d74029b7295f649e08289ee42  hyprsunset-run
-291b247b57d169e40973fd29d9447dc56597760802114606f2bbfb040c431f7b323c2c7855b33d774bd09093eb1c36217ea04af99ec42c738d4355338e029c1e  hyprsunset.conf
-"
+291b247b57d169e40973fd29d9447dc56597760802114606f2bbfb040c431f7b323c2c7855b33d774bd09093eb1c36217ea04af99ec42c738d4355338e029c1e  hyprsunset.conf"

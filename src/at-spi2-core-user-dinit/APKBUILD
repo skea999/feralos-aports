@@ -5,7 +5,7 @@
 # feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
 pkgname=at-spi2-core-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="User dinit service for at-spi2-core (accessibility bus)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -26,6 +26,5 @@ package() {
 }
 
 sha512sums="
-cfa19bfad8343ad1c462b4a1b6e001a3d68079cb105ef65c09dc16ef6a32097ffabbf2e2eeb1494d06500d3d323932634b0d465bda5b51d624ce3904b905d5ec  org.a11y.Bus.user
-9e68d2f8ce84bf76ad48c3261065abdb685562bfe79aebe2f302f37366ad015f7b7949a83f7f126d47805b1e83b09ba5ee6292ae7243209ac8f41a2ba3131de6  org.a11y.Bus.service
-"
+bf7542d3e159980dbd93cee42f40b9ae0c992cdab2aebace18da504bb5fd49101f1033b9e8fbe951523a23d79d5363ce265a2a5bc61ad69c397ac2e584dd97f3  org.a11y.Bus.user
+9e68d2f8ce84bf76ad48c3261065abdb685562bfe79aebe2f302f37366ad015f7b7949a83f7f126d47805b1e83b09ba5ee6292ae7243209ac8f41a2ba3131de6  org.a11y.Bus.service"

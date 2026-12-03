@@ -11,7 +11,7 @@
 # $XDG_RUNTIME_DIR/dbus-1/services).
 pkgname=gnome-firmware-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="user dinit services for gnome-firmware (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -33,6 +33,5 @@ package() {
 }
 
 sha512sums="
-834b70944fc23d3477a14641c24e0b53be9f1216ee3717aefd8adb9453c989784577c86c73a5f150db99617b68134972208a78cae7decc80126fd7183c94ebca  org.gnome.Firmware.user
-1954802adb6441f77aca5978a842b86809c41582d19c0856a3aa03e6f08f28a999f86d13b669e8e571c7c50f6ae6e9dcf129d6c7890132b950d7ff047e914b2d  org.gnome.Firmware.service
-"
+4b2856782873818fefc5bebaf9dbdb26dcad6258cbce3f147068d70026c8239711863bc44baf55d359067bc891928e97a9821216d56831aa023620612c9010f0  org.gnome.Firmware.user
+1954802adb6441f77aca5978a842b86809c41582d19c0856a3aa03e6f08f28a999f86d13b669e8e571c7c50f6ae6e9dcf129d6c7890132b950d7ff047e914b2d  org.gnome.Firmware.service"

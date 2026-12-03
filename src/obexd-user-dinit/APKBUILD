@@ -11,7 +11,7 @@
 # package-shipped unit.
 pkgname=obexd-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="User dinit service for obexd (org.bluez.obex activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -34,6 +34,5 @@ package() {
 }
 
 sha512sums="
-5b1b6a9612f001b381bf084095307161a521bf885eb8f8c2c6b096d5933a5c8dcc87be45c8c891b326ab229fba2020847e0ea9becdef5fac9005641e5de4d604  org.bluez.obex.user
-b95f2a0dfab8bcf95df7c0006f88b8d7c39701bd5f198ba878c36e91eec361b1ffc7ae71cc539344c3a40a0120b3ce09a6e6ba23f8b58d3052b2ebfae2e053ea  org.bluez.obex.service
-"
+3e49a60787a2f759254f009402f96e847823d404672065f1eaa667ef4b002c714d3b994d55fe4ab2219dbecf4d6fa7250e71b290693fae284d2875d628613218  org.bluez.obex.user
+b95f2a0dfab8bcf95df7c0006f88b8d7c39701bd5f198ba878c36e91eec361b1ffc7ae71cc539344c3a40a0120b3ce09a6e6ba23f8b58d3052b2ebfae2e053ea  org.bluez.obex.service"

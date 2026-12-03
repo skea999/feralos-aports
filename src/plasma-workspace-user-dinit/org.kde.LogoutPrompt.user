@@ -9,5 +9,5 @@ smooth-recovery = false
 restart = on-failure
 working-dir = $HOME
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/org.kde.LogoutPrompt.log
+logfile = /var/log/dinit/$USER/org.kde.LogoutPrompt.log
 depends-on = dbus.user

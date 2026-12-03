@@ -7,7 +7,7 @@
 # gate). type = process: the wrapper holds the daemon as its child.
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/awww.log
+logfile = /var/log/dinit/$USER/awww.log
 command = /etc/dinit.d/user/scripts/awww-session
 smooth-recovery = true
 restart = on-failure

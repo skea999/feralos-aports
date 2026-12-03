@@ -7,7 +7,7 @@
 # contents (/usr/libexec/glib-pacrunner).
 pkgname=glib-networking-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="User dinit service for glib-networking PACRunner"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -28,6 +28,5 @@ package() {
 }
 
 sha512sums="
-b4c2cad7073f68ebffe232eca04fff98b2b5dfdc06bbcfa5d547f66e7fa7a63ab53b93d883e784f222f3011872b189193d6cc9d24e4f6cf59e1faa16227134d3  org.gtk.GLib.PACRunner.user
-847a4b81d0257cb5ec9a9d67f9e76ac9922c3a5f99c113664ec11cb6a786963d159aa5f9d3c4a7fda334748b86e8023e82608dba4cd98de498f4694d77585179  org.gtk.GLib.PACRunner.service
-"
+b04a33a03c905b3cbe6b4c99f17a5243255f2ab1e94b918995464544ca549ba40bc578f08a01a02158dd62456fce77442075920b13c5e7a41e4068dff1253a49  org.gtk.GLib.PACRunner.user
+847a4b81d0257cb5ec9a9d67f9e76ac9922c3a5f99c113664ec11cb6a786963d159aa5f9d3c4a7fda334748b86e8023e82608dba4cd98de498f4694d77585179  org.gtk.GLib.PACRunner.service"

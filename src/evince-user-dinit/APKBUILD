@@ -16,7 +16,7 @@
 # $XDG_RUNTIME_DIR/dbus-1/services).
 pkgname=evince-user-dinit
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="user dinit service for evince (D-Bus activation target)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -38,6 +38,5 @@ package() {
 }
 
 sha512sums="
-4623d6a0122b6fae7005dbec3a31d5eee182c5d10d59afad45c4276f6264a75e42c58d600a9a6f2be4cb0f956f1e7c48579541adaca13fb2848062af703725d5  org.gnome.evince.Daemon.user
-be182ecaf9d53c842fbea062ceee6e94a02fce639b51acaa55442f17fe8a6ce36dd74375d42db59b55775cd5f9dcd4c88e2efa156d20c8a19b5709d6b5b1d0e2  org.gnome.evince.Daemon.service
-"
+5ccda8008094f95d301b8f33579ff9963ebb2597cb0e77e86860794260349b966b50c0da4987a6542640ec2b84c4ada4ea284a364d0b7b56423b9aabdacad3bd  org.gnome.evince.Daemon.user
+be182ecaf9d53c842fbea062ceee6e94a02fce639b51acaa55442f17fe8a6ce36dd74375d42db59b55775cd5f9dcd4c88e2efa156d20c8a19b5709d6b5b1d0e2  org.gnome.evince.Daemon.service"

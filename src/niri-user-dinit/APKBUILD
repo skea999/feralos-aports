@@ -19,7 +19,7 @@
 # component always outranks any Alpine version field-by-field.
 pkgname=niri-user-dinit
 pkgver=989.0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="dinit user services for the niri compositor session"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -54,7 +54,6 @@ package() {
 }
 
 sha512sums="
-a0c2bea8b1c53eea035ab7ea251fddc85034a37d75546d82df7de87a882a7e621388b48cae313f048e3ccfab069285b9c1d0b9df44c6c98a1d4d839b4c621c2b  niri
+f11ede76d144097e71cf47dd9ec4e4e68034e4e4a8f3e4c39f080985b1bd31ec8b267983109f09ae4e32b5431c73d14c9da4e4b7067c159e94d4bc2734c70a63  niri
 6fb2d35f11c4e0e4168ffa909848ec7093f9b49ef6e4271cfcbbb46276a148b7979b47056fb66dfdc0d869fb933dd216be3a642fd7cfdf8bb47bec28338ed541  niri-shutdown
-3553cc6d726f84d20f1678cc12c64d2d5916636418f82b0717df89387297ad2b95f19472f280211916c487ce8dbbbf0c5ec46554c8002a0857ede78e300fa1b9  niri-session
-"
+3553cc6d726f84d20f1678cc12c64d2d5916636418f82b0717df89387297ad2b95f19472f280211916c487ce8dbbbf0c5ec46554c8002a0857ede78e300fa1b9  niri-session"

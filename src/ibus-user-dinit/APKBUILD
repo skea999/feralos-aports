@@ -12,7 +12,7 @@
 # package-shipped unit.
 pkgname=ibus-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="User dinit services for ibus (IBus + portal activation targets)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -38,8 +38,7 @@ package() {
 }
 
 sha512sums="
-696fd29d9069ea5c2ffc4ea70902effa2f68b73d79081849f0a589aa39aaa7168adc01e2b0a6814a5905db8deb19e5261b9d2523ee8be759d3593f7dbe790f2e  org.freedesktop.IBus.user
+77fd8cf257e513e69546ed53443d295855513bb072fdd4c9bdc6d3a8e673f5facc53791672d7e7f3d01c2a553ee33505bf8324f8f17d85d815db75d349a8ff0a  org.freedesktop.IBus.user
 9df87cfec5794af7c2cefdd42968fba4f3d29e58de736b7663533f9bf67ccd7f3e8ba4e4e795a64e2101c887984d8aaa392670291207df64f7ed768114b8d6a0  org.freedesktop.IBus.service
-6d0cd757e6de1a835a5dbbdc388f3992a7924141dd1153cd2d14b22389f2b202c3c0336af787ca1d995548fc1a5f50bc17e73ed68da4d331d719fbdc3fa8069f  org.freedesktop.portal.IBus.user
-ffd0135ae287e65aaea1b22dc7fa197b058c0c30af7206bb08b613cfea23c9c30f0adb949c49dfecdac7bdf327beedc6435835f8e8f29e102c0b9a30e07a1bf5  org.freedesktop.portal.IBus.service
-"
+14586c11feb8eaf42b2c011d1b74a06516a31b2d457a6b05e274f4922f320adb81b3194baa146fb8a2bc0814906b1f8fc615d99e093da4ba3ef45cb9c713ac95  org.freedesktop.portal.IBus.user
+ffd0135ae287e65aaea1b22dc7fa197b058c0c30af7206bb08b613cfea23c9c30f0adb949c49dfecdac7bdf327beedc6435835f8e8f29e102c0b9a30e07a1bf5  org.freedesktop.portal.IBus.service"

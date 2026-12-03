@@ -23,27 +23,22 @@
 # identically (greeter user, dirs, fontconfig USER-cache pre-build).
 pkgname=greetd-config
 pkgver=0.2.0
-pkgrel=2
+pkgrel=3
 pkgdesc="FeralOS common greetd configuration (vt 7, greeter.sh entry point)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="greetd fontconfig"
 makedepends=""
-source="config.toml greeter.sh regreet.toml greetd-config.post-install"
+source="regreet.toml greetd-config.post-install"
 install="$pkgname.post-install"
 options="!check" # static config, proven live by the greetd/greeter harness checks
 
 package() {
-	install -Dm644 "$srcdir/config.toml" "$pkgdir/etc/greetd/config.toml"
 	# dispatcher: execs the DE greeter script (distinct filenames per DE so
 	# the config packages never collide as apk content)
-	install -Dm755 "$srcdir/greeter.sh" "$pkgdir/etc/greetd/greeter.sh"
 	install -Dm644 "$srcdir/regreet.toml" "$pkgdir/etc/greetd/regreet.toml"
 }
 sha512sums="
-2c6c089431265b0e7e5814834bb8150cd69f07a08afd7f314e5046bc1e97d4181994106bc0e3fceb744035db2f7da2cf3006f87ea0961c92ec5722992cd6c299  config.toml
-29b5cb46c9129d608f9cb82694993c3d3b748b8af27b05d36e25e214440d0c3eebfa362e7ba6d16739d167f9eee381770a0ded152fe44c3f90615105998e884d  greeter.sh
 aeb033b45b6eb1903b0052efb1fc6b67e9946ea768fe9d67f24640cef9767cc8b7e5348a13a07b51e1d1161d8c4660204675d1d48e67e72527d3eeefa69d6e73  regreet.toml
-fe5a4850ddd88432dbc802fea19743eda25cb7108487019800fffcd214a88dc1928e051a44455f9ef963c1baac13918c94d0bf0f21a8aabe62c71951869ce6ac  greetd-config.post-install
-"
+509eef836d2e0b37f40a9486422de5f9ab8157125c084c10db043a99ec5e923ce683928800e115fab486ee68f03ffe2d823dbe1dfbd5604d98c8cc88a3e66359  greetd-config.post-install"

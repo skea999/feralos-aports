@@ -6,8 +6,8 @@ if [ ! -d "/run/user/$(id -u greeter)" ]; then
 else
     export XDG_RUNTIME_DIR="/run/user/$(id -u greeter)"
 fi
-# niri+regreet stdout/stderr -> /var/lib/greetd/session.log: greetd does NOT
+# niri+regreet stdout/stderr -> /var/log/greetd-session.log: greetd does NOT
 # capture greeter session output by itself — without this redirect a broken
 # greeter is undiagnosable (the harness login_readiness check tails this
 # file into its failure detail).
-exec niri -- regreet >> /var/lib/greetd/session.log 2>&1
+exec niri -- regreet >> /var/log/greetd-session.log 2>&1

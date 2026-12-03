@@ -6,7 +6,7 @@
 # PassEnvironment's the same variables (wayle-shell-session pattern).
 type = process
 load-options = sub-vars
-logfile = $HOME/.local/share/dinit/veila.log
+logfile = /var/log/dinit/$USER/veila.log
 command = /etc/dinit.d/user/scripts/veilad-session-ashell
 smooth-recovery = true
 restart = on-failure

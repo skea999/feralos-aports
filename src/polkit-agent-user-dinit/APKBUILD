@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=polkit-agent-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="dinit user service for the polkit authentication agent (polkit-gnome)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -20,6 +20,5 @@ package() {
 }
 
 sha512sums="
-30e11b9b7e41fbe58697bdd31f987695a8ad500431d1f268e3d41fb837ca394e042cc9a8c3a125869075dc9818b5c645be2cebbd4cb0e8b265cff0a69884dabe  polkit-agent.user
-a00e68134e429ad7f329b707eda36263466f92b468897ead3633f9f59f337b22ed47f6bb96fafbeea012edfa51295e1a16ab3a75bbf1ffd56f6b3b241c1da634  polkit-agent-session
-"
+f36dcdba7ec7ea03b857c40dc266f64dfd650438ca4505f3fe0eb51fd17f2dd17b2cb6c67d35d8b9f3a791f53275025d8dd6afe0b55fe7af4635ee41f793ad0a  polkit-agent.user
+a00e68134e429ad7f329b707eda36263466f92b468897ead3633f9f59f337b22ed47f6bb96fafbeea012edfa51295e1a16ab3a75bbf1ffd56f6b3b241c1da634  polkit-agent-session"

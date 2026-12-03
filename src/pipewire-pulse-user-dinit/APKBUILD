@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=pipewire-pulse-user-dinit
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="dinit user service for pipewire-pulse"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -24,5 +24,4 @@ package() {
 }
 
 sha512sums="
-f1b9c794936764c2e65958bb0169785d8a8f3ee0afb22b07b7e6d1d47ce1402b567659298e39ebf94b3a421725b5da3568ae61697114e9c01a052f73f9d38d1e  pipewire-pulse.user
-"
+5e43a14a64e375af7ed209d1725efb2205be94e5a7bb0b43936cfb0c40fcdb6084ed9df4aa96f7593d9649f3cac6dc75adedfd8fa1af51fbbdd69aaacce22ec7  pipewire-pulse.user"

@@ -23,7 +23,7 @@
 # identically (greeter user, dirs, fontconfig USER-cache pre-build).
 pkgname=greetd-config
 pkgver=0.2.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS common greetd configuration (vt 7, greeter.sh entry point)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"

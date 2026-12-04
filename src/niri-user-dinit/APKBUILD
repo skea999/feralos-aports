@@ -19,7 +19,7 @@
 # component always outranks any Alpine version field-by-field.
 pkgname=niri-user-dinit
 pkgver=989.0.1.0
-pkgrel=6
+pkgrel=7
 pkgdesc="dinit user services for the niri compositor session"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -42,7 +42,7 @@ check() { return 0; }
 package() {
 	install -Dm644 "$srcdir/niri" "$pkgdir/etc/dinit.d/user/niri"
 	install -Dm644 "$srcdir/niri-shutdown" "$pkgdir/etc/dinit.d/user/niri-shutdown"
-	install -Dm755 "$srcdir/session-common" "$pkgdir/usr/share/feralos/session-common"
+	install -Dm755 "$srcdir/session-common" "$pkgdir/usr/share/feralos/session-common.sh"
 	install -Dm755 "$srcdir/niri-session" "$pkgdir/usr/bin/niri-session"
 
 	# login-shell: symlink to ash at a path NOT listed in /etc/shells.

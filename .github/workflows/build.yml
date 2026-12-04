@@ -21,7 +21,7 @@ jobs:
     # blocked runs), ECR Public then hit "Data limit exceeded" (3 more,
     # 2026-10-18) — mirror.gcr.io is Google's unauthenticated Docker Hub
     # mirror with generous limits.
-    container: mirror.gcr.io/library/alpine:latest
+    container: mirror.gcr.io/library/alpine:3.24
     steps:
       - name: Install toolchain
         run: apk add --no-cache alpine-sdk git
@@ -385,7 +385,7 @@ jobs:
     needs: [build, deploy]
     runs-on: ubuntu-latest
     # same registry rationale as the build job (see container comment above)
-    container: mirror.gcr.io/library/alpine:latest
+    container: mirror.gcr.io/library/alpine:3.24
     steps:
       - name: Checkout (package list)
         uses: actions/checkout@v4

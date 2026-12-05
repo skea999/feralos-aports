@@ -6,7 +6,7 @@
 # jail.d/alpine-ssh.conf, so its [DEFAULT]/[sshd] values win.
 pkgname=fail2ban-config
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS fail2ban jail (nftables banaction, vector auth.log)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -20,5 +20,5 @@ package() {
 	install -Dm644 "$srcdir/50-feralos.conf" "$pkgdir/etc/fail2ban/jail.d/50-feralos.conf"
 }
 sha512sums="
-b79e716e283ab885109e5d3fa0e55c94f03d268f734496c309177fbe49d53e6377d7db8b0062f6dd01282fae69e95a337805905697a189a4f562d97902659a4a  50-feralos.conf
+ae32b93db156e7abc4b259872e91155901c06eeb89b285e23ba359320689a75f9bd4b1e3d3e175b1c25960770119571f634d3379bf93b7e26c50bfb80eaad0a7  50-feralos.conf
 "

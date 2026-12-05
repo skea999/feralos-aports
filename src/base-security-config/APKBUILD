@@ -34,4 +34,5 @@ package() {
 	install -Dm644 "$srcdir/40-apparmor.conf" "$pkgdir/etc/kernel/cmdline.d/40-apparmor.conf"
 }
 sha512sums="
-8ab267f095ff877bb18514ddc3bab2c7e597afaf38c04c5fde4696d8bcbf9cd8720d3e52c15ba3890807a58d1321b1dfd276f868c214463b5ea25e710a45f440  40-apparmor.conf"
+8ab267f095ff877bb18514ddc3bab2c7e597afaf38c04c5fde4696d8bcbf9cd8720d3e52c15ba3890807a58d1321b1dfd276f868c214463b5ea25e710a45f440  40-apparmor.conf
+053f6bdda70d549f12e9c5db9acd2f10c5753de569537f8e1a2053acb56fedcbfaa2b93a76880c679ef30b4fe6863fb04ac7ef0189270e6ec16a082a1a7bb342  base-security-config.trigger"

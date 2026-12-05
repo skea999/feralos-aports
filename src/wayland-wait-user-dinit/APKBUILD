@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=wayland-wait-user-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="dinit user service gate: wait for the compositor wayland socket"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -26,5 +26,4 @@ package() {
 
 sha512sums="
 ce409f53ea5063962db51d9fa610f80309cb18fabd04b9afc29be8635cc37abc7f4a761f4931ed288c9e92cad0d012799bd897a5278cb35214d293e23a409e97  wait-wayland.user
-ac4241538a13123e4af50a66a9c0a21b3e4e93a93b997cc1662c13f9cb36ef81918b0d1e77251f0c80cd836c0992f77055892591698e7d2c3c26c6e3e7b60ac0  wait-wayland
-"
+ac4241538a13123e4af50a66a9c0a21b3e4e93a93b997cc1662c13f9cb36ef81918b0d1e77251f0c80cd836c0992f77055892591698e7d2c3c26c6e3e7b60ac0  wait-wayland"

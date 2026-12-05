@@ -6,7 +6,7 @@
 # ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose it).
 # The wrapper holds the daemon for the session lifetime (dinit
 # type=process supervision).
-for s in "$XDG_RUNTIME_DIR"/wayland-[0-9]; do
+for s in "/run/user/$(id -u)"/wayland-[0-9]; do
     [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
 done
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"

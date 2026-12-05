@@ -2,3 +2,13 @@
 # Zero-config works: every key falls back to the ashell defaults.
 # Full reference: https://malpenzibo.github.io/ashell/docs/reference/config-reference
 # This file hot-reloads — edit and save, no restart needed.
+
+# FeralOS wiring — the ashell Settings panel commands (the defaults are
+# wrong on FeralOS: hyprlock is absent, Alpine has no systemctl):
+#   lock    -> veila lock  (the veila screen locker, veila-session)
+#   suspend -> loginctl suspend (elogind; Alpine has no systemctl)
+#   logout  -> loginctl kill-user (the elogind default, pinned explicitly)
+[settings]
+lock_cmd = "veila lock"
+suspend_cmd = "loginctl suspend"
+logout_cmd = "loginctl kill-user $(whoami)"

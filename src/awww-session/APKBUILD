@@ -7,7 +7,7 @@
 # ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose it).
 pkgname=awww-session
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="awww wallpaper session chain — the user dinit unit + the launcher wrapper (DE-agnostic)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -24,4 +24,4 @@ package() {
 }
 sha512sums="
 8db0c8325745bb948e6cb65f090955441e4ab6d5810998be32ff5e0ade7ce5c947e50c8e94dbad6df285400cedef69f7675cb02bf7c0e469d0f3d5e8c04ada23  awww.user
-5f6f41e943e19f622b6b2ed392d2302e4dc924d00be08dd115944e91576df8c7845a2b46345a36f22997722a9cd5ced775b8842628520360bfbbb5fe0a6c42d9  awww-session"
+8dfc5c7fa30e181b34d7cbf8964c9901cc42c2a1e880bc0cf555dbd09ab6171a2a8fe3a387659320cb0eafb0f79b9332a1ac3903656b1630cf116beed013ea2f  awww-session"

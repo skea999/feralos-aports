@@ -1,0 +1,60 @@
+name: verify-upstream-sources
+on:
+  schedule:
+    # weekly Monday 04:00 UTC — verify the pinned tag archives have not
+    # been re-pushed with different content upstream (the source-pinning
+    # policy guard: sha512 fresh download vs the APKBUILD sha512sums)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify-sources:
+    runs-on: ubuntu-latest
+    container: mirror.gcr.io/library/alpine:3.24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: apk add --no-cache curl bash
+      - name: Verify upstream source checksums
+        shell: bash
+        run: |
+          set -e
+          mismatched=0
+          checked=0
+          for apkb in src/*/APKBUILD; do
+            pkgdir=$(dirname "$apkb")
+            pkg=$(basename "$pkgdir")
+            cd "$pkgdir"
+            # source the APKBUILD in a subshell to expand pkgver/_commit etc
+            expanded=$(bash -c '
+              set +e
+              source ./APKBUILD 2>/dev/null
+              for s in "${source[@]}"; do
+                case "$s" in http*://*archive*|http*://*tags*) echo "$s" ;; esac
+              done
+            ' 2>/dev/null) || expanded=""
+            while IFS= read -r url; do
+              [ -z "$url" ] && continue
+              checked=$((checked + 1))
+              hash=$(curl -sSfL "$url" 2>/dev/null | sha512sum | cut -d' ' -f1)
+              if [ -z "$hash" ]; then
+                echo "WARN: unreachable $url"
+                continue
+              fi
+              if grep -qF "$hash" APKBUILD; then
+                echo "OK: $pkg $(echo "$url" | sed 's|.*/||')"
+              else
+                echo "MISMATCH: $pkg — $url"
+                echo "  sha512 got: $hash (not in APKBUILD)"
+                mismatched=$((mismatched + 1))
+              fi
+            done <<< "$expanded"
+            cd - > /dev/null
+          done
+          echo "checked $checked tag archives"
+          if [ "$mismatched" -gt 0 ]; then
+            echo "::error::$mismatched upstream tarball(s) changed — the pinned tags were re-pushed. Bump pkgrel and port the fix."
+            exit 1
+          fi
+          echo "All upstream source checksums verified."

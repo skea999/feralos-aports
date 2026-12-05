@@ -27,7 +27,7 @@ makedepends=""
 source="hardening-config.post-install 50-hardening.conf
 	93-ipv4Configs.conf 94-limitLogs.conf 95-randomizeAddresses.conf
 	96-disableSuidDumps.conf 97-disableCoreDumps.conf 98-hardening.conf
-	99-cmdline-hardening.conf bridging.conf disabledModules.conf 00-umask.sh"
+	99-cmdline-hardening.conf bridging.conf disabledModules.conf 00-umask.sh hardening-config.trigger"
 install="$pkgname.post-install"
 # apk trigger: on a fragment upgrade the trigger reassembles
 # /etc/kernel/cmdline and rebuilds the installed UKI (no post-install;

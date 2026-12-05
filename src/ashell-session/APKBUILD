@@ -9,7 +9,7 @@
 # wayvnc and stasis exactly like wayle-session.
 pkgname=ashell-session
 pkgver=0.1.0
-pkgrel=7
+pkgrel=8
 pkgdesc="Ashell session — niri compositor + Ashell bar session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -26,6 +26,6 @@ package() {
 		"$pkgdir/usr/share/wayland-sessions/niriashell.desktop"
 }
 sha512sums="
-d5f58825016e201c0ded1d43c1212facd76063f1191097dfdc1f615ff3d189a9bd598f85034f2042dc70ae62261de8d876f898c4fe49596ca7e58c52c2a7d500  ashell-session
+b1367e664b5cf19ad905b3ee0b871c81cccc7fb06ef5109e687be1483a0f2d0eacadc1afc8a061fcd6676575f7ef69620b3edaf7cc1fc63e37ad98f896b11e0a  ashell-session
 a314d58ddce33be1bee64860783d07eeb73926795fc9ac18334e685b11d718683dec24fcce15a88a7bc52bdaa1dab439d224547f9c84004214704d81c966862f  ashell.user
 ea72b439abf431255f76ee0d726f551573f2bbf6f096071fcc10eb0859e6e587525fd1f41aac733e6554ee086677bef3464107f21fcf9d55aa62d5b4bbf5f32b  niriashell.desktop"

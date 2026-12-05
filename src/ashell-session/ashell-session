@@ -19,6 +19,10 @@
 # user and logrotate rotates it; a missing file means the session runs
 # WITHOUT logging instead of dying on the redirect.
 exec >> /var/log/ashell-session.log 2>&1
+. /usr/share/feralos/session-common.sh
+
+# drop the PREVIOUS session's sockets before anything binds
+session_cleanup_stale_sockets
 echo "$(date '+%F %T') ashell-session: start (greetd session)"
 
 . /usr/share/feralos/session-common.sh

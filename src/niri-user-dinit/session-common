@@ -68,3 +68,16 @@ session_hold() {
 session_unset_env() {
     dinitctl --quiet --user unsetenv WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP NIRI_SOCKET 2>/dev/null
 }
+
+# session_cleanup_stale_sockets: remove the PREVIOUS session's sockets
+# from the runtime dir. A killed session (the harness login flow =
+# greetd kill-restart; a crashed session the same) leaves its socket
+# FILES behind — elogind removes the whole runtime dir only later. A
+# fresh service binding to a stale path gets EADDRINUSE and starts
+# degraded: ashell without its IPC socket, awww-daemon in a
+# smooth-recovery crash loop (RUN-ASHELL-DINIT6/7). Called by the DE
+# session launchers BEFORE any unit that binds a socket.
+session_cleanup_stale_sockets() {
+    rm -f "$XDG_RUNTIME_DIR"/*.sock "$XDG_RUNTIME_DIR"/.*.sock 2>/dev/null || :
+    return 0
+}

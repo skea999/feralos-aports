@@ -248,7 +248,10 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
-    Print { screenshot; }
+    // Print = the niri interactive screenshot UI (the region/window/monitor
+    // picker, built-in 25.11) piped into satty for the annotation. Rust
+    // only (niri + satty). Ctrl/Alt keep the instant niri-native shots.
+    Print { spawn "sh" "-c" "niri msg action screenshot && sleep 0.7 && satty -f \"$(ls -t \"$HOME\"/Pictures/Screenshots/*.png | head -1)\""; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 

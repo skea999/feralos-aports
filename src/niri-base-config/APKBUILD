@@ -42,7 +42,7 @@
 # materialization lived in the desktop setup).
 pkgname=niri-base-config
 pkgver=0.4.0
-pkgrel=3
+pkgrel=4
 pkgdesc="FeralOS shared niri-family statics (dconf, NM, skel niri entry, branding, oo7 passwd PAM, portals)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -99,4 +99,4 @@ ca6e3215604e4c9c402772d952df8fe722ee429b257b36a65bab2463d25aec0d42ed486521ab533f
 f93c4d7b5421b53489857c570c6178c20a9755f221aea728ba9bce3a43fc015ab53a28883c2a6ea470cee776274d10d9ed4d8b6621cc665750d5ea6db6f38ef6  skel-niri-config.kdl
 a61e34371299a79311d86f79ea24d53d76c331708e6b9e776162735dbb3511e3cf46137c8d45aeee11009ae30779dd444981587b1a5390b9e60a08c1c9c57aae  pam-passwd
 9cd04deb75a23630a1e72c6ace655b0af7f1a11f3949317dae3cb702b44f5eff08a2152cfddec1e5b13b843eeb5c31af47a91079288a9c01cf4654d88b5253dc  niri-portals.conf
-352e8fd62ffc74c9958ce6de97394b2afdbc8b3cc4d294d0acaa0cfa666369f34c694611d3a96aac89915a7dad43f551183aa1c1bf4d7bb59eb373adb2ad0aa3  niri-base.kdl"
+577dd3c83aba36af4d203db6d98673917480a7715e6e2aa129ea845ff93fced6aa7b9f7ed87fb3c7a005227959ea4d0deea04cde7e0289e57fe7b21906e80f59  niri-base.kdl"

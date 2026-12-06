@@ -13,12 +13,12 @@
 # as hardening-config).
 pkgname=base-security-config
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="FeralOS base security family: AppArmor stack + LSM cmdline fragment"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="apparmor apparmor-profiles libapparmor apparmor-utils"
+depends="apparmor apparmor-profiles libapparmor apparmor-utils assemble-cmdline"
 makedepends=""
 source="40-apparmor.conf $pkgname.trigger"
 options="!check" # static config, exercised by the config_packages_base_security harness check

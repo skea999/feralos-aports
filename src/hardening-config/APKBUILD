@@ -16,13 +16,13 @@
 # kernel.printk / dmesg_restrict / io_uring_disabled / memfd_noexec.
 pkgname=hardening-config
 pkgver=0.1.0
-pkgrel=7
+pkgrel=8
 pkgdesc="FeralOS hardening family: static sysctl drop-ins, module blacklist, family dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="bubblewrap clamav-daemon clamav-scanner clamav-db freshclam
-	clamav-config set-permissions"
+	clamav-config set-permissions assemble-cmdline"
 makedepends=""
 source="hardening-config.post-install 50-hardening.conf
 	93-ipv4Configs.conf 94-limitLogs.conf 95-randomizeAddresses.conf

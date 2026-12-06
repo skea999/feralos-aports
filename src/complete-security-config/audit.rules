@@ -1,7 +1,8 @@
 # FeralOS audit rules — lean baseline (docs/architecture/security_stack.md).
-# Shipped by complete-security-config (ADR-013); the post-install inserts the
-# existence-filtered sudo/doas/ssh watches (which sudo/ssh stack is
-# installed is an install-time fact) above the immutable marker.
+# Shipped by complete-security-config (ADR-013) as a STATIC file: sudo-rs and
+# openssh are ALWAYS in the FeralOS base (installer standardPackages), so the
+# sudo/ssh watches ship in the file itself — no post-install, no existence
+# filtering (the same way RedHat ships static rules.d files).
 # Loaded by auditctl -R (the auditd dinit wrapper) and the OpenRC initd
 # (RULEFILE_STARTUP). -e 2 = immutable until reboot: edit ONLY with a
 # planned reboot in mind (auditctl reloads fail with EPERM otherwise).
@@ -19,7 +20,10 @@
 -w /etc/gshadow -p wa -k identity
 -w /etc/dinit.d/ -p wa -k system_init
 
-# Sudo/ssh configuration (existence-filtered at install)
+# Sudo/ssh configuration (static: sudo-rs + openssh are in the FeralOS base)
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+-w /etc/ssh/ -p wa -k sshd_config
 
 # Kernel module load/unload (finit_module is b64-only on some kernels)
 -a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules

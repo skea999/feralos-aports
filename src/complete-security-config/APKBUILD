@@ -12,9 +12,9 @@
 #   - /etc/aide.conf — the vendor aide package ships no config (sample
 #     under doc/ only)
 #   - /etc/periodic/daily/aide-check — the daily integrity cron
-# The watches that depend on WHICH sudo/doas/openssh stack is installed are
-# inserted by the post-install (existence-filtered) ABOVE the immutable
-# marker: -e 2 must stay LAST. The service enablement (auditd/fail2ban/
+# The sudo/ssh watches are STATIC in audit.rules: sudo-rs and openssh are
+# always in the FeralOS base (installer standardPackages) — no post-install,
+# no existence filtering. The service enablement (auditd/fail2ban/
 # tracee) is rules-driven — it rides the complete-security-config
 # packageLogic key (dep-installed packages have no reachable rules key of
 # their own).
@@ -27,8 +27,7 @@ arch="noarch"
 license="ISC"
 depends="audit aide fail2ban fail2ban-config tracee lynis"
 makedepends=""
-source="audit.rules aide.conf aide-check $pkgname.post-install"
-install="$pkgname.post-install"
+source="audit.rules aide.conf aide-check"
 options="!check" # static config, exercised by the security_stack harness checks
 
 package() {
@@ -40,8 +39,7 @@ package() {
 	install -d -m755 "$pkgdir"/var/lib/aide "$pkgdir"/var/log/aide
 }
 sha512sums="
-1233464030e7f7175420b3de386b7faac7ea80947a363f59c18dff39c344142026966dc24abb3506eac4a0dcc34de3fbdcd82912decabdc21b7dc5131b27cbf2  audit.rules
+da93add3e007dae9eba21b52b662b7997a4e14cc4054d39c6c9961d80a290cdaad27d7bc0e8be0cbdcdfecef4fd364910c8f9b7dbc3e609516e1ae60301dea54  audit.rules
 2ab586776f3ed4e274a636424041c3e23e1ff98eb7edea83f3fb2cc9f50f69213c618fad413d4e1853359a9ec93138f8942471885bb6e2e3c5f4322d0cd5af96  aide.conf
 0dd29ef16a7c85f6df8a67f1fcddb4000c85f9c86f58adb7eb7805c0666de48306b6999607db9acaf1bfe105b5f8960cf7f9069ed70d23dc76ed684ee2031c8a  aide-check
-9f8d6dce8e677826d8987da6765511e3ae7bc1ac5756ba184a27eef7e07ee4dce5640bc88aeca309d2513b800847a727fc1205293e15587693134f04b95f2bb4  complete-security-config.post-install
 "

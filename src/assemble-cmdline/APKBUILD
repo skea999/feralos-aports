@@ -12,7 +12,7 @@
 # generic (not hardening-specific: cmdline.d/00-base.conf exists on every
 # install), hence its own package in standardPackages.
 pkgname=assemble-cmdline
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=0
 pkgdesc="Assemble the kernel command line from /etc/kernel/cmdline.d fragments"
 url="https://github.com/skea999/assemble-cmdline"
@@ -48,5 +48,5 @@ package() {
 }
 
 sha512sums="
-764429d1583cf1bbd2bf85d25c42b3236bbf8955b0b686d11e9e6871430b9b054e6cf6c54b37fbdb1fd37b7fc7ca72c17f35389e90ab8234fd602cece7f45d2b  assemble-cmdline-0.2.0.tar.gz
+cb9959572cb31cfd3554b09949d2e4117937a43f8a0ec33dcfde881deff6cde4668e4fb4e4a96cd57bf540027c89f25a3d0ce3cbdb205e8f6308086ee57c6068  assemble-cmdline-0.2.1.tar.gz
 "

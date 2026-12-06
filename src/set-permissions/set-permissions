@@ -15,6 +15,12 @@ echo "Setting secure permissions"
 /bin/chmod a-st -R /usr/local/bin/
 /bin/chmod a-st -R /sbin/
 /bin/chmod a-st -R /usr/sbin/
+# pam_unix password helper (linux-pam ships it setgid shadow BY DESIGN):
+# non-root callers (veilad lock screen via /etc/pam.d/veila) need the bit
+# to read /etc/shadow (0640 root:shadow). It answers ONLY "is this the
+# caller's password" — no escalation surface. Absolute mode pins the
+# known-good state whatever upstream ships next.
+/bin/chmod 2755 /usr/sbin/unix_chkpwd
 /bin/chmod a-st -R /lib/
 /bin/chmod a-st -R /usr/local/lib/
 /bin/chmod a-st -R /usr/lib/

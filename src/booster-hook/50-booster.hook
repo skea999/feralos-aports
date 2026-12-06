@@ -21,7 +21,9 @@ booster build --force --kernel-version "${NEW_VERSION}-${FLAVOR}" "${tmpdir}/ini
 # kernel cmdline — the assembler drops them; the empty guard BEFORE the
 # build stays (a silently empty cmdline would ship a kernel with no boot
 # parameters). Fallback for pre-fragment installs: the assembled file.
-cmdline="$(/usr/sbin/assemble-cmdline)" || true
+# --write: every UKI build refreshes the source of truth too (atomic,
+# marker-preserving — assemble-cmdline v0.2.0, issue #9).
+cmdline="$(/usr/sbin/assemble-cmdline --write)" || true
 [ -n "${cmdline}" ] || cmdline="$(grep -v '^[[:space:]]*#' /etc/kernel/cmdline | tr '\n' ' ' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')" || true
 [ -n "${cmdline}" ] || { echo 'refusing: kernel cmdline is empty after fragment assembly; refusing to build the UKI (apk kernel hook)' >&2; exit 1; }
 output_dir="/boot/efi/Alpine"

@@ -20,7 +20,7 @@
 # their own).
 pkgname=complete-security-config
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS enterprise security stack: audit rules, AIDE config + cron, stack dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -43,5 +43,5 @@ sha512sums="
 1233464030e7f7175420b3de386b7faac7ea80947a363f59c18dff39c344142026966dc24abb3506eac4a0dcc34de3fbdcd82912decabdc21b7dc5131b27cbf2  audit.rules
 2ab586776f3ed4e274a636424041c3e23e1ff98eb7edea83f3fb2cc9f50f69213c618fad413d4e1853359a9ec93138f8942471885bb6e2e3c5f4322d0cd5af96  aide.conf
 0dd29ef16a7c85f6df8a67f1fcddb4000c85f9c86f58adb7eb7805c0666de48306b6999607db9acaf1bfe105b5f8960cf7f9069ed70d23dc76ed684ee2031c8a  aide-check
-9b296640db959837421b32ffa571aa0a1c8eeaa3546647454012fc43e89ad7b688951d1470384b16cf6a8d1724032efc60572ddeeb51612e3d0e8545ac857715  complete-security-config.post-install
+9f8d6dce8e677826d8987da6765511e3ae7bc1ac5756ba184a27eef7e07ee4dce5640bc88aeca309d2513b800847a727fc1205293e15587693134f04b95f2bb4  complete-security-config.post-install
 "

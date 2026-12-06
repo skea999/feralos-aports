@@ -19,7 +19,11 @@ for p in /etc/sudoers /etc/sudoers.d /etc/doas.d /etc/ssh; do
 	/etc/sudoers.d|/etc/doas.d) watch="$p/" ;;
 	esac
 	line="-w $watch -p wa -k $key"
-	grep -qF "$line" "$rules" || extras="$extras\n$line"
+	# -xF -e: FIXED + EXACT whole-line, -e makes the leading -w a pattern,
+	# not an option — busybox grep read "grep -qF \"-w ...\"" as the
+	# -w/--word-regexp flag (issue #2: exit 2, the test never succeeded,
+	# the watch lines duplicated on every install/upgrade).
+	grep -qxF -e "$line" "$rules" || extras="$extras\n$line"
 done
 [ -n "$extras" ] || exit 0
 

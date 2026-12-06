@@ -12,7 +12,7 @@
 # the apk kernel-hook invocation).
 pkgname=booster-hook
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="FeralOS apk kernel hook: booster initramfs + UKI assembly (CPU-agnostic microcode detection)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -26,5 +26,5 @@ package() {
 	install -Dm755 "$srcdir/50-booster.hook" "$pkgdir/etc/kernel-hooks.d/50-booster.hook"
 }
 sha512sums="
-7a581dd3becf4433041db4ad084b5d068fe68520a770ff721123d3eaa4116133166b63fd54ed608ddf757b20a1c30169055803820de084ed8e85592ef40811fd  50-booster.hook
+a2102cd3a75d62242d34d090d5939e0c6bb46510f2c81784d8a2701472d331fe4a782b60a15140a9ead34a80708d17204b0f7db8ac375b9f4bcb7310d212aeb8  50-booster.hook
 "

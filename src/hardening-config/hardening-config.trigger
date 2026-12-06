@@ -6,7 +6,11 @@
 # empty assembly is refused and the previous file survives; no shell
 # redirect (it truncated the file and lost the installer marker).
 [ -f /etc/kernel/cmdline.d/00-base.conf ] || exit 0
-/usr/sbin/assemble-cmdline --write || exit 0
+# NO || exit 0: the cmdline refresh MUST fail the transaction — a
+# silently skipped refresh ships an upgrade whose fragment never reached
+# the boot chain (owner directive: fail-loud, the stale-but-valid old
+# file stays in place for the operator to see and retry).
+/usr/sbin/assemble-cmdline --write
 for m in /lib/modules/*; do
 	[ -d "$m" ] || continue
 	NEW_VERSION=${m##*/lib/modules/}

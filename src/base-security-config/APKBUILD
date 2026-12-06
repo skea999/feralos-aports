@@ -13,7 +13,7 @@
 # as hardening-config).
 pkgname=base-security-config
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="FeralOS base security family: AppArmor stack + LSM cmdline fragment"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -35,4 +35,4 @@ package() {
 }
 sha512sums="
 8ab267f095ff877bb18514ddc3bab2c7e597afaf38c04c5fde4696d8bcbf9cd8720d3e52c15ba3890807a58d1321b1dfd276f868c214463b5ea25e710a45f440  40-apparmor.conf
-07dbc9fdcee8a4b20ce352ef2052f6f28b9acf2404e14c7bd28518fc612e963c5a56bd8f4d19fd8da2633f49f6edd08138b5869f85f5314234b69c2df82f1fdb  base-security-config.trigger"
+d452f691f8e85a83c55f120ef852505b5f39e1c37c99b5a16c8bdf2cef7014c412997fe896b33c954265fa30cec5baeffda40a052ef46d8de48c530105f5be26  base-security-config.trigger"

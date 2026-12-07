@@ -33,7 +33,7 @@ fi
 session_import_env
 mkdir -p "$HOME/Pictures/Screenshots" 2>/dev/null || :
 session_start_niri || exit 1
-for s in wayle.user veila.user polkit-agent.user wayvnc.user stasis.user; do
+for s in wayle.user veila.user polkit-agent.user wayvnc.user stasis.user log-notify.user; do
     [ -f "/etc/dinit.d/user/$s" ] && dinitctl --user start "$s"
 done
 # Wayle wallpaper: the shell owns the awww engine (engine-enabled defaults

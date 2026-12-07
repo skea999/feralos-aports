@@ -1,0 +1,11 @@
+# dinit service: log-notify-access — the log access grant at the boot tail
+# (the OpenRC twin is /etc/init.d/log-notify-access; both run the same
+# script). before = login.target: the user session (the log-notify daemon)
+# starts after login.target — the grant must land before it.
+# The waits are bounded and gated on the producer package (no security
+# stack = no wait = no-op).
+type = scripted
+command = /usr/libexec/feralos/log-notify-access
+restart = false
+depends-on = local.target
+before = login.target

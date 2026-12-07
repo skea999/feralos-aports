@@ -1,0 +1,58 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# log-notify: tail log files, match regex patterns, emit freedesktop
+# desktop notifications. Rust/cargo package: the matugen/veila pattern
+# (fetch --locked + build --frozen, Cargo.lock ships in the archive).
+# ALSO ships the log-access BOOT ONESHOT (both inits): the daemon is a
+# USER-SESSION service by upstream design (desktop notifications via the
+# session bus — never root), so the watched logs must be group-readable
+# by the vector group (the desktop user's supplementary group — the
+# vector package creates it). The oneshot runs at the boot tail, BEFORE
+# login.target, exist-or-skip per path: with the security stack OFF none
+# of the paths exists and the grant is a no-op — the daemon keeps the
+# missing sources WARNED and WATCHED (they attach on CREATE). Rotations
+# = copytruncate (the generic /etc/logrotate.d/feralos rule): the group
+# survives every rotation.
+pkgname=log-notify
+pkgver=0.2.7
+pkgrel=0
+pkgdesc="Tail log files, match patterns, emit desktop notifications"
+url="https://github.com/skea999/log-notify"
+arch="all"
+license="ISC"
+makedepends="cargo gcc"
+source="
+	log-notify-$pkgver.tar.gz::https://github.com/skea999/log-notify/archive/refs/tags/v$pkgver/log-notify-$pkgver.tar.gz
+	log-notify-access
+	log-notify-access.dinit
+	log-notify-access.initd
+	"
+builddir="$srcdir"/log-notify-$pkgver
+options="!check" # the upstream CI runs the suite; the aports build ships the binary
+
+build() {
+	cargo build --frozen --release
+}
+
+check() {
+	return 0
+}
+
+package() {
+	install -Dm755 target/release/log-notify -t "$pkgdir"/usr/bin/
+	# the log-access grant oneshot (both inits, same name — ADR-010 R1):
+	# the enablement rides defaultRunlevels.boot (installer rules).
+	install -Dm755 "$srcdir/log-notify-access" \
+		"$pkgdir"/usr/libexec/feralos/log-notify-access
+	install -Dm644 "$srcdir/log-notify-access.dinit" \
+		"$pkgdir"/lib/dinit.d/log-notify-access
+	install -Dm755 "$srcdir/log-notify-access.initd" \
+		"$pkgdir"/etc/init.d/log-notify-access
+}
+
+sha512sums="
+d10569fa492c31f9df3e9c5921a99bba273224d2e3008c071b85de521618740bab0ca6c7a9bc394647b2633f0eb9e0975421d480b68fbd30d7ce4b6d595a9848  log-notify-0.2.7.tar.gz
+4cb95aac8c884b63b1ee1c33e0369df571093595556f7bb4a5e3d3b8125841f89ca97702ed9e83dc7966bf64e6f27000cd26c6da8c880a27f9ca774018f53030  log-notify-access
+8ba9fcbd2bf35c0a74d804ca2698001fdf1a211ee082772f26e1395819415c1b932767bca137d9528ca406698b34736e8064b86aa5c51915cdd1a239db49698a  log-notify-access.dinit
+61175ab6cc0806a1a212305e8f2652f7a3ad235550494fd6a4f20f0046c07200d49b1eeadae28438b2a81b045748e91eace1e5d90498600db93f899ba4869b15  log-notify-access.initd
+"

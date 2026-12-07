@@ -45,7 +45,7 @@ session_start_niri || exit 1
 # model): started only for real logins via niriashell.desktop — the greetd
 # greeter session runs greeter-ashell.sh (niri -- regreet), never this
 # script, so the greeter never gets desktop apps.
-for s in ashell.user awww.user veila.user polkit-agent.user wayvnc.user stasis.user; do
+for s in ashell.user awww.user veila.user polkit-agent.user wayvnc.user stasis.user log-notify.user; do
     [ -f "/etc/dinit.d/user/$s" ] && dinitctl --user start "$s"
 done
 session_hold

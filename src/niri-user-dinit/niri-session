@@ -63,7 +63,7 @@ dinitctl --user start niri >/dev/null 2>&1 || { echo "failed to start the niri s
 # model): started only for real logins via niri.desktop — the greetd
 # greeter session runs greeter.sh (niri -- regreet), never this script,
 # so the greeter never gets DMS/wayvnc/polkit-agent. Existence-filtered.
-for s in polkit-agent.user dms.user wayvnc.user; do
+for s in polkit-agent.user dms.user wayvnc.user log-notify.user; do
     [ -f "/etc/dinit.d/user/$s" ] && dinitctl --user start "$s"
 done
 

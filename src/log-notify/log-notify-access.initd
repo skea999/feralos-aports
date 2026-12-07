@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh disable=SC2034
+# OpenRC twin of the dinit log-notify-access oneshot (same script, same
+# name — ADR-010 R1). before login.target: the user session (the
+# log-notify daemon) starts after login.target — the grant must land
+# first. Enablement rides defaultRunlevels.boot → rc-update add ... boot
+# (ALWAYS: an OpenRC-bootable dinit install keeps the grant).
+description="log-notify access grant (the watched logs group-readable by vector)"
+
+depend() {
+	after localmount
+	before login.target
+}
+
+start() {
+	ebegin "log-notify: granting the vector group read access to the watched logs"
+	/usr/libexec/feralos/log-notify-access
+	eend $?
+}

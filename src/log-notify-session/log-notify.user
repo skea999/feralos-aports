@@ -1,0 +1,21 @@
+# dinit user service: log-notify
+#
+# FeralOS: shipped by log-notify-session (the unit = the upstream
+# packaging/dinit/log-notify.user with the ADR-015 logfile line added —
+# ALL FeralOS session logs live under /var/log/dinit/$USER). Started by
+# the session scripts' existence-filtered loop (all the niri-family
+# desktops); the enablement = the log-notify-session package in the DE
+# package lists (installer rules).
+#
+# This is a user-session service. It needs the session bus and a running
+# notification daemon; do not install it as a system service. The watched
+# logs must be group-readable by the vector group (the log-notify-access
+# boot oneshot grants it; missing sources are warned and watched).
+type = process
+command = /usr/bin/log-notify
+logfile = /var/log/dinit/$USER/log-notify.log
+depends-on = dbus.user
+
+# Restart a crashed daemon without stopping dependent user services.
+smooth-recovery = true
+restart = on-failure

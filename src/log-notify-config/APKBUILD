@@ -1,0 +1,31 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# log-notify-config: the BASE audit-notification config (ADR-013 — config
+# belongs to a *-config package). Shipped VERBATIM from the log-notify
+# repository (config/log-notify.toml) — the base is designed to be
+# installed ALWAYS, on every desktop, security stack or not:
+#   - the sources are the enterprise security logs (fail2ban bans, clamav
+#     detections, tracee signatures, aide changes, auditd watch hits);
+#   - a MISSING source is warned and WATCHED by the daemon (it attaches
+#     on CREATE), so with the stack off the config stays valid and the
+#     daemon runs idle;
+#   - the read grant = the vector group (the log-notify-access boot
+#     oneshot in the log-notify package).
+pkgname=log-notify-config
+pkgver=0.2.7
+pkgrel=0
+pkgdesc="Base log-notify config — the security sources, missing-safe (ADR-013)"
+url="https://github.com/skea999/log-notify"
+arch="noarch"
+license="ISC"
+depends="log-notify"
+makedepends=""
+
+package() {
+	install -Dm644 "$srcdir/log-notify.toml" \
+		"$pkgdir/etc/log-notify/log-notify.toml"
+}
+
+sha512sums="
+aa31c9c116724f4aefe4a12d76bf1d1d9d1b50eef143eef43aa849e1764e3417ed154335a13de2a9db30c2a2607ed009d12b052c42e2446c4e5a136125f2b411  log-notify.toml
+"

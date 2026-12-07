@@ -1,0 +1,30 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# log-notify-session: the log-notify USER DINIT unit as its own package
+# (the veila-session precedent: the unit is a session app started by the
+# session scripts' existence-filtered loop, one shared path in
+# /etc/dinit.d/user — no shared-root collision). The unit = the upstream
+# packaging/dinit/log-notify.user with the ADR-015 logfile line
+# (/var/log/dinit/$USER/log-notify.log — ALL FeralOS session logs live
+# there).
+pkgname=log-notify-session
+pkgver=0.2.7
+pkgrel=0
+pkgdesc="log-notify user dinit unit (the session-app integration)"
+url="https://github.com/skea999/log-notify"
+arch="noarch"
+license="ISC"
+depends="log-notify log-notify-config dinit"
+makedepends=""
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/log-notify.user" \
+		"$pkgdir/etc/dinit.d/user/log-notify.user"
+}
+
+sha512sums="
+a638dd2efeaa170ba6336d43a2ea70aaad4806d1ae04f237d50ea7d8c3e4f1d4e3e7a09d9b2a17fcc7e90e38a06a4508a211d9c729f68acc282f5004bde9535a  log-notify.user
+"

@@ -16,7 +16,14 @@
 # the user-dinit environment carries neither (wayle-shell-session
 # pattern — same wrapper family as wayvnc-session).
 for s in "$XDG_RUNTIME_DIR"/wayland-*; do
-    [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
+    [ -S "$s" ] || continue
+    case "${s##*/}" in
+    # the compositor socket is the BARE wayland-<n>; suffixed twins
+    # (wayland-1-awww-daemon.sock = the awww IPC) sort LATER and would
+    # win the glob (wayvnc connected to it and crashed, run
+    # 2026-12-07T01-43-22Z greeter+user logs)
+    wayland-[0-9]|wayland-[0-9][0-9]) export WAYLAND_DISPLAY="${s##*/}" ;;
+    esac
 done
 for s in "$XDG_RUNTIME_DIR"/niri*.sock; do
     [ -S "$s" ] && export NIRI_SOCKET="$s"

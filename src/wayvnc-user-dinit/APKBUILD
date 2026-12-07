@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=wayvnc-user-dinit
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="dinit user service for wayvnc"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -21,4 +21,4 @@ package() {
 
 sha512sums="
 90f589fd0824bbba20a6e93a7595066357ab5641c77af215427ab1619cb07a53c4793b6c636ef0f566b507ce699cb23ba070d0ed1ea8fc8e98306e1da6a1e1cf  wayvnc.user
-0ed0829498162861f86f7fb0f32a8139df9670e92b5bede2cc978113e649c1347f99a0cce7433c021b885740556e04b41d73a5d317327a08f1f2f6866fae796d  wayvnc-session"
+df935acd04f9660fa8d91994fe804bed989c0bcf29214f4b4365d94b3a6fd115542653596b920007606f08be3cc7eaae01e83c127631e6e131340d242a98b4c3  wayvnc-session"

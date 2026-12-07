@@ -1,7 +1,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=dms-shell
 pkgver=1.6.2
-pkgrel=7
+pkgrel=8
 pkgdesc="Quickshell-based desktop shell with Material 3 design principles"
 url="https://github.com/duxlabs-dev/dux-shell"
 arch="x86_64 aarch64"
@@ -70,5 +70,5 @@ sha512sums="
 7ccb2361b61b6b7e70d16252246ea98287892973dec1379e0df9bce5bb0bcead511ef9fa9cf47c61228ba43b65886ff2f826b9c78139f5fc4174999395eef23d  dux-shell-1.6.2.tar.gz
 b589592ad70f140a45921097df76095a1f4e52765b9c50edcf5d97f28cb5b29b09c2c11f35efb2392b11ec6046d98fa1d3dbba8f7146f7cb9bf5f0f330425974  dux-qml-common-1.6.0.tar.gz
 43f2531652869c46d68d1b7083a995ec0b13bbc12a33d263e65c1eda7be26af391619cb77b871c0ba891b687de1c138ecd70434478d506e0e7d9731aa93e5570  dms.user
-78fb345d61266fd4c868c64b631f28c7a7388b906d1d7da0e76dca7dc80eef70229e31151fdf8b7b7c8f25aece97ab636945ccb14c14e6c2a140d29e86cd69e4  dms-session
+9fb0bb45cf59c56412b934ea6c07bfe1e20e67922b203ef99e7f6c5d426b94f11b114be46641807a24aa918d9dfc548a0aa730315b2b733d836e727a014fee52  dms-session
 "

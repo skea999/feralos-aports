@@ -6,8 +6,26 @@
 # display:" exit 1 on every session; caught by the harness
 # user_dinit_no_crash check, run 2026-12-07T00-20-28Z). GDK is pinned to
 # wayland so a missing X display can never become a crash.
-for s in "$XDG_RUNTIME_DIR"/wayland-*; do
-    [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
+#
+# D-Bus activation can start the portal BEFORE the compositor creates its
+# socket (niri was ~2s into startup — the 3 residual "cannot open
+# display" crashes at 02:55:24, run 2026-12-07T01-43-22Z, recovered only
+# by the unit restart). Wait bounded, then resolve: the compositor socket
+# is the BARE wayland-<n> — suffixed twins (wayland-1-awww-daemon.sock =
+# the awww IPC) sort LATER and would win the glob (wayvnc connected to
+# one and crashed).
+i=0
+while [ $i -lt 60 ]; do
+    for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+        [ -S "$s" ] || continue
+        case "${s##*/}" in
+        wayland-[0-9]|wayland-[0-9][0-9]) WAYLAND_DISPLAY="${s##*/}" ;;
+        esac
+    done
+    [ -n "${WAYLAND_DISPLAY:-}" ] && break
+    sleep 0.5
+    i=$((i + 1))
 done
+export WAYLAND_DISPLAY
 export GDK_BACKEND=wayland
 exec /usr/libexec/xdg-desktop-portal-gtk

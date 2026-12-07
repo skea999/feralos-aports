@@ -23,7 +23,7 @@
 # same variables).
 pkgname=wayle-session
 pkgver=0.1.0
-pkgrel=18
+pkgrel=19
 pkgdesc="Wayle session — niri compositor + Wayle shell session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -51,4 +51,4 @@ sha512sums="
 b4335535620904482eff92a3b3cabea5ce23935a6d077d6b149a04543ac72cbff6b7a2e2944e2f514b45f390e8e285bef60d441b60da0c4d90cb35ca7f72b5ac  wayle-session
 d98bbe2bdaee23605c1132f892b5a20617ab144704f1f52cbcfb141d085678a320b22afd5d49274f115b7cfc1204621cc3e5ddb48d75dc557941db525ea063b8  wayle.user
 457b41e0639ae4a101ec81391eddd7c4a1ef54e07905597742dcf9013da5986700f5dd19c8f8a01bb52aee75a581838bb3f4d28bc93a6a87a791553ac63c198b  niriwayle.desktop
-2a293ab0bf24af15d9d939d9e516a97b9758105a682abd2a7e249dc8c0d27d0a426825b306724b16da065815947670647530862467313b7127ee0e33090b614b  wayle-shell-session"
+e8b6b5dac14e8c12184c23913b9d9187ec705d38efeced4c1047f73857f4aeb62868e0392b92fd22202b81556068c3ee18d63eccabb3c12c871fa9748ae06464  wayle-shell-session"

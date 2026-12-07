@@ -9,23 +9,29 @@
 # wayvnc and stasis exactly like wayle-session.
 pkgname=ashell-session
 pkgver=0.1.0
-pkgrel=8
+pkgrel=9
 pkgdesc="Ashell session — niri compositor + Ashell bar session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="niri-user-dinit ashell awww-session veila-session dinit"
 makedepends=""
-source="ashell-session ashell.user niriashell.desktop"
+source="ashell-session ashell.user niriashell.desktop ashell-shell-session"
 build() { return 0; }
 check() { return 0; }
 package() {
 	install -Dm755 "$srcdir/ashell-session" "$pkgdir/usr/bin/ashell-session"
 	install -Dm644 "$srcdir/ashell.user" "$pkgdir/etc/dinit.d/user/ashell.user"
+	# The env-resolving bar wrapper (the wayle-shell-session pattern) —
+	# the direct exec raced the compositor sockets (NoCompositor crash,
+	# harness user_dinit_no_crash, run 2026-12-07T01-19-26Z).
+	install -Dm755 "$srcdir/ashell-shell-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/ashell-shell-session"
 	install -Dm644 "$srcdir/niriashell.desktop" \
 		"$pkgdir/usr/share/wayland-sessions/niriashell.desktop"
 }
 sha512sums="
 b1367e664b5cf19ad905b3ee0b871c81cccc7fb06ef5109e687be1483a0f2d0eacadc1afc8a061fcd6676575f7ef69620b3edaf7cc1fc63e37ad98f896b11e0a  ashell-session
-a314d58ddce33be1bee64860783d07eeb73926795fc9ac18334e685b11d718683dec24fcce15a88a7bc52bdaa1dab439d224547f9c84004214704d81c966862f  ashell.user
-ea72b439abf431255f76ee0d726f551573f2bbf6f096071fcc10eb0859e6e587525fd1f41aac733e6554ee086677bef3464107f21fcf9d55aa62d5b4bbf5f32b  niriashell.desktop"
+dda3f7f89b79a269ce31c4cd62746d0dd99696ba097ca51ae79b63c016207fe7438d1f61b85c1cc708b1e4327387fae686eaa9fd6184a1a5e4dee5e8be1b9e96  ashell.user
+ea72b439abf431255f76ee0d726f551573f2bbf6f096071fcc10eb0859e6e587525fd1f41aac733e6554ee086677bef3464107f21fcf9d55aa62d5b4bbf5f32b  niriashell.desktop
+4e0914f76cc5aef01e9715f7e7ddb0aafded2c2eb3345038d2ea07b9ab17d05768620dbf0a803f888d5c5928832a89d91088f946c3b95dbc8ee2a5acb4740673  ashell-shell-session"

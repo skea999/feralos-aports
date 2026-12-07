@@ -1,12 +1,13 @@
 # dinit user service: Ashell status bar (started by ashell-session;
 # niriAshell session). Foreground process — dinit supervision holds it.
-# WAYLAND_DISPLAY/NIRI_SOCKET resolved at start from the compositor
-# sockets via the launcher wrapper (wayvnc-session pattern; depends-on
-# the wait-wayland gate) — the user-dinit env has neither.
+# The ashell-shell-session wrapper resolves WAYLAND_DISPLAY/NIRI_SOCKET
+# at start from the compositor sockets (the wayle-shell-session pattern;
+# depends-on the wait-wayland gate) — the user-dinit env has neither, and
+# the direct exec raced the compositor sockets into NoCompositor crashes.
 type = process
 load-options = sub-vars
 logfile = /var/log/dinit/$USER/ashell.log
-command = /usr/bin/ashell
+command = /etc/dinit.d/user/scripts/ashell-shell-session
 smooth-recovery = true
 restart = on-failure
 working-dir = $HOME

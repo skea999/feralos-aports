@@ -20,6 +20,7 @@ arch="noarch"
 license="ISC"
 depends="log-notify"
 makedepends=""
+source="log-notify.toml"
 
 package() {
 	install -Dm644 "$srcdir/log-notify.toml" \

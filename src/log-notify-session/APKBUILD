@@ -16,6 +16,7 @@ arch="noarch"
 license="ISC"
 depends="log-notify log-notify-config dinit"
 makedepends=""
+source="log-notify.user"
 
 build() { return 0; }
 check() { return 0; }

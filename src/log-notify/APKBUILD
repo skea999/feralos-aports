@@ -30,6 +30,11 @@ source="
 builddir="$srcdir"/log-notify-$pkgver
 options="!check" # the upstream CI runs the suite; the aports build ships the binary
 
+prepare() {
+	default_prepare
+	cargo fetch --target="$CTARGET" --locked
+}
+
 build() {
 	cargo build --frozen --release
 }

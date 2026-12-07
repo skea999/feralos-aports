@@ -26,6 +26,14 @@ while [ $i -lt 60 ]; do
     sleep 0.5
     i=$((i + 1))
 done
+# Diagnostics first: this line lands in the unit logfile (the same file
+# the Gtk warnings go to) and says WHO ran, WHAT it resolved and HOW
+# LONG it waited — run 2026-12-07T02-01-17Z still showed 3 instant
+# "cannot open display" crashes with the waiting wrapper in place; this
+# line decides between "the wrapper never ran" and "it ran and resolved
+# nothing" on the next run.
+echo "portal wrapper: XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-UNSET} resolved=${WAYLAND_DISPLAY:-NONE} waited_loops=$i" >&2
+[ -n "${WAYLAND_DISPLAY:-}" ] || { echo "portal wrapper: no compositor wayland socket after 30s" >&2; exit 1; }
 export WAYLAND_DISPLAY
 export GDK_BACKEND=wayland
 exec /usr/libexec/xdg-desktop-portal-gtk

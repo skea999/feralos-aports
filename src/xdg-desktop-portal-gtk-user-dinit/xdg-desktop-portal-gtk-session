@@ -1,0 +1,13 @@
+#!/bin/sh
+# xdg-desktop-portal-gtk session wrapper: resolve the compositor wayland
+# socket (the wayle-session wrapper family pattern — the unit used to exec
+# the binary DIRECTLY and its env carried neither WAYLAND_DISPLAY nor
+# DISPLAY, so GTK fell through to X11 and the portal died "cannot open
+# display:" exit 1 on every session; caught by the harness
+# user_dinit_no_crash check, run 2026-12-07T00-20-28Z). GDK is pinned to
+# wayland so a missing X display can never become a crash.
+for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+    [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
+done
+export GDK_BACKEND=wayland
+exec /usr/libexec/xdg-desktop-portal-gtk

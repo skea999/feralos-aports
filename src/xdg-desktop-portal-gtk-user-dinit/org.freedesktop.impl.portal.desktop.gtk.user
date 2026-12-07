@@ -2,11 +2,14 @@
 # GTK portal backend. Unit name = canonical D-Bus bus name (ADR-010); D-Bus
 # activation is routed through
 # /usr/local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gtk.service.
+# The session wrapper resolves WAYLAND_DISPLAY + pins GDK_BACKEND=wayland —
+# the direct exec died "cannot open display:" exit 1 on every session
+# (harness user_dinit_no_crash).
 type = process
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
 logfile = /var/log/dinit/$USER/org.freedesktop.impl.portal.desktop.gtk.log
-command = /usr/libexec/xdg-desktop-portal-gtk
+command = /etc/dinit.d/user/scripts/xdg-desktop-portal-gtk-session
 working-dir = $HOME
 depends-on = dbus.user

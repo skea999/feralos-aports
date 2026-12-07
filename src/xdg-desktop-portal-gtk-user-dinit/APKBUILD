@@ -5,14 +5,14 @@
 # feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
 pkgname=xdg-desktop-portal-gtk-user-dinit
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="User dinit service for xdg-desktop-portal-gtk"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="dinit xdg-desktop-portal-gtk feralos-dbus-activate"
 makedepends=""
-source="org.freedesktop.impl.portal.desktop.gtk.user org.freedesktop.impl.portal.desktop.gtk.service"
+source="org.freedesktop.impl.portal.desktop.gtk.user org.freedesktop.impl.portal.desktop.gtk.service xdg-desktop-portal-gtk-session"
 
 build() { return 0; }
 check() { return 0; }
@@ -23,8 +23,12 @@ package() {
 	# D-Bus activation override: the effective Exec starts the dinit unit.
 	install -Dm644 "$srcdir/org.freedesktop.impl.portal.desktop.gtk.service" \
 		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.impl.portal.desktop.gtk.service"
+	# The env-resolving session wrapper (the wayle-session family pattern).
+	install -Dm755 "$srcdir/xdg-desktop-portal-gtk-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/xdg-desktop-portal-gtk-session"
 }
 
 sha512sums="
-d0d9a27e33a212a681a2d1006e73efe373f690867c27c4f856bda73837fd7891de688d4b7813948c978f74680bce5b2b0158b4a50ae68b5c752d33fc3cd946bc  org.freedesktop.impl.portal.desktop.gtk.user
-9a34a99f432df34af6c5f27fa2403828c9e3dc4471c0d385d8d1c3de0c16a537e9ad9ebcddc2d2c1d0012025120feb625a3e5b804b8c693f1e6cfe5e76057c67  org.freedesktop.impl.portal.desktop.gtk.service"
+3af304c266be3c85e638243c76ac6afe8a622d52ee02555dc80be184475fa041e552231fcfc1fa2af6e9571e6b98ae690c626c264f602194b9fd566d13f13509  org.freedesktop.impl.portal.desktop.gtk.user
+9a34a99f432df34af6c5f27fa2403828c9e3dc4471c0d385d8d1c3de0c16a537e9ad9ebcddc2d2c1d0012025120feb625a3e5b804b8c693f1e6cfe5e76057c67  org.freedesktop.impl.portal.desktop.gtk.service
+266e243774d49aa64bd299a8e1bb82b52916ece944239904390cce89a56f27da97e8e1159a1bf2ec393f2ae398e854bde23afac5df76c57e51415fb9aa09ddc1  xdg-desktop-portal-gtk-session"

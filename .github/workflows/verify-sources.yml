@@ -26,18 +26,35 @@ jobs:
             pkgdir=$(dirname "$apkb")
             pkg=$(basename "$pkgdir")
             cd "$pkgdir"
-            # source the APKBUILD in a subshell to expand pkgver/_commit etc
+            # source the APKBUILD in a subshell to expand pkgver/_commit etc.
+            # source= is a whitespace/newline-SEPARATED STRING, not a bash
+            # array: "${source[@]}" on it = ONE blob with embedded tabs —
+            # the weekly run died on the first "name::url" entry (curl
+            # exit 3) and false-MISMATCHed the rest. UNQUOTED ${source[@]}
+            # word-splits it into entries and eats the tabs.
             expanded=$(bash -c '
               set +e
               source ./APKBUILD 2>/dev/null
-              for s in "${source[@]}"; do
-                case "$s" in http*://*archive*|http*://*tags*) echo "$s" ;; esac
+              for s in ${source[@]}; do
+                s="${s##*::}"
+                case "$s" in
+                http*://*archive*|http*://*tags*) echo "$s" ;;
+                esac
               done
             ' 2>/dev/null) || expanded=""
             while IFS= read -r url; do
               [ -z "$url" ] && continue
+              # source entries carry the "name::url" form — curl must get
+              # the URL ONLY: a "name::https://..." string is a malformed
+              # URL (curl exit 3) and set -e killed the whole run on the
+              # first package that used the prefix (weekly run
+              # 47842564031: died right after dms-shell).
+              url="${url##*::}"
               checked=$((checked + 1))
-              hash=$(curl -sSfL "$url" 2>/dev/null | sha512sum | cut -d' ' -f1)
+              # ANY curl failure (404, timeout, DNS) = unreachable, not a
+              # mismatch: swallow the pipeline status or set -e aborts on
+              # the first flaky mirror instead of reporting the rest.
+              hash=$(curl -sSfL --max-time 60 "$url" 2>/dev/null | sha512sum | cut -d' ' -f1) || hash=""
               if [ -z "$hash" ]; then
                 echo "WARN: unreachable $url"
                 continue

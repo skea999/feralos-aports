@@ -7,7 +7,7 @@
 # split; freshclam has its own freshclam-dinit).
 pkgname=clamav-daemon-dinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc="dinit service for clamd"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -33,6 +33,6 @@ package() {
 
 sha512sums="
 f98740d942e9321a9f9c812b284d271bd134af59f9a2d8b2ab42941fab9a42eac06b50bf9a7e7496b603aa645ed89864e3e7bc9d1deb3c22dbefee639fa3a2e0  clamd
-53d8acec8ada373215c8d9bd5e7004865c8cb8b381504baa9a412bb52bb9ac4571425dd3599d91f093d7da1222326ca91d97a89184fef0f216988c417b337980  clamd.script
+fcd137c61d9d93179a08c240c961d65568f2052c66eb47584e80db8713ab80690a3e342b90b180a3ebc7c644b65a775b1d85b29514ff519d69c6654d18fc5989  clamd.script
 59084fd0006eac1f883306b6ec32cdd4da1c4b0533f7acc516d093f7f8e6201634d8f174815cdda20c8c104b77bf6cfa2e9d240cf40329880e73d93b06ff6672  clamd.conf
 "

@@ -20,8 +20,14 @@ chown clamav:vector /var/log/clamav/clamd.log 2>/dev/null || {
 	chown clamav:clamav /var/log/clamav/clamd.log
 }
 chmod 0640 /var/log/clamav/clamd.log
-# the true on-disk state, into the unit log — run 2026-12-07T22-14-59Z saw
-# log-notify fail "Permission denied" on this exact file with the grant in
-# place; this line decides why on the next run.
-ls -ln /var/log/clamav >&2
+# the grant log: its OWN file so the harness session_logs tail shows the
+# true on-disk state — run 2026-12-07T22-50-11Z saw log-notify fail
+# "Permission denied" on this exact file with the grant in place; the
+# unit-log tail (5 lines) hid the boot-1 diagnostics.
+{
+	echo "--- $(date '+%F %T') log-notify-access grant (r2)"
+	ls -ln /var/log/clamav
+	ls -ld /var/log
+	id skea999 2>/dev/null || :
+} >> /var/log/dinit/clamd-grant.log 2>&1
 exec /usr/sbin/clamd --foreground ${CLAMD_ARGS}

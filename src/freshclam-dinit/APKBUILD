@@ -7,7 +7,7 @@
 # upstream one-daemon-one-package split).
 pkgname=freshclam-dinit
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="dinit service for freshclam"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -32,6 +32,6 @@ package() {
 
 sha512sums="
 6cc59ecfa331f0c193f2c45ca4d5b307b671a594bede41d5122a2f002dd49633b9f60bdb26c09563fec167f6014238df5d15e44dc05fd0f842baf93fd7680d39  freshclam
-788e21a01c8ad96340dcc77b6590d43c2875dcd079c46d8dd0aee76f259487637108d3bbd4505f65c83a70cd66b6cdb890506e5d3a687a2b672ed17a1cc4bb9a  freshclam.script
+f291472bd32e6ba58703e8239c33cea1e1f4700594707928f940ce62b290c18bedd51e8712aab7b4efd3137ad215fdc90afecf415bd1aa995636a0f55a7cc9d0  freshclam.script
 27775f5fe8fbb7a6db8ddf20949e49cb562545cb4e5c53e828c58cdef82f201137280dc0c0a1661954879e691445ac1acf6af75bd19ea298ca2c3fcbe90e85c4  freshclam.conf
 "

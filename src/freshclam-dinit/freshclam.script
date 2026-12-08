@@ -5,6 +5,14 @@
 # DatabaseOwner from freshclam.conf).
 [ -r /etc/dinit.d/config/freshclam.conf ] && . /etc/dinit.d/config/freshclam.conf
 mkdir -p /run/clamav /var/log/clamav
-chown clamav:clamav /run/clamav /var/log/clamav
+# /var/log/clamav: owner clamav + group vector (r-x: the log-notify session
+# daemon traverses + dir-watches — the vector package creates the group,
+# the installer rules add the desktop user). The clamd wrapper grants the
+# same group on its LogFile; freshclam runs BEFORE clamd (clamd depends-on
+# freshclam) — without the vector group here the clamd grant would be
+# undone before the session daemon ever started (run 2026-12-08T22-50-11Z:
+# the grant log showed the file readable but the dir traversal was gone).
+chown clamav:vector /run/clamav /var/log/clamav
 chmod 750 /run/clamav
+chmod 750 /var/log/clamav
 exec /usr/bin/freshclam --daemon --foreground --user clamav ${FRESHCLAM_ARGS}

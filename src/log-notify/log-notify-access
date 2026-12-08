@@ -33,4 +33,16 @@ for d in /var/log/audit /var/log/clamav /var/log/aide; do
 	chmod g+rx "$d" 2>/dev/null || :
 done
 
+# the grant log: the post-grant state of every watched path — the session
+# daemon's startup errors ("Permission denied" on clamd.log) get decided
+# against THIS snapshot (run 2026-12-08T22-50-11Z and after: the grant ran
+# yet the daemon still died; the snapshot decides whose view is wrong).
+{
+	echo "--- $(date '+%F %T') log-notify-access grant"
+	ls -ln /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/aide/aide.log /var/log/audit/audit.log 2>&1
+	ls -ld /var/log/audit /var/log/clamav /var/log/aide 2>&1
+	ls -ld /var/log
+	id skea999 2>/dev/null || :
+} >> /var/log/dinit/log-notify-grant.log 2>&1
+
 exit 0

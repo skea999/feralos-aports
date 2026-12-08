@@ -1,15 +1,16 @@
 #!/sbin/openrc-run
 # shellcheck shell=sh disable=SC2034
 # OpenRC twin of the dinit log-notify-access oneshot (same script, same
-# name — ADR-010 R1). before login.target: the user session (the
-# log-notify daemon) starts after login.target — the grant must land
-# first. Enablement rides defaultRunlevels.boot → rc-update add ... boot
-# (ALWAYS: an OpenRC-bootable dinit install keeps the grant).
+# name — ADR-010 R1). Runlevel = default (rc-update add ... default).
+# depend(): AFTER the log producers (optional — the OpenRC 'after' is
+# ordering-only, missing services are fine) so the grant touches files
+# that exist; the first user session = the PAM login, which always comes
+# after the default runlevel completed.
 description="log-notify access grant (the watched logs group-readable by vector)"
 
 depend() {
-	after localmount
-	before login.target
+	need localmount
+	after clamd fail2ban auditd tracee
 }
 
 start() {

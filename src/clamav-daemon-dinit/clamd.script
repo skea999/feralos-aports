@@ -5,29 +5,6 @@
 # has main.cvd at install) — offline-first, freshclam NOT auto-enabled.
 [ -r /etc/dinit.d/config/clamd.conf ] && . /etc/dinit.d/config/clamd.conf
 mkdir -p /run/clamav /var/log/clamav
-# /var/log/clamav: owner clamav (clamd writes as that user) + group vector
-# (r-x: the log-notify session daemon traverses + dir-watches; the vector
-# package creates the group, the installer rules add the desktop user).
-chown clamav:vector /run/clamav /var/log/clamav 2>/dev/null || chown clamav:clamav /run/clamav /var/log/clamav
+chown clamav:clamav /run/clamav /var/log/clamav
 chmod 755 /run/clamav
-chmod 750 /var/log/clamav
-# pre-create the LogFile group-readable: clamd APPENDS to an existing file
-# (its own creation mode would be clamav:clamav 0640 — unreadable by the
-# session daemon). root:vector is wrong — clamd needs WRITE: clamav:vector.
-[ -e /var/log/clamav/clamd.log ] || : > /var/log/clamav/clamd.log
-chown clamav:vector /var/log/clamav/clamd.log 2>/dev/null || {
-	echo "clamd wrapper: chown clamd.log to clamav:vector FAILED" >&2
-	chown clamav:clamav /var/log/clamav/clamd.log
-}
-chmod 0640 /var/log/clamav/clamd.log
-# the grant log: its OWN file so the harness session_logs tail shows the
-# true on-disk state — run 2026-12-07T22-50-11Z saw log-notify fail
-# "Permission denied" on this exact file with the grant in place; the
-# unit-log tail (5 lines) hid the boot-1 diagnostics.
-{
-	echo "--- $(date '+%F %T') log-notify-access grant (r2)"
-	ls -ln /var/log/clamav
-	ls -ld /var/log
-	id skea999 2>/dev/null || :
-} >> /var/log/dinit/clamd-grant.log 2>&1
 exec /usr/sbin/clamd --foreground ${CLAMD_ARGS}

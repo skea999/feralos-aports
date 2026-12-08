@@ -1,0 +1,73 @@
+# Maintainer: FeralOS <dev@feralos.org>
+# feralos-assistant: the assistant for ursine. Say what you want done; ursine does it.
+#
+#   assistant          the session service of the desktop user (it runs both model servers as
+#                      its children), `assistant start | stop | status`, the terminal conversation
+#   assistant-window   the ordinary window, and the floating button with its balloon
+#
+# Rust/cargo, two workspaces in one source tree (the window carries libcosmic and is its own
+# workspace so the rest builds fast). libcosmic is a git dependency at the revision ursine pins
+# -> git in makedepends. Pattern as ursine: fetch --locked, build --frozen.
+#
+# The source tree has ursine as a git submodule (only its crate ursine-api is built, by path), and
+# a tag archive of GitHub leaves submodules out: ursine's archive at the pinned commit is a second
+# source, moved into vendor/ursine in prepare().
+#
+# NOT in this package: the model files (about 1.14 GB, Apache 2.0, hosted on Hugging Face at
+# mozempk/feralos-assistant-models). The package ships their names, sizes, SHA-256 and pinned
+# addresses (/usr/share/feralos-assistant/models.toml) and the empty folder they go into; run
+# `assistant models fetch` once as root after installing to download and check them.
+#
+# niri: /usr/share/feralos-assistant/niri.kdl holds the key (Mod+A) and the start of the floating
+# button. It takes effect through one line in the niri configuration, written by the installer or
+# by the person, never by this package:  include "/usr/share/feralos-assistant/niri.kdl"
+#
+# Settings: /etc/xdg/feralos-assistant/settings.conf (every default, commented); a person's
+# ~/.config/feralos-assistant/settings.conf wins key by key.
+#
+# The checksums below are of the GitHub archives of the tag v$pkgver and of ursine at $_ursine.
+pkgname=feralos-assistant
+pkgver=0.1.0
+pkgrel=0
+_ursine=f0d02fe78e2eb1e0efd145d127a11384741a1eaf
+pkgdesc="The FeralOS assistant: say what you want done, ursine does it"
+url="https://github.com/gsalucci/feralos-assistant"
+arch="x86_64"
+license="ISC"
+makedepends="cargo git libxkbcommon-dev"
+# llama.cpp: llama-server, which the service runs twice. ursine: the daemon every action goes through.
+depends="llama.cpp ursine hicolor-icon-theme"
+options="!check" # the tests need the measurement fixtures of the repository; they run upstream
+source="$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz
+	ursine-$_ursine.tar.gz::https://github.com/skea999/ursine/archive/$_ursine.tar.gz
+	"
+
+prepare() {
+	default_prepare
+	rmdir vendor/ursine 2>/dev/null || true
+	mv "$srcdir"/ursine-$_ursine vendor/ursine
+	cargo fetch --target="$CTARGET" --locked
+	cargo fetch --target="$CTARGET" --locked --manifest-path crates/assistant-window/Cargo.toml
+}
+
+build() {
+	cargo build --frozen --release -p assistant
+	cargo build --frozen --release --manifest-path crates/assistant-window/Cargo.toml
+}
+
+package() {
+	install -Dm755 target/release/assistant -t "$pkgdir"/usr/bin/
+	install -Dm755 crates/assistant-window/target/release/assistant-window -t "$pkgdir"/usr/bin/
+
+	# launcher entry; its icon is the distribution's own, by name (feralos-logo)
+	install -Dm644 packaging/org.feralos.Assistant.desktop -t "$pkgdir"/usr/share/applications/
+	install -Dm644 packaging/niri-assistant.kdl "$pkgdir"/usr/share/feralos-assistant/niri.kdl
+	install -Dm644 packaging/settings.conf -t "$pkgdir"/etc/xdg/feralos-assistant/
+	install -Dm644 packaging/models.toml -t "$pkgdir"/usr/share/feralos-assistant/
+	install -dm755 "$pkgdir"/usr/share/feralos-assistant/models
+}
+
+sha512sums="
+0052d9954e14b2fba543cb601b1687495c0541ed0f660beaa0d65f27e1c37437286f2516d354f7d534a91d6358f41dd0abe672eab4b89f79ba7e26f28e70345b  feralos-assistant-0.1.0.tar.gz
+a6bda0251e06140e921897e7801df81ec6a4f4a6f3f4945a1f832f7dfca338fd519f21b554b33bee213cc0a6ecb65ee46d7e944cef5a5dcc8a60bc7afe96e24c  ursine-f0d02fe78e2eb1e0efd145d127a11384741a1eaf.tar.gz
+"

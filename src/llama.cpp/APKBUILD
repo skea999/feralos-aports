@@ -1,0 +1,61 @@
+# Maintainer: FeralOS <dev@feralos.org>
+# llama.cpp for the FeralOS assistant: llama-server only, for the processor only.
+#
+# Alpine edge/community has llama.cpp 1.0.0-r0, the version the assistant's measurements ran
+# on; the stable release FeralOS installs from (3.24) has an older one, 0.0.9564-r0. Edge's
+# recipe builds against the separate package libggml, builds the web interface with node, and
+# enables Vulkan. This is a pinned, cut-down copy of that recipe: the same upstream tag and
+# commit, the bundled ggml, no web interface, no graphics card code, one program with the llama
+# and ggml libraries linked in (the C and C++ runtimes stay shared). Version 989.<upstream>
+# as every FeralOS package that shares its name with an Alpine one (docs/PACKAGES.md), so it
+# outranks Alpine's 0.0.9564.
+#
+# It ships /usr/bin/llama-server, as Alpine's subpackage llama-server does, and both come from
+# the origin llama.cpp, so apk lets one overwrite the other's file without a word: measured on
+# 3.24, `apk add llama-server` replaced this program with Alpine's 9564 build. So this package
+# also provides llama-server, at its own version, which outranks Alpine's.
+#
+# Processor: built for x86-64 with AVX2, FMA, F16C and BMI2 (every desktop processor since
+# 2015), fixed at build time so the package does not depend on the build machine. The
+# assistant's measurements require AVX2 too (bench/lib.sh check_host).
+pkgname=llama.cpp
+_upstream=1.0.0
+_commit=a6d1a74dbebce3a16f4f2ceddbf38c21a08d8674
+pkgver=989.$_upstream
+pkgrel=0
+pkgdesc="LLM inference in C/C++: llama-server, processor only (for feralos-assistant)"
+url="https://github.com/ggml-org/llama.cpp"
+arch="x86_64"
+license="MIT"
+provides="llama-server=$pkgver-r$pkgrel"
+makedepends="cmake samurai linux-headers"
+options="!check" # the upstream tests need model files from the network
+source="$pkgname-v$_upstream.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/v$_upstream.tar.gz"
+builddir="$srcdir/$pkgname-$_upstream"
+
+build() {
+	cmake -B build -G Ninja -Wno-dev \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DLLAMA_BUILD_COMMIT="$_commit" \
+		-DLLAMA_BUILD_IS_DEV=OFF \
+		-DLLAMA_BUILD_UI=OFF \
+		-DLLAMA_USE_PREBUILT_UI=OFF \
+		-DLLAMA_BUILD_TESTS=OFF \
+		-DLLAMA_BUILD_EXAMPLES=OFF \
+		-DLLAMA_OPENSSL=OFF \
+		-DGGML_NATIVE=OFF \
+		-DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON \
+		-DGGML_VULKAN=OFF
+	cmake --build build --target llama-server
+}
+
+package() {
+	install -Dm755 build/bin/llama-server -t "$pkgdir"/usr/bin/
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+d5e204e7983280001e4fba1c4cba2d6b82eca3a628867dcf9c3ff3333fff93d2d416535edeb4baad546979967d0b04c9b35d9728e0ab200d49d832b137cc4a56  llama.cpp-v1.0.0.tar.gz
+"

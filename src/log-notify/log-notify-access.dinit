@@ -5,14 +5,20 @@
 # (auditd, fail2ban, clamd, tracee — the default-level daemons) have
 # created their logs, and BEFORE the first user session (the log-notify
 # daemon = a user-session service). The producers are OPTIONAL (the
-# security stack off = the units absent) — waits-for = the soft
-# dependency: start after IF present, ignored when absent.
+# security stack off = the units absent) — `after` = the ordering-only
+# dependency the dinit manual prescribes for exactly this case ("use
+# after/before only for cases where it cannot be guaranteed that the
+# named service actually exists"); it waits when the producer is starting
+# and no-ops when absent. NOTE: the unit-level `waits-for` property is
+# NOT supported by the chimera dinit build — a unit carrying it is
+# rejected and never runs (run 2026-12-09T00:xx: the oneshot vanished
+# from dinitctl list).
 type = scripted
 command = /usr/libexec/feralos/log-notify-access
 restart = false
 depends-on = local.target
-waits-for = auditd
-waits-for = fail2ban
-waits-for = clamd
-waits-for = tracee
+after = auditd
+after = fail2ban
+after = clamd
+after = tracee
 before = login.target

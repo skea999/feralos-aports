@@ -43,6 +43,13 @@ done
 	ls -ld /var/log/audit /var/log/clamav /var/log/aide 2>&1
 	ls -ld /var/log
 	id skea999 2>/dev/null || :
+	# the session user's ACTUAL view (the daemon = a user-session process):
+	# the on-disk state can be right and the open still denied if something
+	# recreates the file after the grant, or if the session process's
+	# supplementary groups differ from the account's.
+	for f in /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
+		su - skea999 -s /bin/sh -c "cat $f >/dev/null 2>&1 && echo 'USER-OPEN OK: $f' || echo 'USER-OPEN DENIED: $f'" 2>/dev/null
+	done
 } >> /var/log/dinit/log-notify-grant.log 2>&1
 
 exit 0

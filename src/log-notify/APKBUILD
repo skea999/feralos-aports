@@ -15,7 +15,7 @@
 # survives every rotation.
 pkgname=log-notify
 pkgver=0.2.7
-pkgrel=0
+pkgrel=1
 pkgdesc="Tail log files, match patterns, emit desktop notifications"
 url="https://github.com/skea999/log-notify"
 arch="all"

@@ -7,18 +7,35 @@
 # supplementary group — the vector package creates the group, the
 # installer rules add the user to it).
 #
-# Ordering = structural, not timed: the unit/initd is ordered after the
-# producers (dinit waits-for, OpenRC after) and before the first user
-# session. Exist-or-skip per path: with the security stack OFF none of the
-# paths exists and this is a no-op (the daemon keeps the missing sources
-# WARNED and WATCHED — they attach on CREATE).
-#
-# Rotations = copytruncate (the generic /etc/logrotate.d/feralos rule —
-# truncate in place, same inode and ownership): the grant survives.
+# Ordering = structural AND timed: the unit/initd is ordered after the
+# producers (dinit waits-for, OpenRC after) — BUT the producers' log files
+# are created AFTER their started marker (clamd opens its LogFile during
+# init, seconds after dinit marks it started: run 2026-12-09T00:xx — the
+# grant log showed the dirs granted, the file absent), so the grant waits
+# bounded for each file, gated on the producer package being installed
+# (no security stack = no producer = no wait = the no-op the always-on
+# base config needs). Rotations = copytruncate (the generic
+# /etc/logrotate.d/feralos rule — truncate in place, same inode and
+# ownership): the grant survives.
+wait_for() {
+	apk info -e "$2" >/dev/null 2>&1 || return 0
+	i=0
+	while [ "$i" -lt 30 ]; do
+		[ -e "$1" ] && return 0
+		sleep 0.5
+		i=$((i + 1))
+	done
+	return 0
+}
 grant() {
 	chgrp vector "$1" 2>/dev/null || :
 	chmod g+r "$1" 2>/dev/null || :
 }
+
+wait_for /var/log/fail2ban.log fail2ban
+wait_for /var/log/audit/audit.log audit
+wait_for /var/log/dinit/tracee.log tracee
+wait_for /var/log/clamav/clamd.log clamav-daemon
 
 grant /var/log/fail2ban.log
 grant /var/log/audit/audit.log
@@ -35,18 +52,16 @@ done
 
 # the grant log: the post-grant state of every watched path — the session
 # daemon's startup errors ("Permission denied" on clamd.log) get decided
-# against THIS snapshot (run 2026-12-08T22-50-11Z and after: the grant ran
-# yet the daemon still died; the snapshot decides whose view is wrong).
+# against THIS snapshot. It also opens the files AS THE SESSION USER (the
+# daemon = a user-session process): USER-OPEN OK/DENIED per file decides
+# between the on-disk state being right (the session process's view = the
+# problem) and the grant landing before the file exists.
 {
 	echo "--- $(date '+%F %T') log-notify-access grant"
 	ls -ln /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/aide/aide.log /var/log/audit/audit.log 2>&1
 	ls -ld /var/log/audit /var/log/clamav /var/log/aide 2>&1
 	ls -ld /var/log
 	id skea999 2>/dev/null || :
-	# the session user's ACTUAL view (the daemon = a user-session process):
-	# the on-disk state can be right and the open still denied if something
-	# recreates the file after the grant, or if the session process's
-	# supplementary groups differ from the account's.
 	for f in /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
 		su - skea999 -s /bin/sh -c "cat $f >/dev/null 2>&1 && echo 'USER-OPEN OK: $f' || echo 'USER-OPEN DENIED: $f'" 2>/dev/null
 	done

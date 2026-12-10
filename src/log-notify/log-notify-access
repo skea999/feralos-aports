@@ -1,29 +1,25 @@
 #!/bin/sh
 # FeralOS log-notify access grant (default-runlevel oneshot, both inits).
 #
-# The log-notify daemon runs AS THE USER SESSION (upstream design: desktop
-# notifications via the session bus — never root), so every watched log
-# must be group-readable by the LOG-NOTIFY group (the dedicated
-# read-access boundary — the package's pre-install creates it, the
-# installer rules add the desktop user to it).
+# The log-notify group = THE LOG-READER GROUP: the package's pre-install
+# creates it, the installer rules add the desktop user, and this oneshot
+# grants group-read on EVERY log the generic logrotate rule covers —
+# /var/log/*.log, /var/log/messages, /var/log/dmesg, /var/log/*/*.log —
+# the same glob as /etc/logrotate.d/feralos. New logs land in the grant on
+# the next boot: no per-file maintenance, ever.
 #
-# The GRANTED set = ONLY the files the security producers create
-# RESTRICTIVE (root/clamav-owned 0600-0640, boot- or cron-created). The
-# vector sinks (auth.log, sudo.log) = 0644 by ADR-015 design — readable by
-# any user already, NO grant: vector stays oblivious (its files are never
-# touched by this oneshot).
+# Read-only, group-only: 0640/0644 g+r, the writers stay root/daemons —
+# the user sees the security events but cannot alter the evidence. The
+# greeter logs (/var/log/dinit/greeter/, two dir levels) and the user's
+# own logs (/var/log/dinit/$USER/) stay out of the blanket.
 #
-# Ordering = structural AND timed: the unit/initd is ordered after the
-# producers (dinit waits-for, OpenRC after) — BUT the producers' log files
-# are created AFTER their started marker (clamd opens its LogFile during
-# init, seconds after dinit marks it started: run 2026-12-09T00:xx — the
-# grant log showed the dirs granted, the file absent), so the grant waits
-# bounded for each boot-created file, gated on the producer package being
-# installed (no security stack = no producer = no wait = the no-op the
-# always-on base config needs). aide.log = the daily cron (0644, absent at
-# boot by design). Rotations = copytruncate (the generic
-# /etc/logrotate.d/feralos rule — truncate in place, same inode and
-# ownership): the grant survives.
+# The known restrictive producers keep their bounded waits (clamd opens
+# its LogFile AFTER dinit marks it started — run 2026-12-09T00:xx); the
+# blanket covers everything else that already exists.
+#
+# Future hardening (owner decision): if the read-model ever becomes
+# unacceptable, log-notify splits into a privileged reader + an
+# unprivileged notifier running as its own user — log-notify is ours.
 wait_for() {
 	apk info -e "$2" >/dev/null 2>&1 || return 0
 	i=0
@@ -44,32 +40,28 @@ wait_for /var/log/audit/audit.log audit
 wait_for /var/log/dinit/tracee.log tracee
 wait_for /var/log/clamav/clamd.log clamav-daemon
 
-grant /var/log/fail2ban.log
-grant /var/log/audit/audit.log
-grant /var/log/dinit/tracee.log
-grant /var/log/clamav/clamd.log
-grant /var/log/aide/aide.log
+# THE BLANKET — the same glob as the generic logrotate rule:
+for f in /var/log/*.log /var/log/messages /var/log/dmesg /var/log/*/*.log; do
+	[ -f "$f" ] || continue
+	grant "$f"
+done
 
-# traversal + the inotify dir watch on the producers' subdirs
-for d in /var/log/audit /var/log/clamav /var/log/aide; do
-	[ -d "$d" ] || continue
+# the dirs that hold logs: traversal + the inotify dir watch
+for d in /var/log/*/; do
+	ls "$d"*.log >/dev/null 2>&1 || continue
 	chgrp log-notify "$d" 2>/dev/null || :
 	chmod g+rx "$d" 2>/dev/null || :
 done
 
-# the grant log: the post-grant state of every watched path — the session
-# daemon's startup errors ("Permission denied" on clamd.log) get decided
-# against THIS snapshot. It also opens the files AS THE SESSION USER (the
-# daemon = a user-session process): USER-OPEN OK/DENIED per file decides
-# between the on-disk state being right (the session process's view = the
-# problem) and the grant landing before the file exists.
+# the grant log: the post-grant state — the count, a sample of the modes,
+# and the session user's ACTUAL open view (the daemon = a user-session
+# process): USER-OPEN OK/DENIED decides whose view is wrong.
 {
 	echo "--- $(date '+%F %T') log-notify-access grant"
-	ls -ln /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/aide/aide.log /var/log/audit/audit.log /var/log/auth.log /var/log/sudo.log 2>&1
-	ls -ld /var/log/audit /var/log/clamav /var/log/aide 2>&1
+	ls -ln /var/log/*.log /var/log/messages /var/log/dmesg /var/log/*/*.log 2>&1 | head -40
 	ls -ld /var/log
 	id skea999 2>/dev/null || :
-	for f in /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/auth.log /var/log/sudo.log; do
+	for f in /var/log/auth.log /var/log/sudo.log /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
 		su - skea999 -s /bin/sh -c "cat $f >/dev/null 2>&1 && echo 'USER-OPEN OK: $f' || echo 'USER-OPEN DENIED: $f'" 2>/dev/null
 	done
 } >> /var/log/dinit/log-notify-grant.log 2>&1

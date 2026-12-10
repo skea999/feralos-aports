@@ -13,7 +13,7 @@
 #     oneshot in the log-notify package).
 pkgname=log-notify-config
 pkgver=0.2.7
-pkgrel=0
+pkgrel=1
 pkgdesc="Base log-notify config — the security sources, missing-safe (ADR-013)"
 url="https://github.com/skea999/log-notify"
 arch="noarch"
@@ -28,5 +28,5 @@ package() {
 }
 
 sha512sums="
-aa31c9c116724f4aefe4a12d76bf1d1d9d1b50eef143eef43aa849e1764e3417ed154335a13de2a9db30c2a2607ed009d12b052c42e2446c4e5a136125f2b411  log-notify.toml
+be2fcbc7d70583c9b408497259e4d72bcea1f4094aa57d1097891ea0a6989057b18e057d409ebe9fa10d8198e12c121fd578f6b13effab347fde5081a2ee67df  log-notify.toml
 "

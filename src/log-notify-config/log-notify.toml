@@ -5,6 +5,22 @@ line_cap_bytes = 8192
 dropped_log = "/var/log/log-notify.log"
 
 [[source]]
+path = "/var/log/auth.log"
+pattern = 'sshd.*(Accepted|Failed password)|session opened for user'
+summary = "accesso al sistema"
+body    = "{line}"
+urgency = "normal"
+cooldown_secs = 30
+
+[[source]]
+path = "/var/log/sudo.log"
+pattern = 'COMMAND='
+summary = "comando sudo"
+body    = "{line}"
+urgency = "normal"
+cooldown_secs = 0
+
+[[source]]
 path = "/var/log/fail2ban.log"
 pattern = ' Ban [0-9]+\.[0-9]+\.[0-9]+\.[0-9]+ '
 summary = "fail2ban ban"

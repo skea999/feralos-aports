@@ -1,0 +1,9 @@
+#!/bin/sh
+# FeralOS log-notify pre-install: creates the log-notify system group —
+# THE READ-ACCESS BOUNDARY of the audit-notification feature. The watched
+# logs are chgrp'ed to this group by the log-notify-access oneshot and the
+# desktop user joins it via the installer rules (standardUserGroups). A
+# DEDICATED group, not the shipper's (vector): the group grants read
+# access ONLY to the files explicitly chgrp'ed — tightening the vector
+# sinks tomorrow cannot silently widen the user's log access.
+addgroup -S log-notify 2>/dev/null || :

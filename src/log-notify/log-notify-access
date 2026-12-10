@@ -3,20 +3,22 @@
 #
 # The log-notify daemon runs AS THE USER SESSION (upstream design: desktop
 # notifications via the session bus — never root), so every watched log
-# must be group-readable by the vector group (the desktop user's
-# supplementary group — the vector package creates the group, the
-# installer rules add the user to it).
+# must be group-readable by the LOG-NOTIFY group (the dedicated
+# read-access boundary — the package's pre-install creates it, the
+# installer rules add the desktop user to it).
 #
 # Ordering = structural AND timed: the unit/initd is ordered after the
 # producers (dinit waits-for, OpenRC after) — BUT the producers' log files
 # are created AFTER their started marker (clamd opens its LogFile during
 # init, seconds after dinit marks it started: run 2026-12-09T00:xx — the
 # grant log showed the dirs granted, the file absent), so the grant waits
-# bounded for each file, gated on the producer package being installed
-# (no security stack = no producer = no wait = the no-op the always-on
-# base config needs). Rotations = copytruncate (the generic
-# /etc/logrotate.d/feralos rule — truncate in place, same inode and
-# ownership): the grant survives.
+# bounded for each boot-created file, gated on the producer package being
+# installed (no security stack = no producer = no wait = the no-op the
+# always-on base config needs). auth.log + sudo.log = the vector sinks,
+# pre-created at INSTALL (vector-config post-install) — no wait needed.
+#
+# Rotations = copytruncate (the generic /etc/logrotate.d/feralos rule —
+# truncate in place, same inode and ownership): the grant survives.
 wait_for() {
 	apk info -e "$2" >/dev/null 2>&1 || return 0
 	i=0
@@ -28,10 +30,14 @@ wait_for() {
 	return 0
 }
 grant() {
-	chgrp vector "$1" 2>/dev/null || :
+	chgrp log-notify "$1" 2>/dev/null || :
 	chmod g+r "$1" 2>/dev/null || :
 }
 
+# always-present (vector sinks, pre-created at install)
+grant /var/log/auth.log
+grant /var/log/sudo.log
+# boot-created by the security producers (bounded waits)
 wait_for /var/log/fail2ban.log fail2ban
 wait_for /var/log/audit/audit.log audit
 wait_for /var/log/dinit/tracee.log tracee
@@ -46,7 +52,7 @@ grant /var/log/aide/aide.log
 # traversal + the inotify dir watch on the producers' subdirs
 for d in /var/log/audit /var/log/clamav /var/log/aide; do
 	[ -d "$d" ] || continue
-	chgrp vector "$d" 2>/dev/null || :
+	chgrp log-notify "$d" 2>/dev/null || :
 	chmod g+rx "$d" 2>/dev/null || :
 done
 
@@ -58,11 +64,11 @@ done
 # problem) and the grant landing before the file exists.
 {
 	echo "--- $(date '+%F %T') log-notify-access grant"
-	ls -ln /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/aide/aide.log /var/log/audit/audit.log 2>&1
+	ls -ln /var/log/auth.log /var/log/sudo.log /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log /var/log/aide/aide.log /var/log/audit/audit.log 2>&1
 	ls -ld /var/log/audit /var/log/clamav /var/log/aide 2>&1
 	ls -ld /var/log
 	id skea999 2>/dev/null || :
-	for f in /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
+	for f in /var/log/auth.log /var/log/sudo.log /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
 		su - skea999 -s /bin/sh -c "cat $f >/dev/null 2>&1 && echo 'USER-OPEN OK: $f' || echo 'USER-OPEN DENIED: $f'" 2>/dev/null
 	done
 } >> /var/log/dinit/log-notify-grant.log 2>&1

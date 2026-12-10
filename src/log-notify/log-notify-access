@@ -40,6 +40,19 @@ wait_for /var/log/audit/audit.log audit
 wait_for /var/log/dinit/tracee.log tracee
 wait_for /var/log/clamav/clamd.log clamav-daemon
 
+# auditd = the special one: it ENFORCES its own log file permissions
+# (0600 root:root) and re-applies them — any external chmod is reverted.
+# The native knob (the upstream packaging README prescribes it: "use their
+# group setting, for example auditd's log_group"): set log_group =
+# log-notify in auditd.conf, then SIGHUP (auditd reopens the log file with
+# the new group). Idempotent; the vendor default = log_group = root.
+if grep -q '^log_group = log-notify$' /etc/audit/auditd.conf 2>/dev/null; then
+	: # already configured — auditd reopens with the right group
+else
+	sed -i 's/^log_group = .*/log_group = log-notify/' /etc/audit/auditd.conf 2>/dev/null || :
+	pgrep -x auditd >/dev/null 2>&1 && kill -HUP "$(pgrep -x auditd)" 2>/dev/null || :
+fi
+
 # THE BLANKET — the same glob as the generic logrotate rule:
 for f in /var/log/*.log /var/log/messages /var/log/dmesg /var/log/*/*.log; do
 	[ -f "$f" ] || continue

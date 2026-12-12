@@ -90,13 +90,17 @@ CURRENT profile `.service` at every start and execs the vendor command —
 upgrade/GC-safe, fails loud when the app is gone), shipped by the
 `feralos-dbus-nix-resolve` aports package and listed in every
 `*-nix-user-dinit` `depends=`. Package name =
-`<full-reversed-DNS-app-ID-normalized>-nix-user-dinit`; one package per nix
-app, N units inside; overrides shim-routed as usual. No `nix` CLI anywhere —
+`<full-reversed-DNS-app-ID-normalized>-nix-user-dinit` (chosen per app); one
+package per nix app, N units inside; overrides shim-routed as usual; the
+per-app package declares VERSIONED provides of every bus name in the
+`<bus>-nix-user-dinit` form — that provide IS the audit's resolution
+candidate (a nix `.service` carries no app identity; UNVERSIONED provides are
+virtual and `apk add` refuses them). No `nix` CLI anywhere —
 the audit detects the nix targets by scanning the profile servicedirs directly
 (`/nix/var/nix/profiles/profile/…` + `/home/*/.nix-profile/…`, exists-or-skip,
 scanned LAST — flatpak exports and `/usr/share` win a dual-source bus name,
 mirroring `XDG_DATA_DIRS`). No generation, no exemptions: a nix target without
-a companion = GAP, exit 1, the derived name names the package to ship.
+a companion = GAP, exit 1, the candidate name names the package to ship.
 
 TODAY: zero companions to ship (no dbus-activatable nix app in any fixture).
 The full convention, unit template and step-by-step runbook live in

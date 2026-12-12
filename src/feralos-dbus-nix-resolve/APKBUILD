@@ -1,0 +1,67 @@
+# Maintainer: FeralOS <dev@feralos.org>
+# feralos-dbus-nix-resolve: the nix D-Bus activation resolver — the
+# companion-mechanism tool for the *-nix-user-dinit supervision packages
+# (ADR-010; the canonical reference is docs/architecture/dbus-companions.md
+# in the feralos repo). A nix companion unit cannot embed a store path: the
+# nix Execs are generation-pinned (/nix/store/<hash>/…) and die on upgrade +
+# GC — the unit's command is THIS resolver: at every start it reads the
+# CURRENT profile's .service for the bus name ($HOME/.nix-profile first, the
+# root profile fallback) and execs the vendor Exec — the unit process
+# becomes the daemon and dinit supervises exactly the vendor's command. Pure
+# filesystem: no nix CLI, no profile enumeration. Every failure is loud
+# (exit 1): an app removed + GC'd = the activation fails loudly, never an
+# unsupervised run. TODAY no companion packages exist (no dbus-activatable
+# nix app in any fixture) — this package lands NOW so the first companion
+# only needs its own APKBUILD + unit files (the runbook in dbus-companions.md).
+pkgname=feralos-dbus-nix-resolve
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="nix D-Bus activation resolver for the *-nix-user-dinit companions (ADR-010)"
+url="https://github.com/skea999/feralos-dbus-nix-resolve"
+arch="all"
+license="ISC"
+# source = the STANDALONE repo release tag (source pinning policy, see
+# README.md: GitHub sources pin to TAG archive URLs, never commit archives;
+# the sha512 is the integrity guard).
+source="$pkgname-$pkgver.tar.gz::https://github.com/skea999/feralos-dbus-nix-resolve/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+makedepends="go"
+# no runtime depends: the resolver is inert until a *-nix-user-dinit
+# companion unit calls it; nix itself is NOT a dependency (the tool reads
+# the profile dirs only when invoked)
+depends=""
+# go build may need the network for module/toolchain resolution (abuild
+# warns without it); the module is stdlib-only — prepare() keeps the
+# convention anyway
+options="net"
+
+prepare() {
+	default_prepare
+	cd "$builddir"
+	export GOPATH="$srcdir/gopath"
+	export GOCACHE="$srcdir/gocache"
+	go mod download
+}
+
+build() {
+	cd "$builddir"
+	export GOPATH="$srcdir/gopath"
+	export GOCACHE="$srcdir/gocache"
+	export CGO_ENABLED=0
+	go build -trimpath -o "$srcdir"/feralos-dbus-nix-resolve .
+}
+
+check() {
+	# a REAL resolution here would need a nix profile tree — the usage probe
+	# proves the binary executes (missing arg = usage + exit 2; grep on the
+	# pipeline carries the result).
+	"$srcdir"/feralos-dbus-nix-resolve 2>&1 | grep -q usage
+}
+
+package() {
+	install -Dm755 "$srcdir"/feralos-dbus-nix-resolve "$pkgdir"/usr/libexec/dinit/feralos-dbus-nix-resolve
+	install -Dm644 "$builddir"/LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+a04d97159bad58e93347de6a76f659f9681461c23849d3e5a62963fe7a6b52b7844ddf78df47fc4fce2cfe9daa51f638cf0ee1e4fba5e0f10f423b7b8988cadc  feralos-dbus-nix-resolve-0.1.0.tar.gz"

@@ -21,7 +21,7 @@
 # package rides in as a greetd/DE dependency) do not fail on missing dinit
 # units — the vendor dbus-daemon-launch-helper activates natively.
 pkgname=feralos-dbus-audit
-pkgver=0.1.4
+pkgver=0.1.5
 pkgrel=0
 pkgdesc="FeralOS D-Bus supervision audit (ADR-010): activation targets must be dinit units"
 url="https://github.com/skea999/feralos-dbus-audit"
@@ -82,7 +82,7 @@ package() {
 }
 
 sha512sums="
-fa74f2ba7f846d847b207fa4af6bcb5dde1ca1fb4ab78dc47c99e5d0c3f8cc15086d1aca275df3d7b722e62d68a7d5d1eb55f21b0899713ed2f3ecc32eef3cab  feralos-dbus-audit-0.1.4.tar.gz
+c7a85d06321f191c552078b9d90b2fd35d6906bd33760104a154fa6259fcd7d6075bca7cedd60353c2bcdd2a1f68e0f6eb741cb14114397d946ccffa7c550182  feralos-dbus-audit-0.1.5.tar.gz
 320717b127d8e619622547d5a21338ae2262eef950f400cbed2bfca73ebbbdf8305f8e0aa87d9c3481af525ef2ec99e820fb8c40c104cf350649b1d880a33011  feralos-dbus-audit.dinit
 15236b5955a0cf0cdf3a2ccab24dcbc9a6d6379238254ac848e4275ae56ed9d673baa428bf9f6275ad72d6601d2ab9914b3e0775f3ed7bd8dc76ddce994bf830  feralos-dbus-audit.initd
 "

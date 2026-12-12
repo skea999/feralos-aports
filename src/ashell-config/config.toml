@@ -8,16 +8,17 @@ position = "Bottom"
 
 # The FULL module layout (owner: "tutte le feature opzionali attive" — the
 # upstream default layout shows only 5 of the 12 modules; the flagship
-# carries all of them):
-#   left   = weather+clock (Tempo), the system toggles (SystemInfo), the
-#            keyboard layout + submap, tray, privacy indicators, power menu
+# carries all of them, the WINDOWS convention — start button LEFT, tray and
+# power menu RIGHT; owner 2026-12-12, the first draft had left/right swapped):
+#   left   = the Raffi launcher button, virtual desktops, media player,
+#            notifications, OS updates
 #   center = window title
-#   right  = the Raffi launcher button, media player, notifications,
-#            OS updates, virtual desktops
+#   right  = the system toggles (SystemInfo), keyboard layout + submap,
+#            tray, privacy indicators, weather+clock (Tempo), power menu
 [modules]
-left = ["Tempo", "SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Privacy", "Settings"]
+left = ["Raffi", "Workspaces", "MediaPlayer", "Notifications", "Updates"]
 center = ["WindowTitle"]
-right = ["Raffi", "MediaPlayer", "Notifications", "Updates", "Workspaces"]
+right = ["SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Privacy", "Tempo", "Settings"]
 
 # The launcher button (the wayle custom-launcher shape): left-click spawns
 # Raffi. The emoji = rendered by font-noto-emoji (ships in the DE).

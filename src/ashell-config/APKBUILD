@@ -1,7 +1,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=6
+pkgrel=7
 pkgdesc="FeralOS Ashell session config: skel config.toml (zero-config ready, hot-reload)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -18,4 +18,4 @@ package() {
 	# prefer-no-csd, env, xwayland-satellite, the full binds set.
 }
 sha512sums="
-dc05227fe0caae3bbfb831bede7354b2ece5d3a8e0465f23cb6a83d6da2b12c864fa168821efae3888d91394b6cd22a9f591af28c52bda0908220c7d9bf6ca3e  config.toml"
+4924334cb709a0914654d5a88decd54cb073e4e3d4ed5be4667ca56a515f7be6362fea7b66cb9ef869bb80962478bf50280d4e665d0454e3c8616af4476f20a7  config.toml"

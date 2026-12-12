@@ -7,6 +7,13 @@
 # (_idle_timeout_restart, nm_g_timeout_add_source(10000)); the packaged
 # activation Exec carries no --persist, so the idle exit fires —
 # smooth-recovery stays OFF; the next event re-activates the unit.
+# depends-on: networkmanager — the dispatcher needs NM's bus name AT START;
+# with only `depends-on = dbus` an early activation (anything calling the
+# bus name while NM is still initializing) starts the unit before NM claims
+# org.freedesktop.NetworkManager → the NM proxy fails → exit 1 → the
+# restart=on-failure crash-loop the owner hit (2026-12-12). NM is
+# boot-enabled, so the dep is usually already satisfied; when it is not,
+# dinit starts it first (the on-demand activation semantics stay).
 type = process
 smooth-recovery = false
 restart = on-failure
@@ -14,3 +21,4 @@ log-type = file
 logfile = /var/log/dinit/org.freedesktop.nm_dispatcher.log
 command = /usr/libexec/nm-dispatcher
 depends-on = dbus
+depends-on = networkmanager

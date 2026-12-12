@@ -1,0 +1,41 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit services for the org.gnome.Epiphany flatpak (its two
+# D-Bus-activatable headless agents: SearchProvider + WebAppProvider).
+# Package name = full reversed-DNS app ID normalized for apk +
+# -flatpak-user-dinit (the flatpak-sourced companion convention; the Execs
+# are the verbatim flatpak exports of the stable branch). Unit name =
+# canonical session D-Bus bus name (ADR-010); D-Bus activation is routed
+# through feralos-dbus-activate via an override in
+# /usr/share/dinit/dbus-services/.
+pkgname=org-gnome-epiphany-flatpak-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit services for the org.gnome.Epiphany flatpak agents"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit flatpak feralos-dbus-activate"
+makedepends=""
+source="org.gnome.Epiphany.SearchProvider.user org.gnome.Epiphany.SearchProvider.service org.gnome.Epiphany.WebAppProvider.user org.gnome.Epiphany.WebAppProvider.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/org.gnome.Epiphany.SearchProvider.user" \
+		"$pkgdir/etc/dinit.d/user/org.gnome.Epiphany.SearchProvider.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/org.gnome.Epiphany.SearchProvider.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/org.gnome.Epiphany.SearchProvider.service"
+	install -Dm644 "$srcdir/org.gnome.Epiphany.WebAppProvider.user" \
+		"$pkgdir/etc/dinit.d/user/org.gnome.Epiphany.WebAppProvider.user"
+	install -Dm644 "$srcdir/org.gnome.Epiphany.WebAppProvider.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/org.gnome.Epiphany.WebAppProvider.service"
+}
+
+sha512sums="
+9ad51971b0cca62b21ad1402468f5f5f3d9cc1d47cabc44fc81e5f0d4ddedb6a1c72da1fa47734fe51ff4855c9ff4de1f3e7f24dcbabcd69fcb567d80c5ee20f  org.gnome.Epiphany.SearchProvider.user
+6106d1f2446084e1366595844172d1709797e49198312e08f9aee053f53856d569a0fe61da4cdb90aab7bf5c5d2f8fce467e677bab2d00c05f16018304d1b6a5  org.gnome.Epiphany.SearchProvider.service
+6b6829089b7259b27a29bc76b6455d10fb69e28b144ad2c94335a57769803d3735a9d0d9fb9dc8ca8386342af26beee5466ccad26fed090cd4c6f93a09ce284a  org.gnome.Epiphany.WebAppProvider.user
+07b4ecd8984c59b5653c996f994d6875240a02881c23b8a81560ffe9042d247ec86df73e182478ea4c54171ca6d97f27ae4caa8ceb0477db964220f3ab6f67c2  org.gnome.Epiphany.WebAppProvider.service"

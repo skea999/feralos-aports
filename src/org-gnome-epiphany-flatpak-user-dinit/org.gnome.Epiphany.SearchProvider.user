@@ -1,0 +1,13 @@
+# feralos org-gnome-epiphany-flatpak-user-dinit: D-Bus activation target for
+# org.gnome.Epiphany.SearchProvider (ADR-010). Headless flatpak agent (the
+# GNOME search-provider helper inside the Epiphany sandbox); idle-exit by
+# design: when it exits the unit stops (activation restarts it); do NOT
+# respawn — the evolution-data-server precedent.
+type = process
+command = /usr/bin/flatpak run --branch=stable --arch=x86_64 --command=/app/libexec/epiphany-search-provider org.gnome.Epiphany
+smooth-recovery = false
+restart = on-failure
+working-dir = $HOME
+load-options = sub-vars
+logfile = /var/log/dinit/$USER/org.gnome.Epiphany.SearchProvider.log
+depends-on = dbus.user

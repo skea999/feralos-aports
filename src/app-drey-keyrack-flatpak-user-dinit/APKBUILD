@@ -1,0 +1,33 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit services for the app.drey.KeyRack flatpak. Package name = full
+# reversed-DNS app ID normalized for apk + -flatpak-user-dinit (the
+# flatpak-sourced companion convention; the Execs are the verbatim flatpak
+# exports of the stable branch). Unit name = canonical session D-Bus bus
+# name (ADR-010); D-Bus activation is routed through feralos-dbus-activate
+# via an override in /usr/share/dinit/dbus-services/.
+pkgname=app-drey-keyrack-flatpak-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit services for the app.drey.KeyRack flatpak"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit flatpak feralos-dbus-activate"
+makedepends=""
+source="app.drey.KeyRack.user app.drey.KeyRack.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/app.drey.KeyRack.user" \
+		"$pkgdir/etc/dinit.d/user/app.drey.KeyRack.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/app.drey.KeyRack.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/app.drey.KeyRack.service"
+}
+
+sha512sums="
+49b52226ff211d80b91219b8275fbd389a2f37c0ae4d81de1581b6fefcd7602adad95edb530d9322928a0a846b18ab66874250501d19e0ba8f9bab5bc3a115d2  app.drey.KeyRack.user
+af1322a375486c8544f8e2f08390fbdcd16fba2b51cd41f1ebc77fcc7775fc2d2f0089ac1726a753e2969c326cb61d8af14c6bbcadb11ed1229e64df091a4f5d  app.drey.KeyRack.service"

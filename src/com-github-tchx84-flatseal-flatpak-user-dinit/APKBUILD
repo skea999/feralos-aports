@@ -1,0 +1,33 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit services for the com.github.tchx84.Flatseal flatpak. Package
+# name = full reversed-DNS app ID normalized for apk + -flatpak-user-dinit
+# (the flatpak-sourced companion convention; the Execs are the verbatim
+# flatpak exports of the stable branch). Unit name = canonical session
+# D-Bus bus name (ADR-010); D-Bus activation is routed through
+# feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
+pkgname=com-github-tchx84-flatseal-flatpak-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit services for the com.github.tchx84.Flatseal flatpak"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit flatpak feralos-dbus-activate"
+makedepends=""
+source="com.github.tchx84.Flatseal.user com.github.tchx84.Flatseal.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/com.github.tchx84.Flatseal.user" \
+		"$pkgdir/etc/dinit.d/user/com.github.tchx84.Flatseal.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/com.github.tchx84.Flatseal.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/com.github.tchx84.Flatseal.service"
+}
+
+sha512sums="
+88f9b350e588d0ea43b6871c46c8ae69b8f80d5a2e3fcb0dbe4f5e53d0c91c2170c1fd6819373d6381ec21c675277ad7182650dbdb56bf0ed997759135f68754  com.github.tchx84.Flatseal.user
+ae524c6ce65c75dc6c0f5026134252f7901d9f821d692b63075b587af9ed063a33f50fbdafcdfccfe2147d332664c9b05d111c5f8956b01f5b98b9fbcfe0b787  com.github.tchx84.Flatseal.service"

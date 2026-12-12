@@ -1,0 +1,33 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit services for the org.gnome.Snapshot flatpak. Package name =
+# full reversed-DNS app ID normalized for apk + -flatpak-user-dinit (the
+# flatpak-sourced companion convention; the Execs are the verbatim flatpak
+# exports of the stable branch). Unit name = canonical session D-Bus bus
+# name (ADR-010); D-Bus activation is routed through feralos-dbus-activate
+# via an override in /usr/share/dinit/dbus-services/.
+pkgname=org-gnome-snapshot-flatpak-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit services for the org.gnome.Snapshot flatpak"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit flatpak feralos-dbus-activate"
+makedepends=""
+source="org.gnome.Snapshot.user org.gnome.Snapshot.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/org.gnome.Snapshot.user" \
+		"$pkgdir/etc/dinit.d/user/org.gnome.Snapshot.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/org.gnome.Snapshot.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/org.gnome.Snapshot.service"
+}
+
+sha512sums="
+096f5f1cf1296d319c02a4c2c8d2c566785776a7ee822c93d3814a7c57d9dacf1131077d80aaff9a415f0a0f7014c909af47b7bf2a521103679808dbcdb5d30b  org.gnome.Snapshot.user
+e3e89bbc664484cd8a9ab8d815da9d22fb0eee6be865e52b6f6c19eceb042af721159a2966c63308ed688260a2be895493f411ee89c9709c46a6c59d8c53b1f0  org.gnome.Snapshot.service"

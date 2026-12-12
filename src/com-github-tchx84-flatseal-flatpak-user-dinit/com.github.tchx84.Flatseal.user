@@ -1,0 +1,16 @@
+# feralos com-github-tchx84-flatseal-flatpak-user-dinit: D-Bus activation
+# target for com.github.tchx84.Flatseal (ADR-010). Flatpak GUI app in
+# GApplication service mode (the upstream Exec carries
+# --gapplication-service); the session environment (incl. WAYLAND_DISPLAY)
+# reaches the unit through the dbus-activate shim's activation-environment
+# forwarding — the same mechanism that makes the gnome-firmware precedent
+# work without a wrapper. Idle-exit: when the instance quits the unit stops
+# (activation restarts it); do NOT respawn.
+type = process
+command = /usr/bin/flatpak run --branch=stable --arch=x86_64 --command=/app/bin/com.github.tchx84.Flatseal com.github.tchx84.Flatseal --gapplication-service
+smooth-recovery = false
+restart = on-failure
+working-dir = $HOME
+load-options = sub-vars
+logfile = /var/log/dinit/$USER/com.github.tchx84.Flatseal.log
+depends-on = dbus.user

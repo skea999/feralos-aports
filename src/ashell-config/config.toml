@@ -3,12 +3,61 @@
 # Full reference: https://malpenzibo.github.io/ashell/docs/reference/config-reference
 # This file hot-reloads — edit and save, no restart needed.
 
+# The bar sits at the BOTTOM (the wayle flagship layout — owner 2026-12-12).
+position = "Bottom"
+
+# The FULL module layout (owner: "tutte le feature opzionali attive" — the
+# upstream default layout shows only 5 of the 12 modules; the flagship
+# carries all of them):
+#   left   = weather+clock (Tempo), the system toggles (SystemInfo), the
+#            keyboard layout + submap, tray, privacy indicators, power menu
+#   center = window title
+#   right  = the Raffi launcher button, media player, notifications,
+#            OS updates, virtual desktops
+[modules]
+left = ["Tempo", "SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Privacy", "Settings"]
+center = ["WindowTitle"]
+right = ["Raffi", "MediaPlayer", "Notifications", "Updates", "Workspaces"]
+
+# The launcher button (the wayle custom-launcher shape): left-click spawns
+# Raffi. The emoji = rendered by font-noto-emoji (ships in the DE).
+[[CustomModule]]
+name = "Raffi"
+type = "Button"
+icon = "🚀"
+command = "raffi-toggle"
+
+# OS updates (the ashell Updates module): the count = apk upgradable via
+# the feralos-update --count flag; clicking the panel runs the full updater
+# (apk → flatpak → nix) in a terminal — the sudo prompts live there.
+[updates]
+check_cmd = "feralos-update --count"
+update_cmd = "alacritty -e feralos-update"
+interval = 14400
+
+# Weather (the Tempo module): needs YOUR location — decomment and fill,
+# the config hot-reloads:
+# [tempo]
+# weather_location = { City = "Roma" }
+
 # FeralOS wiring — the ashell Settings panel commands (the defaults are
 # wrong on FeralOS: hyprlock is absent, Alpine has no systemctl):
-#   lock    -> veila lock  (the veila screen locker, veila-session)
-#   suspend -> loginctl suspend (elogind; Alpine has no systemctl)
-#   logout  -> loginctl kill-user (the elogind default, pinned explicitly)
+#   lock     -> veila lock          (the veila screen locker, veila-session)
+#   suspend  -> loginctl suspend    (elogind; Alpine has no systemctl)
+#   shutdown -> loginctl poweroff   (the wayle-proven poweroff path: the
+#                                     upstream default `shutdown now` = the
+#                                     busybox halt under dinit — the OS dies
+#                                     but the machine stays on)
+#   reboot   -> feralos-reboot      (init-agnostic: `sudo -n /usr/bin/reboot`
+#                                     under dinit — the upstream default
+#                                     `systemctl reboot` = absent binary, and
+#                                     `loginctl reboot` = the elogind
+#                                     REBOOT→HALT overwrite, the
+#                                     feralos-reboot package comment)
+#   logout   -> loginctl kill-user  (the elogind default, pinned explicitly)
 [settings]
 lock_cmd = "veila lock"
+shutdown_cmd = "loginctl poweroff"
 suspend_cmd = "loginctl suspend"
+reboot_cmd = "feralos-reboot"
 logout_cmd = "loginctl kill-user $(whoami)"

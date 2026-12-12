@@ -5,6 +5,16 @@
 # Best-effort: a failing phase bumps the error counter, later phases still
 # run; exit code = error count. Privileged steps use sudo (prompt in this
 # terminal — DMS opens one with the update banner).
+#
+# --count: print ONLY the number of upgradable APK packages (fast — local
+# indexes, no network) and exit. This feeds the ashell Updates module
+# (check_cmd = "feralos-update --count", the ashell-config flagship bar);
+# each line of `apk version -l '<'` = one upgradable comparison.
+if [ "${1:-}" = "--count" ]; then
+    apk version -l '<' | grep -c ' < '
+    exit 0
+fi
+
 echo "=== FeralOS update ==="
 errors=0
 run() {

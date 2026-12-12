@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=feralos-update
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="FeralOS system update: apk -> flatpak -> nix, best-effort phases (DMS updater + CLI)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -16,5 +16,5 @@ package() {
 	install -Dm755 "$srcdir/feralos-update.sh" "$pkgdir/usr/bin/feralos-update"
 }
 sha512sums="
-05287d479f9c8e725cd166886e6b7f06fd7c7ee2e92faa92691956b81f95fabb139f77a4e0eeb9fc66224228bae2f9a7728613cbbc8f6ede214fb87debd81aeb  feralos-update.sh
+191f4be2da347ef05e1a70880d7981109c4b63c3bd2e070bfb53052d30c9945d2680e319fe8bb22a14110dd3df0b06b468a799d01c32717d9b2b370174caaba3  feralos-update.sh
 "

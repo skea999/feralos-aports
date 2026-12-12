@@ -60,6 +60,26 @@ abuild forbids packaging under `/usr/local`, so:
 6. CI (build+deploy+client-test) → GitHub Pages. Verify the APKINDEX before
    harness runs (deploy race).
 
+## Flatpak-sourced activation targets (the `-flatpak-user-dinit` companions)
+
+A flatpak app cannot ship an apk, so WE write the companion: package name =
+`<full-reversed-DNS-app-ID-normalized>-flatpak-user-dinit` (full DNS normalized
+for apk — lowercase, `.`→`-`, `_`→`-`; the `-flatpak-` infix marks the source;
+see `docs/architecture/dbus-companions.md` in the feralos repo for the full
+convention, the derivation the audit performs, and the unit shapes). The
+activation files themselves live in the app's exports
+(`/var/lib/flatpak/exports/share/dbus-1/services`) — we never touch them; our
+override (same dir as the apk companions) shadows them at session start. The
+Exec in the unit = VERBATIM from the stable-branch export (`flatpak run
+--branch=stable …` — app-id/branch references, upgrade-safe). Shipped
+(`c5757ec`): `org-gnome-epiphany` (SearchProvider + WebAppProvider),
+`org-gnome-snapshot`, `app-drey-keyrack`, `com-github-tchx84-flatseal`. APKBUILD
+template: `dconf-user-dinit`; `depends="dinit flatpak feralos-dbus-activate"`.
+
+The audit (`skea999/feralos-dbus-audit` ≥ 0.1.4) derives the companion name
+from the app ID in the Exec and apk-adds the package at install time — a target
+without a shipped companion = GAP, exit 1 (fail loud, by design).
+
 ## Boot-time oneshot pattern (reference: `dbus-services-setup`)
 
 Shipped by `feralos-dbus-activate` — copy this shape for any boot task that

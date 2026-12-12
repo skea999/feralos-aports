@@ -80,6 +80,29 @@ The audit (`skea999/feralos-dbus-audit` ≥ 0.1.4) derives the companion name
 from the app ID in the Exec and apk-adds the package at install time — a target
 without a shipped companion = GAP, exit 1 (fail loud, by design).
 
+## Nix-sourced activation targets (the `-nix-user-dinit` companions — designed, not yet needed)
+
+Same companion pattern, ONE structural difference: the nix Execs are
+generation-pinned store paths (`/nix/store/<hash>/…`) — a unit can NEVER embed
+them. The companion unit's command is therefore the standalone resolver
+`feralos-dbus-nix-resolve <bus>` (Go repo, the audit CI pattern; reads the
+CURRENT profile `.service` at every start and execs the vendor command —
+upgrade/GC-safe, fails loud when the app is gone), shipped by the
+`feralos-dbus-nix-resolve` aports package and listed in every
+`*-nix-user-dinit` `depends=`. Package name =
+`<full-reversed-DNS-app-ID-normalized>-nix-user-dinit`; one package per nix
+app, N units inside; overrides shim-routed as usual. No `nix` CLI anywhere —
+the audit detects the nix targets by scanning the profile servicedirs directly
+(`/nix/var/nix/profiles/profile/…` + `/home/*/.nix-profile/…`, exists-or-skip,
+scanned LAST — flatpak exports and `/usr/share` win a dual-source bus name,
+mirroring `XDG_DATA_DIRS`). No generation, no exemptions: a nix target without
+a companion = GAP, exit 1, the derived name names the package to ship.
+
+TODAY: zero companions to ship (no dbus-activatable nix app in any fixture).
+The full convention, unit template and step-by-step runbook live in
+`docs/architecture/dbus-companions.md` (feralos repo) — follow it mechanically
+when the first nix app lands in the rules.
+
 ## Boot-time oneshot pattern (reference: `dbus-services-setup`)
 
 Shipped by `feralos-dbus-activate` — copy this shape for any boot task that

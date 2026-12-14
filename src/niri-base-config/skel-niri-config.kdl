@@ -1,17 +1,13 @@
 // FeralOS niri — YOUR niri config (the entry file, shared by both
-// niri-family desktops). The optional includes below load:
-//   /usr/share/wayle/niri/base.kdl — niriWayle static base (wayle-config)
-//   /usr/share/dms/niri/base.kdl   — niri (DMS) static base (dms-config)
-//   install.kdl                    — per-install values (installer, once)
-//   dms/*.kdl                      — DMS fragments (`dms setup`-generated)
-// The base of YOUR desktop is installed; the other variant is absent and
-// its optional include is skipped by design. Your edits HERE merge
-// per-key over everything (niri >=25.11) and survive apk + installer
-// forever.
+// niri-family desktops). The STATIC base ships in niri-base-config at
+// /usr/share/niri/base.kdl and merges PER-PROPERTY into this file:
+//     include "/usr/share/niri/base.kdl"
+//
+// NOTE: NO optional includes — niri 25.11 rejects `include optional=true`
+// (verified live on the guest, "unexpected property optional"; the optional
+// flag = 26.04). One desktop per install: the per-DE statics (wayle-config /
+// dms-config) live in the INSTALLED user's config written by the installer,
+// never in this shared skel. Your edits HERE merge per-key over everything
+// and survive apk + installer forever.
 
-include optional=true "/usr/share/wayle/niri/base.kdl"
-include optional=true "/usr/share/dms/niri/base.kdl"
-include optional=true "install.kdl"
-include optional=true "dms/binds.kdl"
-include optional=true "dms/layout.kdl"
-include optional=true "dms/colors.kdl"
+include "/usr/share/niri/base.kdl"

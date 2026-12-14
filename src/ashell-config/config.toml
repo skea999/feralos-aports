@@ -7,15 +7,18 @@
 position = "Bottom"
 
 # The module layout (owner 2026-12-14 — the WINDOWS convention, start LEFT,
-# power menu RIGHT; the Tempo weather module stays OFF — no location set):
+# power menu RIGHT; the Tempo weather module stays OFF — no location set).
+# The NESTED LISTS = module GROUPS: one island per side instead of one pill
+# per module (owner: "la barra tonda ma continua, non in tanti pallini") —
+# the islands = transparent so the modules sit directly on the rounded bar.
 #   left   = the Raffi launcher button, OS updates, virtual desktops
 #   center = window title
 #   right  = media player, system toggles (SystemInfo), keyboard layout,
 #            tray, privacy indicators, notifications, power menu
 [modules]
-left = ["Raffi", "Updates", "Workspaces"]
+left = [["Raffi", "Updates", "Workspaces"]]
 center = ["WindowTitle"]
-right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]
+right = [["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]]
 
 # Keyboard layout SHORT format: the niri IPC reports the LONG xkb name
 # ("Italian", "English (US)") — the labels map pins the SHORT codes. Any
@@ -64,6 +67,36 @@ interval = 14400
 #                                     REBOOT→HALT overwrite, the
 #                                     feralos-reboot package comment)
 #   logout   -> loginctl kill-user  (the elogind default, pinned explicitly)
+# The FeralOS green palette (the branding greens: #237742 the primary, the
+# near-black green background #0b130d — the same matugen palette the wayle
+# bar derives from the wallpaper).
+[appearance]
+opacity = 0.9
+background_color = "#0b130d"
+primary_color = "#237742"
+success_color = "#237742"
+warning_color = "#9a6a1f"
+danger_color = "#8f3a3a"
+text_color = "#d7e8dc"
+workspace_colors = ["#2f5d3a", "#3a7a4a", "#237742", "#174a2a", "#2f8a4a", "#3a6a4a", "#2a6a52", "#1f5a3a"]
+special_workspace_colors = ["#174a2a"]
+
+[appearance.bar]
+surface = { background = "#0b130d", text = "#d7e8dc" }
+radius = 16
+border = { width = 1, color = "#174a2a" }
+
+[appearance.menu]
+backdrop = 0.5
+
+# the islands transparent: the modules live directly on the rounded bar =
+# the CONTINUOUS look (owner 2026-12-14); the group style = the one island
+# per side
+[appearance.modules.default]
+background = "#00000000"
+[appearance.modules.group]
+background = "#00000000"
+
 [settings]
 lock_cmd = "veila lock"
 shutdown_cmd = "loginctl poweroff"

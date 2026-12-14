@@ -25,7 +25,8 @@
 # Settings: /etc/xdg/feralos-assistant/settings.conf (every default, commented); a person's
 # ~/.config/feralos-assistant/settings.conf wins key by key.
 #
-# The checksums below are of the GitHub archives of the tag v$pkgver and of ursine at $_ursine.
+# The checksums below are of archives made locally with `git archive` while the repository had no
+# public tag: run `abuild checksum` once the tag v$pkgver exists.
 pkgname=feralos-assistant
 pkgver=0.1.0
 pkgrel=0
@@ -68,6 +69,6 @@ package() {
 }
 
 sha512sums="
-0052d9954e14b2fba543cb601b1687495c0541ed0f660beaa0d65f27e1c37437286f2516d354f7d534a91d6358f41dd0abe672eab4b89f79ba7e26f28e70345b  feralos-assistant-0.1.0.tar.gz
-a6bda0251e06140e921897e7801df81ec6a4f4a6f3f4945a1f832f7dfca338fd519f21b554b33bee213cc0a6ecb65ee46d7e944cef5a5dcc8a60bc7afe96e24c  ursine-f0d02fe78e2eb1e0efd145d127a11384741a1eaf.tar.gz
+1e516164c050652db3a1618484da8383ee1059ae9174170b0f018be2a7fb14442e275c2264257eff4e47fd3782f68fa70efd569675e93495c96912e4cb274be7  feralos-assistant-0.1.0.tar.gz
+1646155a7e14dcc7688ddb6be10f8d59e0712133ddcc5aa2d62c6ca0be02cfab4caaadf19ea0aa04b94da2d4b7a55a71b91a58e543b1032ff5331e49db922c44  ursine-f0d02fe78e2eb1e0efd145d127a11384741a1eaf.tar.gz
 "

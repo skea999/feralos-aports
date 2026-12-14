@@ -18,10 +18,11 @@
 # addresses (/usr/share/feralos-assistant/models.toml) and the empty folder they go into; run
 # `assistant models fetch` once as root after installing to download and check them.
 #
-# niri: /usr/share/niri/assistant.kdl holds the key (Mod+A) and the start of the floating
-# button — installed in the SAME folder the niri configs already include from
-# (base.kdl). It takes effect through one line in the niri configuration, written by
-# the installer or by the person, never by this package:  include "/usr/share/niri/assistant.kdl"
+# niri: /usr/share/feralos-assistant/niri.kdl holds the key (Mod+A) and the start of the floating
+# button. NO include is written by the installer: niri (25.11) has no optional
+# includes (optional=true = 26.04), a required include would break the config on
+# uninstall. The file is standalone — whoever wants the key adds to their config:
+#   include "/usr/share/feralos-assistant/niri.kdl"
 #
 # Settings: /etc/xdg/feralos-assistant/settings.conf (every default, commented); a person's
 # ~/.config/feralos-assistant/settings.conf wins key by key.
@@ -63,7 +64,7 @@ package() {
 
 	# launcher entry; its icon is the distribution's own, by name (feralos-logo)
 	install -Dm644 packaging/org.feralos.Assistant.desktop -t "$pkgdir"/usr/share/applications/
-	install -Dm644 packaging/niri-assistant.kdl "$pkgdir"/usr/share/niri/assistant.kdl
+	install -Dm644 packaging/niri-assistant.kdl "$pkgdir"/usr/share/feralos-assistant/niri.kdl
 	install -Dm644 packaging/settings.conf -t "$pkgdir"/etc/xdg/feralos-assistant/
 	install -Dm644 packaging/models.toml -t "$pkgdir"/usr/share/feralos-assistant/
 	install -dm755 "$pkgdir"/usr/share/feralos-assistant/models

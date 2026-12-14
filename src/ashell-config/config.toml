@@ -8,17 +8,18 @@ position = "Bottom"
 
 # The module layout (owner 2026-12-14 — the WINDOWS convention, start LEFT,
 # power menu RIGHT; the Tempo weather module stays OFF — no location set).
-# The NESTED LISTS = module GROUPS: one island per side instead of one pill
-# per module (owner: "la barra tonda ma continua, non in tanti pallini") —
-# the islands = transparent so the modules sit directly on the rounded bar.
+# FLAT lists (no module groups): the module islands = transparent + radius 0
+# so they sit directly on the SINGLE rounded bar — the rounding lives only
+# on the bar ENDS (the bar spans the output width: the 4-corner radius 16 =
+# the left/right ends round, the middle = straight by construction).
 #   left   = the Raffi launcher button, OS updates, virtual desktops
 #   center = window title
 #   right  = media player, system toggles (SystemInfo), keyboard layout,
 #            tray, privacy indicators, notifications, power menu
 [modules]
-left = [["Raffi", "Updates", "Workspaces"]]
+left = ["Raffi", "Updates", "Workspaces"]
 center = ["WindowTitle"]
-right = [["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]]
+right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]
 
 # Keyboard layout SHORT format: the niri IPC reports the LONG xkb name
 # ("Italian", "English (US)") — the labels map pins the SHORT codes. Any
@@ -71,6 +72,7 @@ interval = 14400
 # near-black green background #0b130d — the same matugen palette the wayle
 # bar derives from the wallpaper).
 [appearance]
+font_name = "Noto Sans"
 opacity = 0.9
 background_color = "#0b130d"
 primary_color = "#237742"

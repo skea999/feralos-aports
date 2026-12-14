@@ -1,0 +1,53 @@
+# Maintainer: skea999 <skea999@users.noreply.github.com>
+# desktop-settings = the Daemon-free Rust + iced settings GUI for the
+# niriAshell DE (owner project, GPL-3.0): a settings GUI that edits the
+# USER configs (ashell config.toml, niri config.kdl, veila, stasis, raffi)
+# from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
+# {config,regreet}.toml via privilege elevation). TAG-PINNED per the
+# source-pinning policy (sha512 = the integrity guard).
+pkgname=desktop-settings
+pkgver=0.28.0
+pkgrel=0
+pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
+url="https://github.com/skea999/desktop-settings"
+arch="x86_64"
+license="GPL-3.0-or-later"
+depends=""
+makedepends="cargo pkgconf"
+options="!check" # the workspace tests = the fixtures/taplo layers; the binary smoke = the GUI launch
+source="https://github.com/skea999/desktop-settings/archive/refs/tags/v$pkgver/desktop-settings-$pkgver.tar.gz"
+builddir="$srcdir/desktop-settings-$pkgver"
+
+prepare() {
+	default_prepare
+	# the workspace pins the rust-toolchain (1.89.0) for the upstream devs —
+	# the alpine cargo is NOT rustup-wrapped and ignores the file; removing
+	# it avoids any toolchain-file ambiguity with the 3.24 rust (1.96.1 ≥
+	# the workspace's rust-version 1.89)
+	rm -f "$builddir/rust-toolchain.toml"
+	cargo fetch --target="$CTARGET" --locked --manifest-path "$builddir/Cargo.toml"
+}
+
+build() {
+	cargo build --frozen --release --manifest-path "$builddir/Cargo.toml"
+}
+
+package() {
+	# the 3 workspace bins: the GUI (desktop-settings), the CLI (dsctl), the
+	# config validator (ashell-validate) — all shipped
+	install -Dm755 "$builddir/target/release/desktop-settings" \
+		"$pkgdir"/usr/bin/desktop-settings
+	install -Dm755 "$builddir/target/release/dsctl" \
+		"$pkgdir"/usr/bin/dsctl
+	install -Dm755 "$builddir/target/release/ashell-validate" \
+		"$pkgdir"/usr/bin/ashell-validate
+	# the desktop entry + the icon: Raffi/any launcher picks it up from
+	# /usr/share/applications + the hicolor icon
+	install -Dm644 "$builddir/assets/desktop-settings.desktop" \
+		"$pkgdir"/usr/share/applications/desktop-settings.desktop
+	install -Dm644 "$builddir/assets/desktop-settings.svg" \
+		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/desktop-settings.svg
+	install -Dm644 "$builddir/LICENSE" \
+		-t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+sha512sums="733d8ddd4c36dd4a3d7eab093ec36730b030089deea3c78140ba6c04f22a81b963af5027683a6addb17bf26a54c7c051c3ae59e908908a39086aa32e952d040c  desktop-settings-0.28.0.tar.gz"

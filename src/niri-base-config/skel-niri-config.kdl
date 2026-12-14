@@ -5,9 +5,9 @@
 //
 // NOTE: NO optional includes — niri 25.11 rejects `include optional=true`
 // (verified live on the guest, "unexpected property optional"; the optional
-// flag = 26.04). One desktop per install: the per-DE statics (wayle-config /
-// dms-config) live in the INSTALLED user's config written by the installer,
-// never in this shared skel. Your edits HERE merge per-key over everything
-// and survive apk + installer forever.
+// One desktop per install: the installer APPENDS the per-install parts to
+// THIS file at install time (the keymap from variables + the user-path
+// XDG_DATA_DIRS) and never overwrites: ONE config lineage, the skel
+// config = the entry file. Your edits HERE merge per-key over everything.
 
 include "/usr/share/niri/base.kdl"

@@ -6,19 +6,27 @@
 # The bar sits at the BOTTOM (the wayle flagship layout — owner 2026-12-12).
 position = "Bottom"
 
-# The FULL module layout (owner: "tutte le feature opzionali attive" — the
-# upstream default layout shows only 5 of the 12 modules; the flagship
-# carries all of them, the WINDOWS convention — start button LEFT, tray and
-# power menu RIGHT; owner 2026-12-12, the first draft had left/right swapped):
-#   left   = the Raffi launcher button, virtual desktops, media player,
-#            notifications, OS updates
+# The module layout (owner 2026-12-14 — the WINDOWS convention, start LEFT,
+# power menu RIGHT; the Tempo weather module stays OFF — no location set):
+#   left   = the Raffi launcher button, OS updates, virtual desktops
 #   center = window title
-#   right  = the system toggles (SystemInfo), keyboard layout + submap,
-#            tray, privacy indicators, weather+clock (Tempo), power menu
+#   right  = media player, system toggles (SystemInfo), keyboard layout,
+#            tray, privacy indicators, notifications, power menu
 [modules]
-left = ["Raffi", "Workspaces", "MediaPlayer", "Notifications", "Updates"]
+left = ["Raffi", "Updates", "Workspaces"]
 center = ["WindowTitle"]
-right = ["SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Privacy", "Tempo", "Settings"]
+right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]
+
+# Keyboard layout SHORT format: the niri IPC reports the LONG xkb name
+# ("Italian", "English (US)") — the labels map pins the SHORT codes. Any
+# unmapped layout falls back to the long name (safe).
+[keyboard_layout.labels]
+Italian = "it"
+"English (US)" = "us"
+German = "de"
+French = "fr"
+Spanish = "es"
+"English (UK)" = "gb"
 
 # The launcher button (the wayle custom-launcher shape): left-click spawns
 # Raffi. The emoji = rendered by font-noto-emoji (ships in the DE).

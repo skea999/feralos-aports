@@ -292,7 +292,7 @@ jobs:
           # incus-feature, keyring vs oo7) is covered by the isolated
           # per-package smoke and never co-installed here. INVERTED skip:
           # everything not in keep_pkgs is skipped.
-          keep_pkgs="ashell ashell-config greetd-ashell-config greetd-config niri-base-config satty log-notify-session niri-user-dinit polkit-agent-user-dinit oo7 matugen"
+          keep_pkgs="ashell ashell-config greetd-ashell-config greetd-config niri-base-config dinit-chimera satty log-notify-session niri-user-dinit polkit-agent-user-dinit oo7 matugen"
           skip_pkgs=""
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue

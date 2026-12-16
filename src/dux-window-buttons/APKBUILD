@@ -8,6 +8,8 @@ arch="noarch"
 license="ISC"
 depends="dux-shell"
 source="$pkgname-$pkgver.tar.gz::https://github.com/skea999/dms-window-buttons/archive/refs/tags/v$pkgver.tar.gz"
+# the GitHub archive top dir = the upstream repo name (dms-*) — the pkg rename = ours
+builddir="$srcdir/dms-window-buttons-$pkgver"
 
 package() {
 	install -d "$pkgdir"/etc/xdg/quickshell/dms-plugins/dmsWindowButtons

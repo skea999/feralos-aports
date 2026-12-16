@@ -237,6 +237,21 @@ jobs:
           #    resolve from our local indexed repos, Alpine CDN for the rest.
           cache=/tmp/apk-smoke-cache
           mkdir -p "$cache"
+          # SOLUTION: the post-install scripts need the SYSTEM USERS the
+          # packages declare (greeter for the greetd config packages, clamav
+          # for the clamav DB pull). The runner = bare alpine-sdk: seed the
+          # users/groups once, every smoke root inherits a working env.
+          addgroup -S greeter 2>/dev/null || true
+          adduser -S -G greeter -h /var/lib/greeter -s /sbin/nologin greeter 2>/dev/null || true
+          addgroup -S clamav 2>/dev/null || true
+          adduser -S -G clamav -h /var/lib/clamav -s /sbin/nologin clamav 2>/dev/null || true
+          addgroup -S vector 2>/dev/null || true
+          adduser -S -G vector -h /var/lib/vector -s /sbin/nologin vector 2>/dev/null || true
+          # the shared root = seeded with the system base: several package
+          # post-installs (clamav, …) need /etc/group + the system users
+          shared_root=$(mktemp -d)
+          apk add --quiet --root "$shared_root" --initdb alpine-baselayout busybox \
+            --repositories-file /tmp/smoke-repositories --cache-dir "$cache" --allow-untrusted
           { cat /etc/apk/repositories
             # repo ROOT dir (no /x86_64): apk appends the arch itself,
             # a /x86_64-suffixed entry would be doubled to x86_64/x86_64

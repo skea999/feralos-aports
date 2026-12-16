@@ -292,7 +292,7 @@ jobs:
           # incus-feature, keyring vs oo7) is covered by the isolated
           # per-package smoke and never co-installed here. INVERTED skip:
           # everything not in keep_pkgs is skipped.
-          keep_pkgs="ashell ashell-config greetd-ashell-config greetd-config niri-base-config dinit-chimera satty log-notify-session niri-user-dinit polkit-agent-user-dinit oo7 matugen"
+          keep_pkgs="ashell ashell-config greetd-ashell-config greetd-config niri-base-config dinit-chimera getty-dinit networking-dinit dbus-dinit satty log-notify-session niri-user-dinit polkit-agent-user-dinit oo7 matugen"
           skip_pkgs=""
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue
@@ -339,9 +339,13 @@ jobs:
             sh -n "$svc" 2>/dev/null || { echo "SYNTAX: $svc"; svc_fail=1; }
           done
           # key services must exist
+          # key services = what the FLAGSHIP shared root ships (the installer
+          # corePkgs: getty-dinit + networking-dinit + dbus-dinit desktop glue).
+          # Server-side services (sshd chronyd cronie acpid irqbalance earlyoom
+          # vector) belong to non-flagship flows — covered by the per-package
+          # isolated smoke, not this root.
           for svc in boot system local.target network.target login.target \
-                     dbus sshd chronyd cronie acpid irqbalance earlyoom \
-                     vector networking getty; do
+                     dbus networking getty; do
             test -f "/lib/dinit.d/$svc" || { echo "missing: $svc"; svc_fail=1; }
           done
           [ "$svc_fail" -eq 0 ] || { echo "service checks FAILED"; exit 1; }

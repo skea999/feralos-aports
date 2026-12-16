@@ -245,7 +245,7 @@ jobs:
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue
             root=$(mktemp -d)
-            apk add --quiet --root "$root" --initdb \
+            apk add --quiet --root "$root" --initdb busybox \
               --repositories-file /tmp/smoke-repositories \
               --cache-dir "$cache" \
               --allow-untrusted "$apkfile" \

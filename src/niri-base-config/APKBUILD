@@ -42,7 +42,7 @@
 # materialization lived in the desktop setup).
 pkgname=niri-base-config
 pkgver=0.4.0
-pkgrel=4
+pkgrel=5
 pkgdesc="FeralOS shared niri-family statics (dconf, NM, skel niri entry, branding, oo7 passwd PAM, portals)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"

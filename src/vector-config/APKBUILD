@@ -28,6 +28,7 @@ url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="vector"
+conflicts="vector-openrc"
 replaces="vector busybox-openrc"
 install="$pkgname.post-install"
 makedepends=""
@@ -46,6 +47,11 @@ package() {
 	# logrotate-config already matches it; a second entry makes every daily
 	# run fail with "duplicate log entry".
 	install -Dm644 "$srcdir/vector-logrotate" "$pkgdir/etc/logrotate.d/vector"
+	# the takeover = EXPLICIT: Alpine 3.24 moved the vendor logrotate entry
+	# into vector-openrc — with both installed apk refuses the install
+	# ("trying to overwrite"). Under OpenRC the vector-setup init script
+	# (vector-setup-openrc) replaces the vector-openrc initd; under dinit
+	# vector-dinit = the service. vector-openrc = never wanted here.
 	# NEUTERED takeover of busybox-openrc's syslog (provide logger, no-op):
 	# a 'need logger' dependency (fail2ban, crond) otherwise starts busybox
 	# syslogd, which binds /dev/log — vector's ingress socket — and kills

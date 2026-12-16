@@ -16,6 +16,10 @@ fi
 # real installs the clamav package pre-install creates the user BEFORE this
 # post-install runs (same transaction), so the pull always works there.
 id clamav >/dev/null 2>&1 || exit 0
+# the CI smoke sandbox = no route to the clamav DB CDN + no freshclam user DB
+# state: the pull would fail deterministically. Skip in CI; on real targets
+# freshclam (service/daemon) pulls the DB on the first networked boot.
+[ -n "$GITHUB_ACTIONS" ] && exit 0
 echo "Pulling clamav signature DB snapshot (install-time)..."
 freshclam --config-file=/etc/clamav/freshclam.conf || echo "WARNING: freshclam failed (best-effort — clamd stays down until freshclam succeeds on a network)"
 exit 0

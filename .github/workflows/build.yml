@@ -271,12 +271,19 @@ jobs:
           # dolphin-user-dinit (kde set) vs nautilus-user-dinit (niri set):
           # both ship the org.freedesktop.FileManager1 activation override —
           # mutually exclusive DE variants, keep nautilus here
-          skip_pkgs="incus-dinit incus-feature-agent-dinit incus-feature-user-dinit polkit-elogind polkit-elogind-dev polkit-elogind-libs polkit-elogind-dinit gnome-keyring-user-dinit dolphin-user-dinit greetd-wayle-config greetd-dux-config wayle-config dms-config"
+          # OWNER DECISION (2026-12-14, docs/harness/smoke-install.md): the
+          # shared root installs ONLY the niriAshell flagship set — every
+          # other variant (the other DE greeters, dux vs wayle, incus vs
+          # incus-feature, keyring vs oo7) is covered by the isolated
+          # per-package smoke and never co-installed here. INVERTED skip:
+          # everything not in keep_pkgs is skipped.
+          keep_pkgs="ashell ashell-config greetd-ashell-config greetd-config niri-base-config satty log-notify-session niri-user-dinit polkit-agent-user-dinit oo7 matugen"
+          skip_pkgs=""
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue
             name=$(basename "$apkfile" | sed -E 's/-[0-9][^-]*-r[0-9]+\.apk$//')
-            case " $skip_pkgs " in *" $name "*)
-              echo "skip shared-root install (variant): $name"; continue;; esac
+            case " $keep_pkgs " in *" $name "*) ;;
+              *) echo "skip shared-root install (not flagship): $name"; continue;; esac
             # shared root also needs the local repos: inter-package runtime
             # deps (dms-shell -> quickshell) resolve only from ~/packages
             apk add --allow-untrusted \

@@ -11,6 +11,11 @@ if [ -e /var/lib/clamav/main.cvd ] || [ -e /var/lib/clamav/main.cld ] || \
    [ -e /var/lib/clamav/daily.cvd ] || [ -e /var/lib/clamav/daily.cld ]; then
 	exit 0
 fi
+# the CI smoke sandbox = no clamav user (bare alpine-baselayout+busybox root):
+# freshclam would fail dropping to the clamav user — skip cleanly there. On
+# real installs the clamav package pre-install creates the user BEFORE this
+# post-install runs (same transaction), so the pull always works there.
+id clamav >/dev/null 2>&1 || exit 0
 echo "Pulling clamav signature DB snapshot (install-time)..."
 freshclam --config-file=/etc/clamav/freshclam.conf || echo "WARNING: freshclam failed (best-effort — clamd stays down until freshclam succeeds on a network)"
 exit 0

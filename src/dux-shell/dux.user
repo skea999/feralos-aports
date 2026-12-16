@@ -3,10 +3,10 @@
 # wait-wayland gate). QML UI is embedded in the binary.
 type = process
 load-options = sub-vars
-logfile = /var/log/dinit/$USER/dms.log
-command = /etc/dinit.d/user/scripts/dms-session
+logfile = /var/log/dinit/$USER/dux.log
+command = /etc/dinit.d/user/scripts/dux-session
 # restart=on-failure: crash-only. The clean exit (greeter-session guard in
-# dms-session) still stops the service; smooth-recovery must stay OFF (it
+the dux-session script still stops the service; smooth-recovery must stay OFF (it
 # would respawn on the guard's clean exit — ADR-009 style crash recovery is
 # carried by restart=on-failure instead)
 smooth-recovery = false

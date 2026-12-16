@@ -8,7 +8,7 @@
 # The niriWayle variant lives in wayle-config (greeter-wayle.sh, adds the
 # session.log redirect). grep by filename: greetd-config dispatches through
 # the names, never through a shared path.
-# This package also ships the niri STATIC base (/usr/share/dms/niri/
+# This package also ships the niri STATIC base (/usr/share/dux/niri/
 # base.kdl — prefer-no-csd, environment minus the per-install XDG_DATA_DIRS,
 # xwayland-satellite, the xdg-user-dirs spawn) that the user config includes
 # via ABSOLUTE path (niri >=25.11 merges most sections PER-PROPERTY; user
@@ -45,7 +45,7 @@
 # per user, NOT static.
 # regreet.toml = the SHARED static file — greetd-config ships it (one file
 # for both DEs; owner rule: aesthetic merges).
-pkgname=dms-config
+pkgname=dux-config
 pkgver=0.3.2
 pkgrel=1
 pkgdesc="FeralOS niri (DMS) statics: greeter script, niri base.kdl, /etc/xdg global defaults, skel seeds"
@@ -59,7 +59,7 @@ makedepends=""
 options="!check" # static script + configs, proven live by the greeter harness checks
 
 package() {
-	install -Dm644 "$srcdir/niri-base.kdl" "$pkgdir/usr/share/dms/niri/base.kdl"
+	install -Dm644 "$srcdir/niri-base.kdl" "$pkgdir/usr/share/dux/niri/base.kdl"
 	# GLOBAL system-layer defaults (no collision: wayle-config ships none)
 	install -Dm644 "$srcdir/mimeapps.list" "$pkgdir/etc/xdg/mimeapps.list"
 	install -Dm644 "$srcdir/xdg-terminals.list" "$pkgdir/etc/xdg/xdg-terminals.list"

@@ -249,14 +249,14 @@ jobs:
           adduser -S -G vector -h /var/lib/vector -s /sbin/nologin vector 2>/dev/null || true
           # the shared root = seeded with the system base: several package
           # post-installs (clamav, …) need /etc/group + the system users
-          shared_root=$(mktemp -d)
-          apk add --quiet --root "$shared_root" --initdb alpine-baselayout busybox \
-            --repositories-file /tmp/smoke-repositories --cache-dir "$cache" --allow-untrusted
           { cat /etc/apk/repositories
             # repo ROOT dir (no /x86_64): apk appends the arch itself,
             # a /x86_64-suffixed entry would be doubled to x86_64/x86_64
             for d in ~/packages/*; do [ -d "$d/x86_64" ] && echo "$d"; done
           } > /tmp/smoke-repositories
+          shared_root=$(mktemp -d)
+          apk add --quiet --root "$shared_root" --initdb alpine-baselayout busybox \
+            --repositories-file /tmp/smoke-repositories --cache-dir "$cache" --allow-untrusted
           for apkfile in ~/packages/*/x86_64/*.apk; do
             [ -f "$apkfile" ] || continue
             root=$(mktemp -d)

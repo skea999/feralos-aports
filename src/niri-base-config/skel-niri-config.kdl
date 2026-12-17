@@ -11,3 +11,13 @@
 // config = the entry file. Your edits HERE merge per-key over everything.
 
 include "/usr/share/niri/base.kdl"
+
+// The cursor: EXPLICIT theme+size (the 2026-12-17 xcursor fix). Without
+// this block niri loads the theme named "default"@24 and only the
+// /usr/share/icons/default alias (shipped by this package) made it
+// resolve; the block ALSO exports XCURSOR_THEME/XCURSOR_SIZE to every
+// child (toolkits, XWayland) instead of relying on the alias alone.
+cursor {
+    xcursor-theme "Adwaita"
+    xcursor-size 24
+}

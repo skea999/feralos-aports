@@ -2,11 +2,14 @@
 # Maintainer: FeralOS <dev@feralos.org>
 # stasis: context-aware Wayland idle manager (Rust) — owns the niriWayle
 # idle timing (lock -> dpms -> suspend plans; veila = lock screen only,
-# its own idle stays disabled). Ships the FeralOS system config
-# /etc/stasis/stasis.rune (veila lock -> niri dpms -> loginctl suspend),
-# read via `-c` by the stasis-session wrapper — the upstream NixOS-module
-# system-deployment pattern (without `-c` the daemon would bootstrap a
-# generic ~/.config template with swaylock/systemctl, absent on FeralOS).
+# its own idle stays disabled). Ships the FeralOS idle plan as the SKEL
+# seed /etc/skel/.config/stasis/stasis.rune (veila lock -> niri dpms ->
+# loginctl suspend) — the daemon's XDG default path, ALWAYS present at
+# first start (packages install before useradd), matching desktop-settings
+# v0.28.0 which edits the same home path (the former -c
+# /etc/stasis/stasis.rune system pin made every GUI edit a dead letter;
+# alignment 2026-12-19). Without the seed the daemon would bootstrap a
+# generic ~/.config template with swaylock/systemctl, absent on FeralOS.
 # Rust/cargo package: matugen pattern
 # (fetch --locked + build/test --frozen).
 #
@@ -21,7 +24,7 @@
 # access for gamepad activity.
 pkgname=stasis
 pkgver=1.6.3
-pkgrel=4
+pkgrel=5
 pkgdesc="Context-aware Wayland idle manager — lock/dpms/suspend plans with media, game and gamepad awareness"
 url="https://github.com/saltnpepper97/stasis"
 arch="all"
@@ -50,9 +53,13 @@ package() {
 	install -Dm644 "$srcdir/stasis.user" "$pkgdir/etc/dinit.d/user/stasis.user"
 	install -Dm755 "$srcdir/stasis-session" \
 		"$pkgdir/etc/dinit.d/user/scripts/stasis-session"
-	# FeralOS system config (read via `-c /etc/stasis/stasis.rune` in the
-	# session wrapper; apk-protected, user-editable)
-	install -Dm644 "$srcdir/stasis.rune" "$pkgdir"/etc/stasis/stasis.rune
+	# the FeralOS plan as the SKEL SEED (WHY at the header comment): the
+	# daemon reads the XDG default ~/.config/stasis/stasis.rune; the skel
+	# copy is what every user gets at creation — apk never touches it
+	# again (same semantics as ashell-config/wayle-config)
+	install -d "$pkgdir/etc/skel/.config/stasis"
+	install -m644 "$srcdir/stasis.rune" \
+		"$pkgdir/etc/skel/.config/stasis/stasis.rune"
 	install -Dm644 assets/stasis.png \
 		"$pkgdir/usr/share/icons/hicolor/256x256/apps/stasis.png"
 	# both licenses must ship with the compiled program (AGPL-3.0 section 13);
@@ -66,7 +73,7 @@ package() {
 sha512sums="
 0b347802e28415ab5d63721c6b7949957a09f4687209968ad0738e756b828c95f30b8abbc6f83800b00d515acd5871591713d7d34030b218b31054aeee183edd  stasis-1.6.3.tar.gz
 9eecb0687cc763b500160f613abf93c2cf8b7c6346660f973bf833269b385e985bacad65701521e0d66bd9b2c99f18f9c5024475a5995c0956296ff9a4ca2159  stasis.user
-42c8e9828674034bb98cbee869d09b7a23fad4fa418900cf750631b32a174ef78b3ca71b445159b691ce5480615872af84fc83e6f8a1d963dd5a07237ed73042  stasis-session
-aef9629caa326c2e43c6a7be63bd5b23baf54fdb68b2e1e839e3ae6bd43c5502a462ebc3a8e537521644b4494ccf91b5347e4d42edd01e242633c1b8882b300b  stasis.rune
+3cf68fe922007321926f5e2a87959abf9b7373cf8a283c4bdadeb6a0ec81b29ea0bc153a65c0d0f49824e5fd7098a6d4dad869b1f8e76e2a9b12c6866ecde466  stasis-session
+41a8be56e90af1b9ef0f7332ab639124993f94020d5cfb1f8a79ae1e33bb0d3f90cf66e24709bfde8092684e043473714d2c2dbf2a0655c75376721f08a41545  stasis.rune
 3568a76677f3d55dbbc7fc33c4073b4714cc6f68d92cd842a9ca2b230e8bd2140e59c3fc3cce34be34ffed78d75ab6e9d991ba59bf7c4addde7fb96648d3375d  AGPL-3.0-only.txt
 "

@@ -4,12 +4,14 @@
 # then exec the idle manager in the FOREGROUND (dinit type=process
 # supervision holds the started marker).
 #
-# stasis runs with the SYSTEM config `-c /etc/stasis/stasis.rune` (shipped
-# by this package; FeralOS plan: veila lock -> niri dpms -> loginctl
-# suspend). The upstream NixOS module starts its service the same way —
-# without `-c` the daemon would bootstrap ~/.config/stasis/stasis.rune
-# from a generic template (swaylock/systemctl, absent on FeralOS) and
-# prefer it over the system file.
+# stasis runs WITHOUT -c: the per-user plan at
+# ~/.config/stasis/stasis.rune is the daemon's XDG default and it is
+# ALWAYS present on FeralOS — the package seeds it via
+# /etc/skel/.config/stasis/stasis.rune at user creation (packages
+# install before useradd), so the generic-template bootstrap can never
+# happen. This matches desktop-settings v0.28.0, which edits the SAME
+# home path (the 2026-12-19 alignment; the former -c
+# /etc/stasis/stasis.rune system pin made every GUI edit a dead letter).
 #
 # stasis needs WAYLAND_DISPLAY (ext-idle-notify + power-off-monitors via
 # niri msg) and NIRI_SOCKET (app-id detection for inhibit_apps/games);
@@ -29,4 +31,4 @@ for s in "$XDG_RUNTIME_DIR"/niri*.sock; do
     [ -S "$s" ] && export NIRI_SOCKET="$s"
 done
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
-exec stasis -c /etc/stasis/stasis.rune
+exec stasis

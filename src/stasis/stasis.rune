@@ -1,10 +1,13 @@
-# Stasis — FeralOS system configuration.
+# Stasis — FeralOS idle plan (the skel seed).
 #
-# Loaded by the daemon started with `-c /etc/stasis/stasis.rune` (see the
-# stasis-session wrapper of this package). While this file exists and
-# parses, the per-user ~/.config/stasis/stasis.rune is NOT read (it is
-# only a fallback for a missing/broken system file) — the upstream system
-# deployment pattern (NixOS module) works the same way.
+# Shipped to /etc/skel/.config/stasis/stasis.rune: EVERY user copies it
+# at creation (packages install before useradd in the installer flow),
+# so the daemon's XDG default (~/.config/stasis/stasis.rune) always
+# resolves to THIS plan — the stasis-session wrapper starts the daemon
+# WITHOUT -c (the 2026-12-19 alignment with desktop-settings v0.28.0,
+# which edits the same home path). Without the seed the daemon would
+# bootstrap the generic upstream template (swaylock/systemctl, absent
+# on FeralOS) — the seed file is what prevents that.
 #
 # Plan: lock (veila) -> display off (niri) -> suspend (elogind loginctl).
 # Desktops use the steps under `default:`; laptops use `default.ac:` /

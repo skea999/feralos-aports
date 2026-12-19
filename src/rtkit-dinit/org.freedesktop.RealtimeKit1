@@ -1,0 +1,25 @@
+# dinit service: rtkit-daemon (system daemon, D-Bus-activated ON DEMAND)
+# Unit name = the canonical bus name (ADR-010 R1: dbus-activated on-demand
+# system services are bus-named; rtkit has an OpenRC initd but we do NOT
+# boot-enable it — the daemon idles until the first Realtime request).
+# D-Bus activation is routed through feralos-dbus-activate via the override
+# packaged in /usr/share/dinit/dbus-system-services/org.freedesktop.RealtimeKit1.service
+# (installed at boot into /usr/local/share/dbus-1/system-services by
+# dbus-services-setup).
+#
+# The daemon runs as ROOT and self-drops: rtkit-daemon keeps only the
+# scheduling caps (cap_sys_nice et al.) and setuids to the rtkit user
+# (created by the rtkit package pre-install) — the same model as the
+# Alpine OpenRC initd (which runs it as root with capabilities=).
+# Consumers: pipewire/wireplumber ask rtkit for SCHED_RR (no audio
+# crackles under load) and xdg-desktop-portal reads it at startup (the
+# RealtimeKit ServiceUnknown warnings die at the source).
+type = process
+log-type = file
+logfile = /var/log/dinit/rtkit.log
+command = /usr/lib/dinit/dbus-wait-for -s -f 4 -n org.freedesktop.RealtimeKit1 /usr/libexec/rtkit-daemon
+ready-notification = pipefd:4
+smooth-recovery = true
+restart = on-failure
+depends-on = dbus
+depends-on = local.target

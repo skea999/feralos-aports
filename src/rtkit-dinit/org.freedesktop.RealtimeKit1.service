@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.RealtimeKit1
+Exec=/usr/libexec/dinit/dbus-activate org.freedesktop.RealtimeKit1 -- /usr/libexec/rtkit-daemon
+User=root

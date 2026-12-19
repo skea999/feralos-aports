@@ -1,0 +1,43 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# dinit services for rtkit (the realtime scheduling broker on the system
+# bus). The unit carries the CANONICAL BUS NAME (ADR-010 R1: rtkit is a
+# dbus-activated ON-DEMAND system service — we do not boot-enable it even
+# though Alpine ships an OpenRC initd; the daemon idles until the first
+# Realtime request from pipewire/wireplumber or the Realtime portal).
+# Activation is routed through feralos-dbus-activate via the override
+# packaged in /usr/share/dinit/dbus-system-services (materialized at boot
+# into the launch helper's first eligible standard service dir).
+#
+# Supervision package = NEVER listed in internal_rules.yaml (R1b): the
+# feralos-dbus-audit derives it from the bus-name identity and resolves
+# the supervision package via the versioned provides below.
+pkgname=rtkit-dinit
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="dinit service for rtkit-daemon (org.freedesktop.RealtimeKit1, dbus-activated on demand)"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="ISC"
+depends="dinit rtkit dbus-wait-for-dinit feralos-dbus-activate"
+# VERSIONED provides are REQUIRED: unversioned provides are virtual and apk add <alias> refuses the provider.
+# The audit falls back to bus-name-only identity and apk add resolves the
+# supervision package via this provides.
+provides="org.freedesktop.RealtimeKit1-dinit=$pkgver-r$pkgrel"
+makedepends=""
+source="org.freedesktop.RealtimeKit1 org.freedesktop.RealtimeKit1.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/org.freedesktop.RealtimeKit1" \
+		"$pkgdir/lib/dinit.d/org.freedesktop.RealtimeKit1"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/org.freedesktop.RealtimeKit1.service" \
+		"$pkgdir/usr/share/dinit/dbus-system-services/org.freedesktop.RealtimeKit1.service"
+}
+
+sha512sums="
+c65d859c253495714f53cd6d031af894ba5e96cc48982f94bc481ac6478d92a991816333d9c09275aa64b45fa4b4ad6eb754c57ed42ee3ba0bcf7b1d38c36333  org.freedesktop.RealtimeKit1
+a45b9c6eeff572c7e06638e2037e6c5fd545cb6a109ac97afd7f1004fdbcb69acfccfc97195da065471d2f21ea18d99d15ac5f1a29b535d425fa2aa65cb67af0  org.freedesktop.RealtimeKit1.service"

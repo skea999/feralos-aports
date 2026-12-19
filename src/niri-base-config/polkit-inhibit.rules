@@ -1,0 +1,22 @@
+// FeralOS: allow (e)logind inhibit locks for every session subject.
+//
+// WHY: polkit binds a D-Bus caller to its session via the kernel
+// loginuid (audit) — and the FeralOS session processes (the dinit user
+// manager and everything under it, niri included) are spawned by
+// turnstiled OUTSIDE the PAM fork chain, so their loginuid is unset
+// (measured live: -1/4294967295, 2026-12-19). polkit then cannot bind
+// the call to the active seat session and falls through to
+// allow_any=no → every inhibit-* call is denied
+// ("error inhibiting power key: AccessDenied" in niri.log, sweep class).
+//
+// The inhibit actions are SELF-SCOPED and revocable process locks — they
+// only suspend logind's own key/lid handling (handle-power-key,
+// handle-suspend-key, handle-hibernate-key, handle-lid-switch); granting
+// them carries no system-changing capability. Without this rule niri
+// cannot claim the power key and elogind would power off on a button
+// press instead of letting the compositor handle it.
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.login1.inhibit-") === 0) {
+        return polkit.Result.YES;
+    }
+});

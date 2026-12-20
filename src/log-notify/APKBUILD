@@ -14,8 +14,8 @@
 # = copytruncate (the generic /etc/logrotate.d/feralos rule): the group
 # survives every rotation.
 pkgname=log-notify
-pkgver=0.2.7
-pkgrel=4
+pkgver=0.2.8
+pkgrel=0
 pkgdesc="Tail log files, match patterns, emit desktop notifications"
 url="https://github.com/skea999/log-notify"
 arch="all"
@@ -58,7 +58,7 @@ package() {
 }
 
 sha512sums="
-d10569fa492c31f9df3e9c5921a99bba273224d2e3008c071b85de521618740bab0ca6c7a9bc394647b2633f0eb9e0975421d480b68fbd30d7ce4b6d595a9848  log-notify-0.2.7.tar.gz
+5228b7e120f4ac319d4b764ee437cf0b1c764fa8ba8e31b681c286306b026bdc0a1d92773b1eb391ae99490c1f2b65b1c215a91b206b7879d590efee2f40ccf6
 2bd546e4eb05a30876a64bbb0a175bf61d5e4ff6775d666e9fefd34ff83fa145fd1260b3e99e73de6ea15016c3cd1f719a4f5b6e1f4c06cfd77c79a645a54de8  log-notify-access
 3a7ea874c2e5c0906a2efb7facbee69d5fdff752993729e5e0d119a4e1298db83f6a4a86b9563a9779ff2c5c68cd109f07aaa7e004aeed10e14f92b6a59cc14a  log-notify-access.dinit
 15efe2a767bd44a979ce7c706e1710ea7c991382e8963eb3da3c6c2def8f3d8337c6e3ee8900e6237f8fde6e5d3f4d6d3d3c9ded09e91c723de31104c1906cfc  log-notify-access.initd

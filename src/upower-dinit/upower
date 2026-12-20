@@ -1,0 +1,18 @@
+# dinit service: upower (power history/battery daemon, system bus)
+# Unit name = the OpenRC INITD NAME (ADR-010 R1 row 2: boot-enabled system
+# service — our own initd ships in this package, Alpine upower has none;
+# first self-shipped initd). D-Bus activation is routed through
+# /usr/share/dinit/dbus-system-services/org.freedesktop.UPower.service
+# (installed at boot into /usr/local/share/dbus-1/system-services by
+# dbus-services-setup), whose Exec starts this unit via
+# feralos-dbus-activate.
+type = process
+smooth-recovery = true
+restart = on-failure
+log-type = file
+logfile = /var/log/dinit/upower.log
+command = /usr/lib/dinit/upower
+env-file = /etc/dinit.d/config/upower.conf
+depends-on = dbus
+depends-on = local.target
+before = login.target

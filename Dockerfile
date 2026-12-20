@@ -1,14 +1,14 @@
 # FeralOS-aports CI/dev image — the same ursine ci/Containerfile pattern
-# the feralos repo uses (Alpine 3.24, musl): ONE image, everything from the
+# the feralos repo uses (Alpine 3.25, musl): ONE image, everything from the
 # distro repositories, nothing from a foreign base image. Independent from
 # the feralos repo: this file lives here, the aports checks (abuild builds,
 # the verify-sources replay, the shellcheck gate) run here.
 #
 #   docker build -t feralos-aports-ci .
 #   docker run --rm feralos-aports-ci sh -c 'apk --version && gitleaks version'
-FROM alpine:3.24
+FROM alpine:3.25
 
-# Everything the aports work needs that the 3.24 repositories ship
+# Everything the aports work needs that the 3.25 repositories ship
 # (community is enabled by default). alpine-sdk = abuild + apk tools for
 # the package builds; go stays for the pinned go-install tools below; the
 # static-analysis suite + yamllint = the same gate tools the feralos image

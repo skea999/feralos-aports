@@ -7,8 +7,8 @@
 # updates leave our file as .apk-new — ours stays).
 pkgname=clamav-config
 pkgver=0.1.0
-pkgrel=1
-pkgdesc="FeralOS clamd configuration (log file, socket, DB dir)"
+pkgrel=2
+pkgdesc="FeralOS clamd configuration (log file, socket, DB dir, CVD certs dir)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
@@ -24,6 +24,18 @@ package() {
 	# ("No DatabaseMirror") — the daemon would never update the DB on the
 	# target. Real values, file-level takeover (replaces="freshclam").
 	install -Dm644 "$srcdir/freshclam.conf" "$pkgdir/etc/clamav/freshclam.conf"
+	# the CVD certs dir: freshclam >= 1.5 verifies detached CVD signatures and
+	# looks in the DEFAULT directory /etc/clamav/certs when --cvdcertsdir is
+	# not given — a MISSING dir is a hard init failure ("Failed to create a
+	# new code-signature verifier: ... Invalid certs directory ..."), the
+	# daemon never downloads the DB and clamd refuses to start. Alpine 3.24
+	# and edge (clamav 1.4.7 / 1.5.5-r1, verified in the apks) ship NO certs
+	# dir. An EMPTY dir passes init: the classic embedded CVD RSA signature
+	# (what database.clamav.net serves as daily.cvd/main.cvd) verifies
+	# without any cert; the dir is required to exist for the new detached
+	# scheme only. 0755 root:root — freshclam reads it before dropping to
+	# the DatabaseOwner user.
+	install -d -m755 "$pkgdir/etc/clamav/certs"
 }
 sha512sums="
 aa9b8ce64b3636101a4d0a7869141a3731ba56519c685cafde1a51e5277351c25f6de72c649e0939537f88b012514b1c56c5a9f06ebe3d80a4738d360df08d86  clamd.conf

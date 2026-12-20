@@ -74,7 +74,7 @@ done
 	ls -ln /var/log/*.log /var/log/messages /var/log/dmesg /var/log/*/*.log 2>&1 | head -40
 	ls -ld /var/log
 	id skea999 2>/dev/null || :
-	for f in /var/log/auth.log /var/log/sudo.log /var/log/fail2ban.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
+	for f in /var/log/auth.log /var/log/sudo.log /var/log/fail2ban.log /var/log/audit/audit.log /var/log/clamav/clamd.log /var/log/dinit/tracee.log; do
 		su - skea999 -s /bin/sh -c "cat $f >/dev/null 2>&1 && echo 'USER-OPEN OK: $f' || echo 'USER-OPEN DENIED: $f'" 2>/dev/null
 	done
 } >> /var/log/dinit/log-notify-grant.log 2>&1

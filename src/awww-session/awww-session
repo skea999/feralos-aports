@@ -11,6 +11,12 @@ for s in "$XDG_RUNTIME_DIR"/wayland-[0-9]; do
     [ -S "$s" ] && export WAYLAND_DISPLAY="${s##*/}"
 done
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
+# the daemon READS its cache (~/.cache/awww) at startup to restore the
+# last wallpaper but only CREATES the dir at the first `awww img` — on a
+# fresh user home the read lands first and logs 2 WARNs (upstream
+# read-before-create order, LGFae/awww). Pre-create it: one line, the
+# first-run noise dies (sweep class, 2026-12-20).
+mkdir -p "$HOME/.cache/awww" 2>/dev/null || :
 awww-daemon &
 sleep 1
 if [ -f /usr/share/wallpapers/feralos-default.png ] && [ ! -f "$HOME/.config/wayle/.wallpaper-seeded" ]; then

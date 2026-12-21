@@ -1,0 +1,33 @@
+# FeralOS takeover of Alpine's vector-openrc (the 989 override series —
+# aports/docs/PACKAGES.md "Override series"): Alpine 3.25's
+# vector-openrc 0.62.0-r1 DROPPED /etc/init.d/vector (the subpackage ships
+# only the logrotate file — verified in the apk), leaving the vector daemon
+# OpenRC-unbootable on the fallback boot. pkgver=989.0.62.0 outranks any
+# Alpine vector-openrc forever, so OUR build — the proven Alpine 0.55
+# initd + conf.d VERBATIM, sha512-pinned static files — is always
+# selected. Remove this package entirely when Alpine ships the initd again
+# (owner directive 2026-12-21; the trigger = the vector-openrc apk contains
+# etc/init.d/vector again; watchlist = the feralos docs/ideas/backlog.md
+# Cleanup watchlist). The logrotate file is NOT here: vector-config owns it.
+_upstream=0.62.0                    # raw Alpine vector-openrc version
+pkgname=vector-openrc
+pkgver=989.$_upstream               # override series: always beats Alpine
+pkgrel=0
+pkgdesc="FeralOS OpenRC initd for vector (takeover: Alpine 0.62 dropped the initd)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="vector"
+makedepends=""
+source="vector-initd vector-confd"
+options="!check" # static init script + confd, exercised by the services step
+
+package() {
+	install -Dm755 "$srcdir/vector-initd" "$pkgdir/etc/init.d/vector"
+	install -Dm644 "$srcdir/vector-confd" "$pkgdir/etc/conf.d/vector"
+}
+
+sha512sums="
+806c2594d9d7b4bf1c24436a3982801a37ec3d8784acb97266eb7111fe35d8d05a64ef981100bd8aa35a71ad9c7c98de634428f696bded31993143ca572b6757  vector-initd
+313f79e65e61754e8a611f8221d7c0cf36ee5af6f30aeff720924e64bb03d7f44c54fc31ae20926c354905f61df347830a7cba0c37afd41c1f59a25c52fa6f06  vector-confd
+"

@@ -64,7 +64,8 @@ numerically, left to right: the `989` major component always outranks any
 Alpine version forever, so our build is always selected while source URLs and
 sha512 checksums keep using the raw upstream version. Rationale comment lives
 above `pkgname` in each conflicting APKBUILD. Current conflicts: `sd-tools`,
-`turnstile` (Alpine edge/testing), `polkit` (community).
+`turnstile` (Alpine edge/testing), `polkit` (community), `vector-openrc`
+(Alpine 3.25's 0.62 dropped the initd — ours ships the proven 0.55 one).
 
 ### Current pins (latest upstream tags verified 2026-09-10)
 

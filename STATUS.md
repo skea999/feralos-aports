@@ -16,6 +16,15 @@
 
 ## Log
 
+### 2026-12-22 — the 3.25 verification round: 5 new/updated packages, all live-verified in the harness (164/164 on btrfs_standard_niriashell_full_nosbtpm)
+- `liblowdown-4 3.1.1-r0` NEW — the `so:liblowdown.so.4` compat library (the last so.4 release): 3.25's nix 2.31.5-r3 needs it, lowdown-libs 3.2.1 ships so.5 (Alpine soname-bump gap). Ships ONLY the versioned shared object (no symlink/static/headers/man).
+- `vector-config 0.1.0-r10` — back to the pure config (the r9 initd-experiment superseded); the logrotate takeover stays.
+- `audit-dinit 0.1.0-r1` — the wrapper runs `auditd -n` (nofork), NOT `-f`: in audit 4.x `-f` = stderr+debug mode (no `/var/log/audit/audit.log` — log-notify's audit source dead) and a SIGHUP after a config change segfaults (NULL FILE* reopen). Live-verified on the target with debug_run.
+- `desktop-settings 0.67.0-r0` — the latest upstream release (the 5-workspace layout: new veila-validate/stasis-validate bins, the pkexec helper `usr/libexec/desktop-settings-privileged`, the polkit action, the config yaml 640).
+- `feralos-assistant 0.1.0-r0` — the vendored ursine = the **v0.50.0 TAG** (the commit snapshot f0d02fe was unstable = the verify-sources guard failed on both URLs); the shipped Cargo.lock's ursine-api entry aligned (0.49.0 → 0.50.0) for `--frozen`.
+- `log-notify 0.2.13-r0` (upstream v0.2.13) — the daemon works even when a watched log and its directory do not exist yet.
+- The 989 override series: `vector-openrc 989.0.62.0-r0` — the OpenRC initd + conf.d (the 0.55 verbatim), the takeover version rule (989 > any Alpine vector-openrc). Registered in docs/PACKAGES.md.
+
 ### 2026-10-14 — turnstile: OpenRC service + boot-order fix (dual-init)
 - turnstile-openrc subpackage (r5): Alpine's turnstiled.initd + confd
   restored — same daemon, same dinit user backend (per-user dinit instances

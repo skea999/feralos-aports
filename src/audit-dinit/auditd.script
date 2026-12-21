@@ -8,4 +8,15 @@
 [ -r /etc/dinit.d/config/auditd.conf ] && . /etc/dinit.d/config/auditd.conf
 mkdir -p /run/audit
 /usr/sbin/auditctl -R /etc/audit/audit.rules || true
-exec /usr/sbin/auditd -f ${AUDITD_ARGS}
+# -n (nofork), NOT -f: in audit 4.x -f sets D_FOREGROUND AND switches the
+# message mode to stderr+debug (MSG_STDERR/DBG_YES, auditd.c) — the audit
+# records then land on dinit's logfile instead of /var/log/audit/audit.log
+# (the file NEVER exists: log-notify's audit source is dead, the grant has
+# nothing to grant), and a SIGHUP after a config change (log-notify-access
+# sets log_group on the first boot) reopens a NULL log FILE and segfaults
+# (measured live, Alpine 3.25 audit 4.2.1, FeralOS run 2026-12-21T01-09-52Z:
+# "segfault at 8c in ld-musl" = libc, the same binary). -n keeps the
+# process in the foreground for dinit with the normal file logging; the
+# same SIGHUP then reopens the log with the new group and the daemon
+# survives (live-verified on the target).
+exec /usr/sbin/auditd -n ${AUDITD_ARGS}

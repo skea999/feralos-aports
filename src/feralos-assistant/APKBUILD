@@ -32,7 +32,7 @@
 pkgname=feralos-assistant
 pkgver=0.1.0
 pkgrel=0
-_ursine=f0d02fe78e2eb1e0efd145d127a11384741a1eaf
+_ursine=0.50.0
 pkgdesc="The FeralOS assistant: say what you want done, ursine does it"
 url="https://github.com/gsalucci/feralos-assistant"
 arch="x86_64"
@@ -42,13 +42,17 @@ makedepends="cargo git libxkbcommon-dev"
 depends="llama.cpp ursine hicolor-icon-theme"
 options="!check" # the tests need the measurement fixtures of the repository; they run upstream
 source="$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz
-	ursine-$_ursine.tar.gz::https://github.com/skea999/ursine/archive/$_ursine.tar.gz
+	ursine-$_ursine.tar.gz::https://github.com/skea999/ursine/archive/refs/tags/v$_ursine.tar.gz
 	"
 
 prepare() {
 	default_prepare
 	rmdir vendor/ursine 2>/dev/null || true
 	mv "$srcdir"/ursine-$_ursine vendor/ursine
+	# the vendored ursine-api crate version moved 0.49.0 -> 0.50.0 with the
+	# release: the shipped Cargo.lock pins 0.49.0 and --frozen refuses to
+	# update it — align the lock's ursine-api entry to the vendored tree
+	sed -i '/^name = "ursine-api"$/{n;s/^version = "0.49.0"/version = "0.50.0"/}' Cargo.lock
 	cargo fetch --target="$CTARGET" --locked
 	cargo fetch --target="$CTARGET" --locked --manifest-path crates/assistant-window/Cargo.toml
 }
@@ -71,6 +75,6 @@ package() {
 }
 
 sha512sums="
-1e516164c050652db3a1618484da8383ee1059ae9174170b0f018be2a7fb14442e275c2264257eff4e47fd3782f68fa70efd569675e93495c96912e4cb274be7  feralos-assistant-0.1.0.tar.gz
-1646155a7e14dcc7688ddb6be10f8d59e0712133ddcc5aa2d62c6ca0be02cfab4caaadf19ea0aa04b94da2d4b7a55a71b91a58e543b1032ff5331e49db922c44  ursine-f0d02fe78e2eb1e0efd145d127a11384741a1eaf.tar.gz
+0052d9954e14b2fba543cb601b1687495c0541ed0f660beaa0d65f27e1c37437286f2516d354f7d534a91d6358f41dd0abe672eab4b89f79ba7e26f28e70345b  feralos-assistant-0.1.0.tar.gz
+d001e7137a07583676d4b06f9ffd578f2ee7237d02743f73dc7ec4094680ea4e7a86b48ccaf6f84e4e0f22a823b6d10ec86bb0c4a1b70d0854efa0e57458fe0c  ursine-0.50.0.tar.gz
 "

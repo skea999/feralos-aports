@@ -6,7 +6,7 @@
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
 pkgname=desktop-settings
-pkgver=0.28.0
+pkgver=0.67.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -33,21 +33,34 @@ build() {
 }
 
 package() {
-	# the 3 workspace bins: the GUI (desktop-settings), the CLI (dsctl), the
-	# config validator (ashell-validate) — all shipped
+	# the v0.67.0 layout mirrors the upstream release-package.sh exactly:
+	# the 5 workspace bins, the pkexec helper copy (libexec), the polkit
+	# action (the privilege elevation), the config yaml (640, /etc) and the
+	# desktop entry + icon
+	local builddir="$srcdir/desktop-settings-$pkgver"
 	install -Dm755 "$builddir/target/release/desktop-settings" \
 		"$pkgdir"/usr/bin/desktop-settings
 	install -Dm755 "$builddir/target/release/dsctl" \
 		"$pkgdir"/usr/bin/dsctl
+	# the privileged helper = dsctl itself, the pkexec target (upstream
+	# ships the same binary twice; the polkit action execs it)
+	install -Dm755 "$builddir/target/release/dsctl" \
+		"$pkgdir"/usr/libexec/desktop-settings-privileged
 	install -Dm755 "$builddir/target/release/ashell-validate" \
 		"$pkgdir"/usr/bin/ashell-validate
-	# the desktop entry + the icon: Raffi/any launcher picks it up from
-	# /usr/share/applications + the hicolor icon
+	install -Dm755 "$builddir/target/release/veila-validate" \
+		"$pkgdir"/usr/bin/veila-validate
+	install -Dm755 "$builddir/target/release/stasis-validate" \
+		"$pkgdir"/usr/bin/stasis-validate
 	install -Dm644 "$builddir/assets/desktop-settings.desktop" \
 		"$pkgdir"/usr/share/applications/desktop-settings.desktop
 	install -Dm644 "$builddir/assets/desktop-settings.svg" \
 		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/desktop-settings.svg
+	install -Dm644 "$builddir/assets/org.desktop-settings.policy" \
+		"$pkgdir"/usr/share/polkit-1/actions/org.desktop-settings.policy
+	install -Dm640 "$builddir/assets/desktop-settings-config.yaml" \
+		"$pkgdir"/etc/desktop-settings/config.yaml
 	install -Dm644 "$builddir/LICENSE" \
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
-sha512sums="733d8ddd4c36dd4a3d7eab093ec36730b030089deea3c78140ba6c04f22a81b963af5027683a6addb17bf26a54c7c051c3ae59e908908a39086aa32e952d040c  desktop-settings-0.28.0.tar.gz"
+sha512sums="66bb4b784fad81f35c8b7da4778bd32e24d22c59af40e3e2f0b765b965cee4ad596316d44dfc67b2f98902344a74fd799bda940e0f07b0bd8563c3b492b46662  desktop-settings-0.67.0.tar.gz"

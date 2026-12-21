@@ -451,7 +451,17 @@ jobs:
             case " $skip_pkgs " in *" $pkg "*)
               echo "Skipping variant (conflicts on cmd:incusd): $pkg"; continue;; esac
             echo "Installing $pkg..."
-            apk add "$pkg"
+            # the Pages CDN 503s intermittently under rapid sequential
+            # downloads (polkit-dinit, dux-shell, chrony-dinit runs failed
+            # on ONE package each) — three attempts with a pause before
+            # giving up, and only a 503 is retried (a real resolution
+            # failure must fail loud)
+            try=0
+            until apk add "$pkg" 2>/tmp/apkadd.err; do
+              try=$((try + 1))
+              grep -q "HTTP 503" /tmp/apkadd.err && [ $try -lt 3 ] || { cat /tmp/apkadd.err; exit 1; }
+              echo "Pages 503, retrying $pkg (attempt $try/3)..."; sleep 10
+            done
             apk policy "$pkg" | grep 'skea999.github.io/feralos-aports'
           done
       - name: Validate suite (dinit-check)

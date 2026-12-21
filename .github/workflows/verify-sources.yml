@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify-sources:
     runs-on: ubuntu-latest
-    container: mirror.gcr.io/library/alpine:3.24
+    container: mirror.gcr.io/library/alpine:3.25
     steps:
       - uses: actions/checkout@v4
       - name: Install tools

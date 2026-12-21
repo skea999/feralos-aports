@@ -22,12 +22,12 @@
 # installer create nothing.
 pkgname=vector-config
 pkgver=0.1.0
-pkgrel=7
+pkgrel=8
 pkgdesc="FeralOS Vector configuration (static, generic 1:1 source->file pattern)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="vector !vector-openrc"
+depends="vector"
 replaces="vector vector-openrc busybox-openrc"
 install="$pkgname.post-install"
 makedepends=""

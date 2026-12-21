@@ -1,0 +1,61 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# liblowdown-4: the liblowdown.so.4 COMPAT LIBRARY (lowdown 3.1.1 = the last
+# release of the so.4 line). WHY IT EXISTS: Alpine 3.25's nix 2.31.5-r3
+# depends on so:liblowdown.so.4 while the branch ships lowdown-libs 3.2.1
+# providing so:liblowdown.so.5 ONLY — nix was not rebuilt after the lowdown
+# soname bump, so `apk add nix` fails for everyone on 3.25 ("so:liblowdown.so.4
+# (no such package)"; the 3.25-stable APKBUILDs still r3/3.2.1). This package
+# ships ONLY the shared object and PROVIDES the soname; Alpine's lowdown
+# packages stay untouched and coexist (different soname files). REMOVE this
+# package when Alpine rebuilds nix against so.5 (the feralos repo's
+# docs/ideas/backlog.md Cleanup watchlist tracks the trigger).
+#
+# Source = the upstream release tag (the source-pinning policy). The sed in
+# prepare() backports the upstream fix for a name clash: musl >= 1.2.6 names
+# the struct stat padding `__unused`, and 3.1.1's generated config.h defines
+# a macro of the same name at top level (3.2.1 gates the block behind
+# ENABLE_BSD_CDEFS, off by default — that is the upstream fix). The internal
+# macro is renamed mechanically; the attribute `__unused__` is untouched.
+pkgname=liblowdown-4
+pkgver=3.1.1
+_pkgver="${pkgver//./_}"
+pkgrel=0
+pkgdesc="liblowdown.so.4 compat library (lowdown 3.1.1) for nix"
+url="https://kristaps.bsd.lv/lowdown/"
+arch="all"
+license="ISC"
+depends=""
+makedepends="bmake"
+# NO explicit provides=so:liblowdown.so.4=4: abuild generates it from the
+# shared object automatically — listing it twice makes apk 3 read the
+# package as conflicting with itself ("conflicts:
+# liblowdown-4[so:liblowdown.so.4=4]" twice, live-reproduced).
+source="lowdown-$pkgver.tar.gz::https://github.com/kristapsdz/lowdown/archive/refs/tags/VERSION_$_pkgver.tar.gz"
+builddir="$srcdir/lowdown-VERSION_$_pkgver"
+options="!check" # the compat library only: upstream's regress suite needs the binaries
+
+prepare() {
+	default_prepare
+	local f
+	for f in $(find . -name '*.c' -o -name '*.h'); do
+		sed -i 's/__unused\([^[:alnum:]_]\)/__lowdown_unused\1/g; s/__unused$/__lowdown_unused/' "$f"
+	done
+	sed -i 's/__unused\([^[:alnum:]_]\)/__lowdown_unused\1/g; s/__unused$/__lowdown_unused/' configure
+}
+
+build() {
+	./configure PREFIX=/usr MANDIR=/usr/share/man LDFLAGS="$LDFLAGS"
+	bmake
+}
+
+package() {
+	# ONLY the versioned shared object: no liblowdown.so symlink, no static
+	# lib, no headers, no pkgconfig, no man pages — those belong to Alpine's
+	# lowdown / lowdown-libs / lowdown-dev packages.
+	install -Dm755 liblowdown.so.4 "$pkgdir"/usr/lib/liblowdown.so.4
+}
+
+sha512sums="
+05c6a0c6fcb0ffc45d7f60c5aecc43e96d89eb5708558098009db8aecd2e527bdac44dcce8cf91c139275f5405202b6cf838c0e56852a523fc8070d792fc8709  lowdown-3.1.1.tar.gz
+"

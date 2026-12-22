@@ -90,8 +90,13 @@ toast_position = "BottomRight"
 # bar derives from the wallpaper).
 [appearance]
 font_name = "Noto Sans"
-opacity = 0.9
-background_color = "#242824"
+# the wallpaper blur behind ashell's translucent surfaces (ext-background-
+# effect-v1): "auto" = blur any surface whose opacity < 1 — with the toast
+# opacity below it frosts the notifications box instead of painting it flat
+# black over the wallpaper (owner option B). No-op on compositors without
+# the protocol.
+blur = "auto"
+background_color = "#0b130d"
 primary_color = "#237742"
 success_color = "#237742"
 warning_color = "#9a6a1f"
@@ -100,14 +105,27 @@ text_color = "#d7e8dc"
 workspace_colors = ["#2f5d3a", "#3a7a4a", "#237742", "#174a2a", "#2f8a4a", "#3a6a4a", "#2a6a52", "#1f5a3a"]
 special_workspace_colors = ["#174a2a"]
 
+# Per-surface opacity (the schema = a number OR a table with default/bar/
+# menu/osd/notifications — the table EXCLUDES the flat scalar form, it is
+# one or the other). The notifications surface = the toasts: at the flat
+# default they painted background_color (#0b130d, near-black) at 0.9
+# over the wallpaper and READ as a plain black box around the icon+text
+# (owner: "il colore attorno alle icone è nero"). 0.7 + the blur above =
+# a frosted dark panel — lighter than the flat black, still dark enough
+# for the pale text. The BAR keeps the flat 0.9 (the owner's near-black
+# strip, r16 revert).
+[appearance.opacity]
+default = 0.9
+notifications = 0.7
+
 [appearance.bar]
 # WHY surface = "solid": in the ashell 0.12.x schema `surface` is an ENUM
 # ("transparent" | "solid"), NOT a color — the hex string failed the whole
 # TOML parse at session start (run 2026-12-22T01-44-39Z: "unknown variant
 # `#0b130d`, expected `transparent` or `solid`"), so ashell silently fell
 # back to the DEFAULT bar. The bar BACKGROUND color lives in
-# [appearance] background_color above (#242824, the owner's dark gray —
-# NOT near-black anymore: r14): with "solid" the bar paints
+# [appearance] background_color above (#0b130d, the near-black green —
+# REVERTED r14→r16, the owner wants THIS bar color kept): with "solid" the bar paints
 # ONE continuous surface from it (opacity-applied), carrying the radius and
 # border below — the owner look, unchanged. The module islands stay
 # transparent ([appearance.modules] background = "#00000000").

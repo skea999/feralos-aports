@@ -18,4 +18,4 @@ package() {
 	# prefer-no-csd, env, xwayland-satellite, the full binds set.
 }
 sha512sums="
-4924334cb709a0914654d5a88decd54cb073e4e3d4ed5be4667ca56a515f7be6362fea7b66cb9ef869bb80962478bf50280d4e665d0454e3c8616af4476f20a7  config.toml"
+6e1a6dbc974fc13609945422c6484a330fbf02978ac431a9a5897ceb3dc684605bb897f68f22f1dc17b80de7b57831aa61841004e8304dfa5c8ba089879bfa16  config.toml"

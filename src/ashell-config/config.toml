@@ -85,7 +85,7 @@ special_workspace_colors = ["#174a2a"]
 
 [appearance.bar]
 surface = "#0b130d"
-radius = 16
+radius = "lg"
 border = { width = 1, color = "#174a2a" }
 
 [appearance.menu]

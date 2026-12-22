@@ -15,11 +15,14 @@ position = "Bottom"
 #   left   = the Raffi launcher button, OS updates, virtual desktops
 #   center = window title
 #   right  = media player, system toggles (SystemInfo), keyboard layout,
-#            tray, privacy indicators, notifications, power menu
+#            tray, privacy indicators, notifications, Tempo (the clock —
+#            owner re-added it 2026-12-23 between Notifications and
+#            Settings; weather stays off, no location configured), power
+#            menu
 [modules]
 left = ["Raffi", "Updates", "Workspaces"]
 center = ["WindowTitle"]
-right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Settings"]
+right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Tempo", "Settings"]
 
 # Keyboard layout SHORT format: the niri IPC reports the LONG xkb name
 # ("Italian", "English (US)") — the labels map pins the SHORT codes. Any

@@ -84,7 +84,7 @@ workspace_colors = ["#2f5d3a", "#3a7a4a", "#237742", "#174a2a", "#2f8a4a", "#3a6
 special_workspace_colors = ["#174a2a"]
 
 [appearance.bar]
-surface = { background = "#0b130d", text = "#d7e8dc" }
+surface = "#0b130d"
 radius = 16
 border = { width = 1, color = "#174a2a" }
 

@@ -33,11 +33,17 @@ Spanish = "es"
 "English (UK)" = "gb"
 
 # The launcher button (the wayle custom-launcher shape): left-click spawns
-# Raffi. The emoji = rendered by font-noto-emoji (ships in the DE).
+# Raffi. The icon = the FeralOS bear mark (owner directive: the logo icon on
+# the Raffi button, bottom-left of the screen): ashell renders custom-module
+# icons as iced TEXT in "Symbols Nerd Font" (no file/icon-theme lookup), so
+# the glyph lives in the FeralOS Icons font (ashell-config ships it) at the
+# private-use codepoint U+10E900 — outside Symbols Nerd Font coverage, so
+# the cosmic-text fallback chain picks the FeralOS Icons glyph (same
+# mechanism that made the old 🚀 render via font-noto-emoji).
 [[CustomModule]]
 name = "Raffi"
 type = "Button"
-icon = "🚀"
+icon = "\U0010E900"
 command = "raffi-toggle"
 
 # OS updates (the ashell Updates module): the count = apk upgradable via

@@ -1,21 +1,32 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=11
+pkgrel=12
 pkgdesc="FeralOS Ashell session config: skel config.toml (zero-config ready, hot-reload)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="ashell greetd-ashell-config greetd-config"
 makedepends=""
-source="config.toml"
+source="config.toml FeralOSIcons-Regular.ttf"
 build() { return 0; }
 check() { return 0; }
 package() {
 	install -d "$pkgdir/etc/skel/.config/ashell"
 	install -m644 "$srcdir/config.toml" "$pkgdir/etc/skel/.config/ashell/config.toml"
+	# The Raffi launcher icon (owner directive: the FeralOS bear mark on the
+	# Raffi button, bottom-left). ashell 0.12.1 renders custom-module icons as
+	# iced TEXT in the "Symbols Nerd Font" (src/components/icons.rs
+	# DynamicIcon::to_text) — NO cosmic-theme/hicolor file lookup, so the
+	# icon ships as a font glyph: this TTF carries the bear head at PUA-B
+	# U+10E900 (outside Symbols Nerd Font coverage → the cosmic-text fallback
+	# chain finds it the same way the old 🚀 fell back to font-noto-emoji).
+	install -d "$pkgdir/usr/share/fonts/feralos"
+	install -m644 "$srcdir/FeralOSIcons-Regular.ttf" \
+		"$pkgdir/usr/share/fonts/feralos/FeralOSIcons-Regular.ttf"
 	# niri static base (DE-agnostic — shared shape with wayle-config):
 	# prefer-no-csd, env, xwayland-satellite, the full binds set.
 }
 sha512sums="
-75ad10dfdef06f2b0144783504c85aab752ed002e1e1af9c8791d91db11aa870b82a84137d2778a978c96d8af545cfae49edc5e718787877b424d6f69c32ccec  config.toml"
+5e80d4988590e41436b404b2833a86beb312b74c17c5b0d25363d13b51243a1e03de8bdb463a15d042d9137ac16765e7343c0b73dceb1f584073d9d41284b8a5  config.toml
+ca2bf1ace5c97e961de06b3701a3bb95519db9968cf82d8f12330ddfb3bb40a81f2f54975a2bfd164feaf14f026fd060a7529e9e171a3c6b9c4bec4734e1beee  FeralOSIcons-Regular.ttf"

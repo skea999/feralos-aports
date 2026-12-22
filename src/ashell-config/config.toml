@@ -54,6 +54,14 @@ check_cmd = "feralos-update --count"
 update_cmd = "alacritty -e feralos-update"
 interval = 14400
 
+# The on-screen toasts (the ashell Notifications module = the session's
+# notification daemon — no mako/dunst in the stack) belong BOTTOM-RIGHT
+# (owner directive): the default ToastPosition = TopRight, which collides
+# with the niri screenshot toast and reads top-first on a bottom bar.
+# Values = PascalCase per the 0.12.1 schema (config-reference).
+[notifications]
+toast_position = "BottomRight"
+
 # Weather (the Tempo module): needs YOUR location — decomment and fill,
 # the config hot-reloads:
 # [tempo]

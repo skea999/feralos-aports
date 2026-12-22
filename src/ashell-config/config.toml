@@ -88,7 +88,7 @@ toast_position = "BottomRight"
 [appearance]
 font_name = "Noto Sans"
 opacity = 0.9
-background_color = "#0b130d"
+background_color = "#242824"
 primary_color = "#237742"
 success_color = "#237742"
 warning_color = "#9a6a1f"
@@ -103,7 +103,8 @@ special_workspace_colors = ["#174a2a"]
 # TOML parse at session start (run 2026-12-22T01-44-39Z: "unknown variant
 # `#0b130d`, expected `transparent` or `solid`"), so ashell silently fell
 # back to the DEFAULT bar. The bar BACKGROUND color lives in
-# [appearance] background_color above (#0b130d): with "solid" the bar paints
+# [appearance] background_color above (#242824, the owner's dark gray —
+# NOT near-black anymore: r14): with "solid" the bar paints
 # ONE continuous surface from it (opacity-applied), carrying the radius and
 # border below — the owner look, unchanged. The module islands stay
 # transparent ([appearance.modules] background = "#00000000").

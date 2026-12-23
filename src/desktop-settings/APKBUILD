@@ -6,7 +6,7 @@
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
 pkgname=desktop-settings
-pkgver=0.67.0
+pkgver=0.68.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -63,4 +63,4 @@ package() {
 	install -Dm644 "$builddir/LICENSE" \
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
-sha512sums="66bb4b784fad81f35c8b7da4778bd32e24d22c59af40e3e2f0b765b965cee4ad596316d44dfc67b2f98902344a74fd799bda940e0f07b0bd8563c3b492b46662  desktop-settings-0.67.0.tar.gz"
+sha512sums="c1b86f8a58775246a5d1618246e5921849031e9f68c80ab26bf8e54fd492508ac3a659a25182f5a7b439fd642e5b1f2d35744de5c14859d4307bfe368781b9c2  desktop-settings-0.68.0.tar.gz"

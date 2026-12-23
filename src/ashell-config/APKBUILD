@@ -21,6 +21,12 @@ package() {
 	# icon ships as a font glyph: this TTF carries the bear head at PUA-B
 	# U+10E900 (outside Symbols Nerd Font coverage → the cosmic-text fallback
 	# chain finds it the same way the old 🚀 fell back to font-noto-emoji).
+	# COLOR: the owner wants the bar icon identical to the artwork, and
+	# custom-module color = only possible via a color font — the TTF carries
+	# the bear in ALL standard formats: CBDT+CBLC 128px strike (pixel-exact
+	# colors, the classic Google Noto Emoji mechanism) + COLRv1/CPAL layers
+	# + a monochrome glyf fallback. Built by tools/iconfont/build_iconfont.py
+	# (deterministic: canonical SVG in → this TTF out).
 	install -d "$pkgdir/usr/share/fonts/feralos"
 	install -m644 "$srcdir/FeralOSIcons-Regular.ttf" \
 		"$pkgdir/usr/share/fonts/feralos/FeralOSIcons-Regular.ttf"
@@ -29,4 +35,4 @@ package() {
 }
 sha512sums="
 30dca5f5976c500dade89b0b389d4d404139db5e4a62196bb2e80af6e222b884a27fb9a65463aad05cae97c20f07a6c977fa748cd2e849e93a2c1be9c066ce6e  config.toml
-94159bdafbf43561745adfa4ab918c615b37c38b780a10c797d2e5c14cef29ce486b37ff1e4f7ae089ff52b4ba15bbb9e1954e1005b828f8daccb2a641c4b21a  FeralOSIcons-Regular.ttf"
+22e4aa487c6516e5684c8655c583ad276e956c5f31e394723e99fa1b7ac1934f5ee1f26efb39be822fc01e80f9990ef708727ab5ad2ce8c8f7af050cdb5177aa  FeralOSIcons-Regular.ttf"

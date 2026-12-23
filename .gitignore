@@ -21,3 +21,7 @@ cache/
 
 # local testing
 *.log
+
+# icon-font build toolchain (tools/iconfont)
+tools/iconfont/.venv/
+__pycache__/

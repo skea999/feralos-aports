@@ -1,38 +1,28 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=17
+pkgrel=18
 pkgdesc="FeralOS Ashell session config: skel config.toml (zero-config ready, hot-reload)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
-depends="ashell greetd-ashell-config greetd-config"
+depends="ashell greetd-ashell-config greetd-config feralos-branding"
 makedepends=""
-source="config.toml FeralOSIcons-Regular.ttf"
+source="config.toml"
 build() { return 0; }
 check() { return 0; }
 package() {
 	install -d "$pkgdir/etc/skel/.config/ashell"
 	install -m644 "$srcdir/config.toml" "$pkgdir/etc/skel/.config/ashell/config.toml"
 	# The Raffi launcher icon (owner directive: the FeralOS bear mark on the
-	# Raffi button, bottom-left). ashell 0.12.1 renders custom-module icons as
-	# iced TEXT in the "Symbols Nerd Font" (src/components/icons.rs
-	# DynamicIcon::to_text) — NO cosmic-theme/hicolor file lookup, so the
-	# icon ships as a font glyph: this TTF carries the bear head at PUA-B
-	# U+10E900 (outside Symbols Nerd Font coverage → the cosmic-text fallback
-	# chain finds it the same way the old 🚀 fell back to font-noto-emoji).
-	# COLOR: the owner wants the bar icon identical to the artwork, and
-	# custom-module color = only possible via a color font — the TTF carries
-	# the bear in ALL standard formats: CBDT+CBLC 128px strike (pixel-exact
-	# colors, the classic Google Noto Emoji mechanism) + COLRv1/CPAL layers
-	# + a monochrome glyf fallback. Built by tools/iconfont/build_iconfont.py
-	# (deterministic: canonical SVG in → this TTF out).
-	install -d "$pkgdir/usr/share/fonts/feralos"
-	install -m644 "$srcdir/FeralOSIcons-Regular.ttf" \
-		"$pkgdir/usr/share/fonts/feralos/FeralOSIcons-Regular.ttf"
+	# Raffi button, bottom-left) = the glyph `feralos` at PUA-B U+10E900 in
+	# the "FeralOS Icons" font — OWNED BY feralos-branding (the brand asset
+	# lives with the brand; depends above). ashell renders custom-module
+	# icons as iced TEXT glyphs of an installed font (no SVG/PNG lookup) and
+	# the TTF carries the bear in ALL color formats (CBDT+COLRv1+silhouette)
+	# — see feralos-branding/APKBUILD + tools/iconfont/build_iconfont.py.
 	# niri static base (DE-agnostic — shared shape with wayle-config):
 	# prefer-no-csd, env, xwayland-satellite, the full binds set.
 }
 sha512sums="
-30dca5f5976c500dade89b0b389d4d404139db5e4a62196bb2e80af6e222b884a27fb9a65463aad05cae97c20f07a6c977fa748cd2e849e93a2c1be9c066ce6e  config.toml
-22e4aa487c6516e5684c8655c583ad276e956c5f31e394723e99fa1b7ac1934f5ee1f26efb39be822fc01e80f9990ef708727ab5ad2ce8c8f7af050cdb5177aa  FeralOSIcons-Regular.ttf"
+30dca5f5976c500dade89b0b389d4d404139db5e4a62196bb2e80af6e222b884a27fb9a65463aad05cae97c20f07a6c977fa748cd2e849e93a2c1be9c066ce6e  config.toml"

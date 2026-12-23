@@ -12,14 +12,14 @@
 # config reinstall needed.
 pkgname=feralos-branding
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS canonical branding assets (logo + wallpapers) in the shared staging dir"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends=""
 makedepends=""
-source="feralos-logo.svg feralos-wallpaper-1080p.png feralos-wallpaper-1440p.png"
+source="feralos-logo.svg feralos-wallpaper-1080p.png feralos-wallpaper-1440p.png FeralOSIcons-Regular.ttf"
 options="!check" # static assets
 
 package() {
@@ -30,9 +30,22 @@ package() {
 		"$pkgdir/usr/share/feralos/branding/feralos-wallpaper-1080p.png"
 	install -m644 "$srcdir/feralos-wallpaper-1440p.png" \
 		"$pkgdir/usr/share/feralos/branding/feralos-wallpaper-1440p.png"
+	# The brand mark as an ICON FONT (owner directive: the font = a brand
+	# asset → owned HERE, not by the consuming config package). ashell
+	# renders custom-module icons as iced TEXT glyphs of an installed font
+	# (no SVG/PNG lookup): this TTF carries the bear head at PUA-B U+10E900
+	# in ALL color formats — CBDT+CBLC 128px strike (pixel-exact colors,
+	# the classic Noto Emoji mechanism) + COLRv1/CPAL layers (the exact SVG
+	# palette) + a monochrome glyf silhouette fallback. fontconfig-scanned
+	# path = /usr/share/fonts/feralos/ (final artifact, no staging copy —
+	# nothing re-packages a font). Built by tools/iconfont/build_iconfont.py
+	# from the canonical SVG above (deterministic, self-verifying).
+	install -d "$pkgdir/usr/share/fonts/feralos"
+	install -m644 "$srcdir/FeralOSIcons-Regular.ttf" \
+		"$pkgdir/usr/share/fonts/feralos/FeralOSIcons-Regular.ttf"
 }
 sha512sums="
 fb157ae2468500843c159ad74e5600a5354605258e3b11d375a8e8759047971dca13ee3e8299a9b5431fb9d1be48417900ae4b35c89f71414c3fe823950ce883  feralos-logo.svg
 74a32384467c35730ae5d51fb7af4c5034f88a94e66c8b6ab30df46aa9554a41f30fe4aadb9ca65d840ed1c0fda0f7fc54b845e2672a8cb4af7588cbb50849a5  feralos-wallpaper-1080p.png
 e16922b52872d1051b37bc810172b8eeaccb16efbd90905f7ed7391b2cfba40cfa5938d998d25a6cb22debe7836a3447f92a290fa0f3637c3e51264dfcb991ec  feralos-wallpaper-1440p.png
-"
+22e4aa487c6516e5684c8655c583ad276e956c5f31e394723e99fa1b7ac1934f5ee1f26efb39be822fc01e80f9990ef708727ab5ad2ce8c8f7af050cdb5177aa  FeralOSIcons-Regular.ttf"

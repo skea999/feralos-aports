@@ -10,3 +10,14 @@ logfile = /var/log/dinit/$USER/org.freedesktop.impl.portal.desktop.wlr.log
 command = /usr/libexec/xdg-desktop-portal-wlr
 working-dir = $HOME
 depends-on = dbus.user
+# waits-for (NOT depends-on): xdg-desktop-portal-wlr needs the COMPOSITOR
+# display, and the compositor = the `niri` user service, started explicitly
+# by niri-session AFTER the user dinit boot. waits-for = ordering only: in
+# the user session the portal starts right after niri (display ready →
+# clean connect); in the GREETER session nobody ever requests `niri` via
+# dinit (the greeter compositor is spawned by greetd directly) so the
+# portal never starts at all — no more "failed to connect to display"
+# errors ×4 in the greeter log (run 2026-12-23T01-35-11Z). depends-on here
+# would make dinit AUTO-START niri as the greeter user — a second
+# compositor on the seat.
+waits-for = niri

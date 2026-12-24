@@ -24,6 +24,12 @@ source="https://github.com/skea999/desktop-settings/archive/refs/tags/v$pkgver/d
 builddir="$srcdir/desktop-settings-$pkgver"
 
 prepare() {
+	default_prepare
+	# the workspace pins the rust-toolchain (1.89.0) for the upstream devs —
+	# the alpine cargo is NOT rustup-wrapped and ignores the file; removing
+	# it avoids any toolchain-file ambiguity with the 3.24 rust (1.96.1 ≥
+	# the workspace's rust-version 1.89)
+	rm -f "$builddir/rust-toolchain.toml"
 	cargo fetch --target="$CTARGET" --locked --manifest-path "$builddir/Cargo.toml"
 }
 
@@ -66,4 +72,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="4bd764fe41783f6cc30df7e51a923fa13beba78e130e76975c826c2911780854075b7dff8a9d6a3d52d49510769d0fddc215aa4ae221e484fa19c7f206381f37  desktop-settings-0.69.0.tar.gz"
+sha512sums="4a5c4bb0462cce580ef4adf81f1285de15443297a8a97fc69d95b9565d3f9852ab8681a0000733399be7e4005c00dc81dcf5014860f6469486482ec50d4578b8  desktop-settings-0.69.0.tar.gz"

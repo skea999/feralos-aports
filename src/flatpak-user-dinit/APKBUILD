@@ -5,12 +5,17 @@
 # feralos-dbus-activate via overrides in /usr/share/dinit/dbus-services/.
 pkgname=flatpak-user-dinit
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc="User dinit services for the flatpak session stack (session helper + portal + OCI authenticator)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
-depends="dinit flatpak feralos-dbus-activate"
+# p11-kit-server: the session helper spawns the p11-kit server per session;
+# the binary exists only in the p11-kit-server package (p11-kit alone ships
+# no server) — without it every session logged "Unable to start p11-kit
+# server: Processo figlio uscito con codice 2" in org.freedesktop.Flatpak.log
+# (harness run 2026-12-24T00-42-55Z).
+depends="dinit flatpak feralos-dbus-activate p11-kit-server"
 makedepends=""
 source="org.freedesktop.Flatpak.user org.freedesktop.portal.Flatpak.user
 	org.flatpak.Authenticator.Oci.user org.freedesktop.Flatpak.service

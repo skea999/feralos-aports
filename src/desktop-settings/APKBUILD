@@ -72,4 +72,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="4b98ba094e025664e31aa57ae00f4e7f3a163fb7a92d06dca338fa973c2bcd821bc34c5024399b39ccf03bf0a693f56fa9bf6c318e27abbae4c430a07dd8950c  desktop-settings-0.69.0.tar.gz"
+sha512sums="f160bed5154937eab1b904ae9f82b333e0195a667053d31dac1749702bd506f0411730116814a7c226e3cf16d89270bc5619b7a4ce3abc950f5fc311b25cd8e7  desktop-settings-0.69.0.tar.gz"

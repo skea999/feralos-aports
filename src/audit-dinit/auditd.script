@@ -1,13 +1,31 @@
 #!/bin/sh
 # dinit wrapper for auditd — sources the packaged config (if present), loads
 # the audit ruleset, then execs the daemon in the foreground.
-# auditctl -R is best-effort BY DESIGN: once the ruleset is immutable
-# (-e 2 in /etc/audit/audit.rules), every later reload fails with EPERM
-# (auditd restart mid-session) — that must never kill the daemon; the
-# kernel rules from the boot load are still in force until reboot.
+# Rules load = FAIL-LOUD at boot (ADR-016): the FIRST load runs BEFORE the
+# ruleset goes immutable (-e 2 is the LAST line of /etc/audit/audit.rules),
+# so a failure there is REAL (broken rules file, kernel without audit) and
+# the wrapper exits non-zero — restart = on-failure makes the unit state
+# carry the failure instead of a silent `|| true` swallowing it. After
+# immutability, EVERY later reload fails with EPERM (auditd restart
+# mid-session) — that is the DESIGNED kernel behavior, not a fault: the
+# kernel rules from the boot load remain in force until reboot, the wrapper
+# logs one INFO line and goes on. The silent `|| true` era hid both cases
+# (owner directive: the real log, never a swallowed failure).
 [ -r /etc/dinit.d/config/auditd.conf ] && . /etc/dinit.d/config/auditd.conf
 mkdir -p /run/audit
-/usr/sbin/auditctl -R /etc/audit/audit.rules || true
+if out=$(/usr/sbin/auditctl -R /etc/audit/audit.rules 2>&1); then
+    echo "[auditd] audit rules loaded OK"
+else
+    rc=$?
+    if /usr/sbin/auditctl -s 2>/dev/null | grep -q 'flag[^0-9]*2'; then
+        printf '%s\n' "$out"
+        echo "[INFO][auditd] ruleset immutable (-e 2): boot rules remain in force until reboot (auditctl rc=$rc)"
+    else
+        printf '%s\n' "$out"
+        echo "[ERROR][auditd] audit rules FAILED to load (rc=$rc) — see the lines above"
+        exit "$rc"
+    fi
+fi
 # -n (nofork), NOT -f: in audit 4.x -f sets D_FOREGROUND AND switches the
 # message mode to stderr+debug (MSG_STDERR/DBG_YES, auditd.c) — the audit
 # records then land on dinit's logfile instead of /var/log/audit/audit.log

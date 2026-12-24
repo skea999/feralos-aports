@@ -2,7 +2,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=audit-dinit
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="dinit service for auditd"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -25,6 +25,6 @@ package() {
 
 sha512sums="
 7801b498b94694a5c921b1f5ee95b62ebb50d8c8085540bb224f2d685767cd97df39eb7a0a346746f3ee09d85c7b7fd321a5e6424ac6b54c3450dc01458385e4  auditd
-10e9f037769b98662362facaf5895033c91f25604729c804b48cefb1674325af66786166eb08af92763d18fc7863df1a1169890cf062eedc5fa5a64870996f50  auditd.script
+75076450f73187e6597ea959a4021188415941bb758d1b0f39cb4ce74e2cde1bfa489167b5dfe074d9e6abe8b7fe137e93fa34ca2df15dc384b52b5051fe8137  auditd.script
 13cf0d0f24e7c9149a97461aa1e297b654df00eb22e3c31ed85d506e156ee20bfa195957af6bb77c13c817df51e0c399d05c7b206113419bcc320aa2f983d6e6  auditd.conf
 "

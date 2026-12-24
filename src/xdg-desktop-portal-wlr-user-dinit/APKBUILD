@@ -5,14 +5,14 @@
 # feralos-dbus-activate via an override in /usr/share/dinit/dbus-services/.
 pkgname=xdg-desktop-portal-wlr-user-dinit
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc="User dinit service for xdg-desktop-portal-wlr"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
-depends="dinit xdg-desktop-portal-wlr feralos-dbus-activate niri-user-dinit"
+depends="dinit xdg-desktop-portal-wlr feralos-dbus-activate"
 makedepends=""
-source="org.freedesktop.impl.portal.desktop.wlr.user org.freedesktop.impl.portal.desktop.wlr.service"
+source="org.freedesktop.impl.portal.desktop.wlr.user org.freedesktop.impl.portal.desktop.wlr.service xdg-desktop-portal-wlr-session"
 
 build() { return 0; }
 check() { return 0; }
@@ -20,11 +20,21 @@ check() { return 0; }
 package() {
 	install -Dm644 "$srcdir/org.freedesktop.impl.portal.desktop.wlr.user" \
 		"$pkgdir/etc/dinit.d/user/org.freedesktop.impl.portal.desktop.wlr.user"
+	# The session wrapper: resolves WAYLAND_DISPLAY from the compositor
+	# socket (the xdg-desktop-portal-gtk-session pattern). r5's
+	# waits-for = niri AUTO-started a second compositor as the greeter user
+	# (dinit >= 0.16 waits-for semantics; the greeter portal IS
+	# dbus-activated by the xdg-desktop-portal frontend boot.d) — the
+	# ordering belongs to the wrapper's bounded resolve, not the service
+	# graph. Compositor-agnostic: greeter or user, wayland-0 or wayland-1.
+	install -Dm755 "$srcdir/xdg-desktop-portal-wlr-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/xdg-desktop-portal-wlr-session"
 	# D-Bus activation override: the effective Exec starts the dinit unit.
 	install -Dm644 "$srcdir/org.freedesktop.impl.portal.desktop.wlr.service" \
 		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.impl.portal.desktop.wlr.service"
 }
 
 sha512sums="
-bbeb461c27d3249bb8daaaece49370dc73228efb4ee516373338f5d26a3b4e5c7a7260998e09c5be50fd0441c621ac7ef5e9c70db50ca4169ab31320b7a84fd2  org.freedesktop.impl.portal.desktop.wlr.user
-60351ead476c423fd83f306ee27a8f5e5e16f6185fd9febe6ef20ce8808579ed1213e41112ce2d48253b7011b69e15f895bba50bdb13b741997c2431c7a1231c  org.freedesktop.impl.portal.desktop.wlr.service"
+fa412c62ee7d27b27f806b4a7ae4d39ce4805e0b539f9fc78912a0314b0a56e554639e40f76fa535b18e7a7a7d09d3b02b2ca4f6beb99b41752cc0e956032043  org.freedesktop.impl.portal.desktop.wlr.user
+60351ead476c423fd83f306ee27a8f5e5e16f6185fd9febe6ef20ce8808579ed1213e41112ce2d48253b7011b69e15f895bba50bdb13b741997c2431c7a1231c  org.freedesktop.impl.portal.desktop.wlr.service
+d604069b25934c86dcbabab2d27b27e35f6097d0d71246f1d7660fb7db8557b2fbdf41df77cfce9838334a005b5dc20c68cff025c5f755342170c35608f8e4f0  xdg-desktop-portal-wlr-session"

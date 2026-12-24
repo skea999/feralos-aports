@@ -2,22 +2,32 @@
 # wlroots portal backend. Unit name = canonical D-Bus bus name (ADR-010);
 # D-Bus activation is routed through
 # /usr/local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.wlr.service.
+# The session wrapper resolves WAYLAND_DISPLAY — the direct exec got an env
+# with neither WAYLAND_DISPLAY nor DISPLAY, fell back to the "wayland-0"
+# default and died "wayland: failed to connect to display" 4x (greeter log,
+# run 2026-12-24T00-11-32Z; the greeter compositor names its socket
+# wayland-1). Same failure family as xdg-desktop-portal-gtk — same wrapper
+# pattern fix (the gtk unit, run 2026-12-07T00-20-28Z).
+#
+# NO dependency on the compositor service — neither waits-for = niri (r5)
+# nor depends-on. dinit >= 0.16 waits-for AUTO-STARTS the waited-for
+# service ("Starting this service will automatically start the named
+# service", DINIT-SERVICE(5)) — the r5 premise "waits-for = no auto-start"
+# was wrong, and the chimera dinit build (updated since the run
+# 2026-12-09 rejection) now accepts the property: in the GREETER session
+# the portal IS dbus-activated at boot (the xdg-desktop-portal frontend,
+# boot.d, activates the wlr backend), so r5 auto-started the `niri` user
+# service as the greeter user — a SECOND compositor racing greetd's
+# greeter niri for the seat/VT7 (niri.log: "error initializing the TTY
+# backend ... Failed to open session: Function not implemented (os error
+# 38)", run 2026-12-24T00-11-32Z). Compositor ordering is the wrapper's
+# bounded-resolve job; it works with ANY wlroots compositor, greeter or
+# user, named wayland-0 or wayland-1.
 type = process
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
 logfile = /var/log/dinit/$USER/org.freedesktop.impl.portal.desktop.wlr.log
-command = /usr/libexec/xdg-desktop-portal-wlr
+command = /etc/dinit.d/user/scripts/xdg-desktop-portal-wlr-session
 working-dir = $HOME
 depends-on = dbus.user
-# waits-for (NOT depends-on): xdg-desktop-portal-wlr needs the COMPOSITOR
-# display, and the compositor = the `niri` user service, started explicitly
-# by niri-session AFTER the user dinit boot. waits-for = ordering only: in
-# the user session the portal starts right after niri (display ready →
-# clean connect); in the GREETER session nobody ever requests `niri` via
-# dinit (the greeter compositor is spawned by greetd directly) so the
-# portal never starts at all — no more "failed to connect to display"
-# errors ×4 in the greeter log (run 2026-12-23T01-35-11Z). depends-on here
-# would make dinit AUTO-START niri as the greeter user — a second
-# compositor on the seat.
-waits-for = niri

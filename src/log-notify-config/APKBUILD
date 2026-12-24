@@ -1,18 +1,24 @@
 # Contributor: FeralOS <dev@feralos.org>
 # Maintainer: FeralOS <dev@feralos.org>
 # log-notify-config: the BASE audit-notification config (ADR-013 — config
-# belongs to a *-config package). Shipped VERBATIM from the log-notify
-# repository (config/log-notify.toml) — the base is designed to be
-# installed ALWAYS, on every desktop, security stack or not:
+# belongs to a *-config package). Shipped from the log-notify repository
+# (config/log-notify.toml, upstream 14b22d9 — the dropped_log line REMOVED
+# upstream: the daemon resolves the user state dir
+# $XDG_STATE_HOME/log-notify/dropped.log → ~/.local/state/log-notify/dropped.log;
+# a USER service can never create /var/log/log-notify.log and the old pin
+# lost every dropped event to the stderr fallback, run 2026-12-24T00-42-55Z)
+# — the base is designed to be installed ALWAYS, on every desktop, security
+# stack or not:
 #   - the sources are the enterprise security logs (fail2ban bans, clamav
-#     detections, tracee signatures, aide changes, auditd watch hits);
+#     detections, tracee signatures, aide changes, auditd watch hits) PLUS
+#     the two FeralOS additions (auth.log sessions, sudo.log commands);
 #   - a MISSING source is warned and WATCHED by the daemon (it attaches
 #     on CREATE), so with the stack off the config stays valid and the
 #     daemon runs idle;
 #   - the read grant = the vector group (the log-notify-access boot
 #     oneshot in the log-notify package).
 pkgname=log-notify-config
-pkgver=0.2.7
+pkgver=0.2.13
 pkgrel=1
 pkgdesc="Base log-notify config — the security sources, missing-safe (ADR-013)"
 url="https://github.com/skea999/log-notify"
@@ -28,5 +34,5 @@ package() {
 }
 
 sha512sums="
-be2fcbc7d70583c9b408497259e4d72bcea1f4094aa57d1097891ea0a6989057b18e057d409ebe9fa10d8198e12c121fd578f6b13effab347fde5081a2ee67df  log-notify.toml
+4f1646611b1e14eb316776765b42bf89d80911004ab9f43663d5e40f97bf3cb8074ab5f1f582fe8f9f7db9c12c7cd056ff054d1911c6d7834e959976249c2d6c  log-notify.toml
 "

@@ -2,7 +2,6 @@
 
 [general]
 line_cap_bytes = 8192
-dropped_log = "/var/log/log-notify.log"
 
 [[source]]
 path = "/var/log/auth.log"

@@ -7,7 +7,7 @@
 # source-pinning policy (sha512 = the integrity guard).
 pkgname=desktop-settings
 pkgver=0.68.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
 arch="x86_64"
@@ -35,8 +35,14 @@ build() {
 package() {
 	# the v0.67.0 layout mirrors the upstream release-package.sh exactly:
 	# the 5 workspace bins, the pkexec helper copy (libexec), the polkit
-	# action (the privilege elevation), the config yaml (640, /etc) and the
+	# action (the privilege elevation), the config yaml (644, /etc) and the
 	# desktop entry + icon
+	# 644 NOT 640: the 0.68.0 `dsctl theming apply` reads the system config
+	# AS THE SESSION USER (the fonts/features propagation) — 0640 root:root
+	# denied the read and the whole theming step failed with "Permission
+	# denied" (run 2026-12-23T23-46-45Z, install abort at the desktops
+	# phase). The file = boolean feature flags only, no secrets; writes stay
+	# elevated through the polkit action.
 	local builddir="$srcdir/desktop-settings-$pkgver"
 	install -Dm755 "$builddir/target/release/desktop-settings" \
 		"$pkgdir"/usr/bin/desktop-settings
@@ -58,7 +64,7 @@ package() {
 		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/desktop-settings.svg
 	install -Dm644 "$builddir/assets/org.desktop-settings.policy" \
 		"$pkgdir"/usr/share/polkit-1/actions/org.desktop-settings.policy
-	install -Dm640 "$builddir/assets/desktop-settings-config.yaml" \
+	install -Dm644 "$builddir/assets/desktop-settings-config.yaml" \
 		"$pkgdir"/etc/desktop-settings/config.yaml
 	install -Dm644 "$builddir/LICENSE" \
 		-t "$pkgdir"/usr/share/licenses/$pkgname/

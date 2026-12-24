@@ -5,9 +5,14 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.69.0: the FEATURE config moved upstream to the user config directory
+# ($HOME/.config/desktop-settings/config.yaml — no root read, the pkexec
+# settings path retired) — the /etc/desktop-settings install + the 0.68.0
+# 644 fix are GONE; two new standalone validators (raffi, greetd) join the
+# bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.68.0
-pkgrel=1
+pkgver=0.69.0
+pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
 arch="x86_64"
@@ -17,32 +22,12 @@ makedepends="cargo pkgconf"
 options="!check" # the workspace tests = the fixtures/taplo layers; the binary smoke = the GUI launch
 source="https://github.com/skea999/desktop-settings/archive/refs/tags/v$pkgver/desktop-settings-$pkgver.tar.gz"
 builddir="$srcdir/desktop-settings-$pkgver"
-
-prepare() {
-	default_prepare
-	# the workspace pins the rust-toolchain (1.89.0) for the upstream devs —
-	# the alpine cargo is NOT rustup-wrapped and ignores the file; removing
-	# it avoids any toolchain-file ambiguity with the 3.24 rust (1.96.1 ≥
-	# the workspace's rust-version 1.89)
-	rm -f "$builddir/rust-toolchain.toml"
-	cargo fetch --target="$CTARGET" --locked --manifest-path "$builddir/Cargo.toml"
-}
-
-build() {
-	cargo build --frozen --release --manifest-path "$builddir/Cargo.toml"
-}
-
 package() {
-	# the v0.67.0 layout mirrors the upstream release-package.sh exactly:
-	# the 5 workspace bins, the pkexec helper copy (libexec), the polkit
-	# action (the privilege elevation), the config yaml (644, /etc) and the
-	# desktop entry + icon
-	# 644 NOT 640: the 0.68.0 `dsctl theming apply` reads the system config
-	# AS THE SESSION USER (the fonts/features propagation) — 0640 root:root
-	# denied the read and the whole theming step failed with "Permission
-	# denied" (run 2026-12-23T23-46-45Z, install abort at the desktops
-	# phase). The file = boolean feature flags only, no secrets; writes stay
-	# elevated through the polkit action.
+	# the v0.69.0 layout mirrors the upstream release-package.sh exactly:
+	# the 7 workspace bins, the pkexec helper copy (libexec), the polkit
+	# action (the privilege elevation) and the desktop entry + icon. NO
+	# system config anymore: the feature yaml lives in the USER config dir
+	# (0.69.0 moved it out of /etc — the former 640/644 dance is moot).
 	local builddir="$srcdir/desktop-settings-$pkgver"
 	install -Dm755 "$builddir/target/release/desktop-settings" \
 		"$pkgdir"/usr/bin/desktop-settings
@@ -58,15 +43,18 @@ package() {
 		"$pkgdir"/usr/bin/veila-validate
 	install -Dm755 "$builddir/target/release/stasis-validate" \
 		"$pkgdir"/usr/bin/stasis-validate
+	install -Dm755 "$builddir/target/release/raffi-validate" \
+		"$pkgdir"/usr/bin/raffi-validate
+	install -Dm755 "$builddir/target/release/greetd-validate" \
+		"$pkgdir"/usr/bin/greetd-validate
 	install -Dm644 "$builddir/assets/desktop-settings.desktop" \
 		"$pkgdir"/usr/share/applications/desktop-settings.desktop
 	install -Dm644 "$builddir/assets/desktop-settings.svg" \
 		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/desktop-settings.svg
 	install -Dm644 "$builddir/assets/org.desktop-settings.policy" \
 		"$pkgdir"/usr/share/polkit-1/actions/org.desktop-settings.policy
-	install -Dm644 "$builddir/assets/desktop-settings-config.yaml" \
-		"$pkgdir"/etc/desktop-settings/config.yaml
 	install -Dm644 "$builddir/LICENSE" \
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
-sha512sums="c1b86f8a58775246a5d1618246e5921849031e9f68c80ab26bf8e54fd492508ac3a659a25182f5a7b439fd642e5b1f2d35744de5c14859d4307bfe368781b9c2  desktop-settings-0.68.0.tar.gz"
+
+sha512sums="d82fe42a1cbc0087d35938498658386321f525f1c032654d7ba87cb8b42de7c1bb0ee455f61dd04203bc575349965d009b66aad9149aa2c22b3e82bfe3d78f63  desktop-settings-0.69.0.tar.gz"

@@ -2,32 +2,30 @@
 # wlroots portal backend. Unit name = canonical D-Bus bus name (ADR-010);
 # D-Bus activation is routed through
 # /usr/local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.wlr.service.
-# The session wrapper resolves WAYLAND_DISPLAY — the direct exec got an env
-# with neither WAYLAND_DISPLAY nor DISPLAY, fell back to the "wayland-0"
-# default and died "wayland: failed to connect to display" 4x (greeter log,
-# run 2026-12-24T00-11-32Z; the greeter compositor names its socket
-# wayland-1). Same failure family as xdg-desktop-portal-gtk — same wrapper
-# pattern fix (the gtk unit, run 2026-12-07T00-20-28Z).
 #
-# NO dependency on the compositor service — neither waits-for = niri (r5)
-# nor depends-on. dinit >= 0.16 waits-for AUTO-STARTS the waited-for
-# service ("Starting this service will automatically start the named
-# service", DINIT-SERVICE(5)) — the r5 premise "waits-for = no auto-start"
-# was wrong, and the chimera dinit build (updated since the run
-# 2026-12-09 rejection) now accepts the property: in the GREETER session
-# the portal IS dbus-activated at boot (the xdg-desktop-portal frontend,
-# boot.d, activates the wlr backend), so r5 auto-started the `niri` user
-# service as the greeter user — a SECOND compositor racing greetd's
-# greeter niri for the seat/VT7 (niri.log: "error initializing the TTY
-# backend ... Failed to open session: Function not implemented (os error
-# 38)", run 2026-12-24T00-11-32Z). Compositor ordering is the wrapper's
-# bounded-resolve job; it works with ANY wlroots compositor, greeter or
-# user, named wayland-0 or wayland-1.
+# NO compositor reference in the unit graph — neither waits-for = niri (r5)
+# nor depends-on: dinit >= 0.16 waits-for AUTO-STARTS the waited-for service
+# (DINIT-SERVICE(5): "Starting this service will automatically start the named
+# service"), and ANY graph reference to a compositor service spawns a SECOND
+# compositor in the greeter session (the greeter compositor is greetd-spawned
+# directly, never a dinit service; r5 → /var/log/dinit/greeter/niri.log
+# "error initializing the TTY backend ... Failed to open session: Function
+# not implemented (os error 38)", runs 2026-12-24T00-11-32Z and
+# 2026-12-24T00-42-55Z). depends-on has the same auto-start behavior for
+# regular dependencies.
+#
+# OWNER DECISION (2026-12-24): direct exec, NO startup wrapper either. The
+# greeter's user dinit env carries no WAYLAND_DISPLAY, so the portal logs up
+# to 4 "wayland: failed to connect to display" while the greeter compositor
+# socket comes up — accepted, ungated (the greeter needs no wlr portals —
+# they serve screencast/screenshot; the USER session portal starts healthy).
+# A bounded-resolve startup wrapper stays a per-package choice (the gtk
+# portal ships one); this package does not.
 type = process
 smooth-recovery = true
 restart = on-failure
 load-options = sub-vars
 logfile = /var/log/dinit/$USER/org.freedesktop.impl.portal.desktop.wlr.log
-command = /etc/dinit.d/user/scripts/xdg-desktop-portal-wlr-session
+command = /usr/libexec/xdg-desktop-portal-wlr
 working-dir = $HOME
 depends-on = dbus.user

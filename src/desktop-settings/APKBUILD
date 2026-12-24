@@ -22,6 +22,15 @@ makedepends="cargo pkgconf"
 options="!check" # the workspace tests = the fixtures/taplo layers; the binary smoke = the GUI launch
 source="https://github.com/skea999/desktop-settings/archive/refs/tags/v$pkgver/desktop-settings-$pkgver.tar.gz"
 builddir="$srcdir/desktop-settings-$pkgver"
+
+prepare() {
+	cargo fetch --target="$CTARGET" --locked --manifest-path "$builddir/Cargo.toml"
+}
+
+build() {
+	cargo build --frozen --release --manifest-path "$builddir/Cargo.toml"
+}
+
 package() {
 	# the v0.69.0 layout mirrors the upstream release-package.sh exactly:
 	# the 7 workspace bins, the pkexec helper copy (libexec), the polkit

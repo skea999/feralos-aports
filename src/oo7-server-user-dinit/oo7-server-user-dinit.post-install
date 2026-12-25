@@ -1,0 +1,18 @@
+#!/bin/sh
+# oo7-daemon mlocks its secret pages (secrets must NEVER reach swap). The
+# daemon probes CAP_IPC_LOCK FIRST and only falls back to the
+# RLIMIT_MEMLOCK rlimit: without the capability the "No process
+# capabilities" warning lands in the secrets.log at EVERY session start
+# (greeter + user) and any future rlimit regression silently re-opens the
+# secrets-to-swap window (the memlock rlimit entries = the first layer,
+# users.go setupLimits; this capability = the second).
+#
+# setcap at INSTALL TIME because the binary = owned by the Alpine
+# oo7-server apk — a package() mutation here = an apk file-ownership
+# conflict. libcap = the setcap provider (explicit dependency). The
+# .trigger re-applies the capability whenever an oo7-server upgrade
+# replaces the binary (file capabilities do not survive the replacement).
+#
+# NO failure masking: a broken libcap or a missing binary = a loud install
+# failure, like every other provisioning step.
+setcap cap_ipc_lock=+ep /usr/libexec/oo7-daemon

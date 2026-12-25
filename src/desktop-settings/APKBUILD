@@ -5,13 +5,16 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.69.1 (r0): the dark switch for GTK4-libadwaita = the color-scheme GSetting (the deprecated
+# gtk-application-prefer-dark-theme key no longer ships in the gtk-4.0 settings.ini —
+# the libadwaita "unsupported" warning at every app start is GONE: key-rack, flatseal).
 # v0.69.0: the FEATURE config moved upstream to the user config directory
 # ($HOME/.config/desktop-settings/config.yaml — no root read, the pkexec
 # settings path retired) — the /etc/desktop-settings install + the 0.68.0
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.69.0
+pkgver=0.69.1
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -38,11 +41,11 @@ build() {
 }
 
 package() {
-	# the v0.69.0 layout mirrors the upstream release-package.sh exactly:
+	# the v0.69.1 layout mirrors the upstream release-package.sh exactly:
 	# the 7 workspace bins, the pkexec helper copy (libexec), the polkit
 	# action (the privilege elevation) and the desktop entry + icon. NO
 	# system config anymore: the feature yaml lives in the USER config dir
-	# (0.69.0 moved it out of /etc — the former 640/644 dance is moot).
+	# (0.69.1 keeps it out of /etc — the former 640/644 dance is moot).
 	local builddir="$srcdir/desktop-settings-$pkgver"
 	install -Dm755 "$builddir/target/release/desktop-settings" \
 		"$pkgdir"/usr/bin/desktop-settings
@@ -72,4 +75,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="f160bed5154937eab1b904ae9f82b333e0195a667053d31dac1749702bd506f0411730116814a7c226e3cf16d89270bc5619b7a4ce3abc950f5fc311b25cd8e7  desktop-settings-0.69.0.tar.gz"
+sha512sums="3a0fde02c4a5a34de9d104cba9bdcd4ccb030638d84893b96409cc7b0cbefaf39f00461eaf17cce67792f38f6cf075a9d12cf02fb03cd4a844293dc60be3e25f  desktop-settings-0.69.1.tar.gz"

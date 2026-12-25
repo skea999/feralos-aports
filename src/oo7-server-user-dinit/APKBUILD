@@ -38,7 +38,7 @@ depends="dinit oo7 oo7-server oo7-portal dbus-user-dinit feralos-dbus-activate l
 # bus-name-only identity and apk add resolves via provides.
 provides="org.freedesktop.secrets-user-dinit=$pkgver-r$pkgrel org.freedesktop.impl.portal.desktop.oo7-user-dinit=$pkgver-r$pkgrel"
 makedepends=""
-install="$pkgname.post-install $pkgname.trigger"
+install="$pkgname.post-install"
 # the trigger path: the REAL oo7 daemon binary (oo7-server apk) lives in
 # /usr/libexec — an upgrade replaces it and the CAP_IPC_LOCK file
 # capability must be re-applied (the "No process capabilities" secrets.log

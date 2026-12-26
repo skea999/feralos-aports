@@ -27,4 +27,9 @@ for s in "$XDG_RUNTIME_DIR"/niri*.sock; do
 done
 export DISPLAY="${DISPLAY:-:0}"
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
+# The log level = the installer-gated config (the oo7 secrets.conf
+# pattern): the shipped default = WARN (a non-debug install logs
+# warn/error only); enableDebug flips it to RUST_LOG=info.
+[ -r /etc/dinit.d/config/ashell.conf ] && . /etc/dinit.d/config/ashell.conf
+[ -n "${RUST_LOG:-}" ] && export RUST_LOG
 exec /usr/bin/ashell

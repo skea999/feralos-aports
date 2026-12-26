@@ -24,4 +24,9 @@ for s in "$XDG_RUNTIME_DIR"/niri*.sock; do
     [ -S "$s" ] && export NIRI_SOCKET="$s"
 done
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
+# The log level = the installer-gated config (the oo7 secrets.conf
+# pattern): the shipped default = WARN (a non-debug install logs
+# warn/error only); enableDebug flips it to RUST_LOG=info.
+[ -r /etc/dinit.d/config/veila.conf ] && . /etc/dinit.d/config/veila.conf
+[ -n "${RUST_LOG:-}" ] && export RUST_LOG
 exec veilad

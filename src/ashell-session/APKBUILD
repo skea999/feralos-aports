@@ -9,14 +9,14 @@
 # wayvnc and stasis exactly like wayle-session.
 pkgname=ashell-session
 pkgver=0.1.0
-pkgrel=11
+pkgrel=12
 pkgdesc="Ashell session — niri compositor + Ashell bar session for FeralOS (user dinit services)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="niri-user-dinit ashell awww-session veila-session dinit"
 makedepends=""
-source="ashell-session ashell.user niriashell.desktop ashell-shell-session"
+source="ashell-session ashell.user niriashell.desktop ashell-shell-session ashell.conf"
 build() { return 0; }
 check() { return 0; }
 package() {
@@ -29,9 +29,15 @@ package() {
 		"$pkgdir/etc/dinit.d/user/scripts/ashell-shell-session"
 	install -Dm644 "$srcdir/niriashell.desktop" \
 		"$pkgdir/usr/share/wayland-sessions/niriashell.desktop"
+	# RUST_LOG: tracing filter for the Ashell bar — the shipped default =
+	# WARN (a non-debug install logs warn/error only); the installer flips
+	# it to RUST_LOG=info on enableDebug installs (the oo7 secrets.conf
+	# gating mirror). The wrapper sources it before the exec.
+	install -Dm644 "$srcdir/ashell.conf" "$pkgdir/etc/dinit.d/config/ashell.conf"
 }
 sha512sums="
 e404fd5687eb17a2bc141ec3db1650c3bce0eb73619300e1d1952bd541211c6a9ff50dbbc23e2d5baf9b84f97552fc50889d6a85aea375945ef673cc5cc90f0a  ashell-session
 dda3f7f89b79a269ce31c4cd62746d0dd99696ba097ca51ae79b63c016207fe7438d1f61b85c1cc708b1e4327387fae686eaa9fd6184a1a5e4dee5e8be1b9e96  ashell.user
 ea72b439abf431255f76ee0d726f551573f2bbf6f096071fcc10eb0859e6e587525fd1f41aac733e6554ee086677bef3464107f21fcf9d55aa62d5b4bbf5f32b  niriashell.desktop
-930d9f955f575b7b43506c79cb63157421238379ebdac8aaa9ebecad4a0e27f98db4de324910c83d7c436a9e31d76ccf7dc018e6bce068d4f68b292a7a0574e4  ashell-shell-session"
+930d9f955f575b7b43506c79cb63157421238379ebdac8aaa9ebecad4a0e27f98db4de324910c83d7c436a9e31d76ccf7dc018e6bce068d4f68b292a7a0574e4  ashell-shell-session
+ef22757d031bc604e862aec19af010ed164c745e11bc077776471cd01d27793226577d68cb06cf20eae9727eaa008226143305df21e3f9589be1ec6adc907413  ashell.conf"

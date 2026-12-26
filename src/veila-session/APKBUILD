@@ -9,21 +9,27 @@
 # session launchers start it by the existence-filtered units loop.
 pkgname=veila-session
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Veila lock screen session chain — the user dinit unit + the env-resolving wrapper (DE-agnostic)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="MIT"
 depends="veila dinit"
 makedepends=""
-source="veila.user veilad-session"
+source="veila.user veilad-session veila.conf"
 options="!check"
 build() { return 0; }
 check() { return 0; }
 package() {
 	install -Dm644 "$srcdir/veila.user" "$pkgdir/etc/dinit.d/user/veila.user"
 	install -Dm755 "$srcdir/veilad-session" "$pkgdir/etc/dinit.d/user/scripts/veilad-session"
+	# RUST_LOG: tracing filter for veilad — the shipped default = WARN
+	# (a non-debug install logs warn/error only); the installer flips it
+	# to RUST_LOG=info on enableDebug installs (the oo7 secrets.conf
+	# gating mirror).
+	install -Dm644 "$srcdir/veila.conf" "$pkgdir/etc/dinit.d/config/veila.conf"
 }
 sha512sums="
 d221db1fa5dda9e065ba6fc505b9a845c97a46ecd67d7ea3646023aaeb6caacbfc4c19566e0661ed25e9fbd2c4be7c36e4e6c7badf0d8849a574fd723352964c  veila.user
-0aba6ebff6a613234714d3157349a85c826b6a32e6c7c039d40cfd98b9f9f401f61d6afa592eccc48453e335ce48a7cb02d9677f34bb369c248b4062f87f5667  veilad-session"
+0aba6ebff6a613234714d3157349a85c826b6a32e6c7c039d40cfd98b9f9f401f61d6afa592eccc48453e335ce48a7cb02d9677f34bb369c248b4062f87f5667  veilad-session
+f4763dc4205a080f5d9cffd4da12265bc6b91fdd8a9254e550ded263c9bc729419fe58418153b88f462a70b523fd59e934b3cde7dcda09ed03a72853d786fa22  veila.conf"

@@ -4,9 +4,10 @@
 # package = complete functionality, pulled in by the installer's antivirus
 # feature enableAntivirus). Carries the static clamd/freshclam configs the
 # installer used to write + the full ClamAV stack as apk dependencies:
-#   - clamav-daemon, clamav-scanner, clamav-db, freshclam (the daemon,
-#     scanner tools, DB and update daemon; the installer's dinit conversion
-#     pulls clamav-daemon-dinit/freshclam-dinit from the -openrc subpackages)
+#   - clamav (the Alpine meta package: pulls clamav-scanner +
+#     clamav-daemon, which in turn pull clamdscan/freshclam/libs; the
+#     installer's dinit conversion pulls clamav-daemon-dinit/freshclam-dinit
+#     from the -openrc subpackages)
 #   - /etc/clamav/clamd.conf + /etc/clamav/freshclam.conf + the CVD certs dir
 # The service enablement (clamd/freshclam: default) rides the clamav-config
 # packageLogic key in internal_rules.yaml — dep-installed packages have no
@@ -16,12 +17,12 @@
 # updates leave our file as .apk-new — ours stays).
 pkgname=clamav-config
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc="FeralOS antivirus family: clamd/freshclam configuration + ClamAV stack dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="clamav-daemon clamav-scanner clamav-db freshclam"
+depends="clamav"
 replaces="clamav-daemon freshclam"
 makedepends=""
 source="clamd.conf freshclam.conf"

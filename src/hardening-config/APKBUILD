@@ -4,25 +4,26 @@
 # hardening feature needs, pulled in as ONE dependency of the installer's
 # hardening feature (ADR-013 R2). This package carries:
 #   - the STATIC hardened sysctl drop-ins and the module blacklist
-#   - the DEPENDENCY list of the whole family (clamav stack incl.
-#     clamav-config, the set-permissions posture package)
+#   - the DEPENDENCY list of the hardening family (set-permissions posture
+#     package; assemble-cmdline for the cmdline trigger)
 # AppArmor is NOT here anymore (2026-11-22 security-variable split): the
 # apparmor stack + its cmdline fragment ride base-security-config (the
 # baseSecurity feature family). The LSM enablement is a base-security
 # concern, not a kernel-hardening one.
+# ClamAV is NOT here anymore (owner 2026-12-27 split): the antivirus stack
+# rides clamav-config via enableAntivirus — independent of hardening.
 # The debug-dependent values are NOT shipped relaxed: when the installer
 # runs with enableDebug it writes /etc/sysctl.d/99-feralos-debug.conf
 # (sorts after these files — per-key last wins) relaxing exactly
 # kernel.printk / dmesg_restrict / io_uring_disabled / memfd_noexec.
 pkgname=hardening-config
 pkgver=0.1.0
-pkgrel=12
+pkgrel=13
 pkgdesc="FeralOS hardening family: static sysctl drop-ins, module blacklist, family dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="bubblewrap clamav-daemon clamav-scanner clamav-db freshclam
-	clamav-config set-permissions assemble-cmdline"
+depends="bubblewrap set-permissions assemble-cmdline"
 makedepends=""
 source="50-hardening.conf
 	93-ipv4Configs.conf 94-limitLogs.conf 95-randomizeAddresses.conf

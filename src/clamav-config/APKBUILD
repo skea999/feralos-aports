@@ -1,18 +1,27 @@
 # Contributor: FeralOS <dev@feralos.org>
 # Maintainer: FeralOS <dev@feralos.org>
-# clamav-config: the FeralOS clamd configuration as an APK package (ADR-013 —
-# static config is package-shipped, the installer no longer writes it).
+# clamav-config: the FeralOS antivirus family package (ADR-013 R2 — ONE
+# package = complete functionality, pulled in by the installer's antivirus
+# feature enableAntivirus). Carries the static clamd/freshclam configs the
+# installer used to write + the full ClamAV stack as apk dependencies:
+#   - clamav-daemon, clamav-scanner, clamav-db, freshclam (the daemon,
+#     scanner tools, DB and update daemon; the installer's dinit conversion
+#     pulls clamav-daemon-dinit/freshclam-dinit from the -openrc subpackages)
+#   - /etc/clamav/clamd.conf + /etc/clamav/freshclam.conf + the CVD certs dir
+# The service enablement (clamd/freshclam: default) rides the clamav-config
+# packageLogic key in internal_rules.yaml — dep-installed packages have no
+# reachable rules key of their own.
 # replaces="clamav-daemon freshclam": takes over /etc/clamav/clamd.conf, which the
 # Alpine subpackage installs by renaming clamd.conf.sample (future vendor
 # updates leave our file as .apk-new — ours stays).
 pkgname=clamav-config
 pkgver=0.1.0
-pkgrel=2
-pkgdesc="FeralOS clamd configuration (log file, socket, DB dir, CVD certs dir)"
+pkgrel=3
+pkgdesc="FeralOS antivirus family: clamd/freshclam configuration + ClamAV stack dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="clamav-daemon"
+depends="clamav-daemon clamav-scanner clamav-db freshclam"
 replaces="clamav-daemon freshclam"
 makedepends=""
 source="clamd.conf freshclam.conf"

@@ -11,16 +11,20 @@
 # The cmdline fragment upgrade fires the apk trigger, which reassembles
 # /etc/kernel/cmdline and rebuilds the installed UKI (same generic trigger
 # as hardening-config).
+# r6 (owner 2026-12-27): also ships /etc/sysctl.d/98-apparmor-userns.conf
+# (kernel.unprivileged_userns_apparmor_policy) — AppArmor's own sysctl;
+# the key exists only with the AppArmor LSM active (40-apparmor.conf), so
+# it belongs to this family, not hardening-config.
 pkgname=base-security-config
 pkgver=0.1.0
-pkgrel=5
-pkgdesc="FeralOS base security family: AppArmor stack + LSM cmdline fragment"
+pkgrel=6
+pkgdesc="FeralOS base security family: AppArmor stack + LSM cmdline fragment + userns sysctl"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
 depends="apparmor apparmor-profiles libapparmor apparmor-utils assemble-cmdline"
 makedepends=""
-source="40-apparmor.conf $pkgname.trigger"
+source="40-apparmor.conf 98-apparmor-userns.conf $pkgname.trigger"
 options="!check" # static config, exercised by the config_packages_base_security harness check
 triggers="$pkgname.trigger=/etc/kernel/cmdline.d"
 
@@ -32,7 +36,9 @@ package() {
 	# Sorts BEFORE 50-hardening.conf (40 < 50); no key overlap — the
 	# hardening fragment owns every other parameter.
 	install -Dm644 "$srcdir/40-apparmor.conf" "$pkgdir/etc/kernel/cmdline.d/40-apparmor.conf"
+	install -Dm644 "$srcdir/98-apparmor-userns.conf" "$pkgdir/etc/sysctl.d/98-apparmor-userns.conf"
 }
 sha512sums="
 8ab267f095ff877bb18514ddc3bab2c7e597afaf38c04c5fde4696d8bcbf9cd8720d3e52c15ba3890807a58d1321b1dfd276f868c214463b5ea25e710a45f440  40-apparmor.conf
-d452f691f8e85a83c55f120ef852505b5f39e1c37c99b5a16c8bdf2cef7014c412997fe896b33c954265fa30cec5baeffda40a052ef46d8de48c530105f5be26  base-security-config.trigger"
+d452f691f8e85a83c55f120ef852505b5f39e1c37c99b5a16c8bdf2cef7014c412997fe896b33c954265fa30cec5baeffda40a052ef46d8de48c530105f5be26  base-security-config.trigger
+b4c03baf9fbb65cd96c2c0e3548738ec7b6de1dd4530093455425dd19b66b01f282530464e63178ed038e708e4ef9c2d2089e1b4b7e7cccb6528efaf247d96a9  98-apparmor-userns.conf"

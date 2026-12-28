@@ -8,7 +8,7 @@
 # Rules:
 #   - component IDs must not collide with the base config (sources: syslog,
 #     internal_logs, dinit_services, incus_logs, user_session_logs; sinks:
-#     messages, auth_log, daemon_log, kernel_log, sudo_log, firewalld_log,
+#     messages, auth_log, daemon_log, kernel_log, sudo_log,
 #     user_session_log)
 #   - reference the sources above as inputs; never re-declare them
 #   - validate before restarting: vector validate --skip-healthchecks

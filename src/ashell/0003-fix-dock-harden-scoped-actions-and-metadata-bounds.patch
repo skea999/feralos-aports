@@ -1,0 +1,2700 @@
+From 21003a21cafbb605bb0cf322246213b3f02042f1 Mon Sep 17 00:00:00 2001
+From: skea999 <155094412+skea999@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 13:37:47 +0100
+Subject: [PATCH 3/3] fix(dock): harden scoped actions and metadata bounds
+
+Address review findings within the dock feature: scope grouped actions, menus and tooltips to bar context; close stale dock menus on reload and promote keyboard interactivity from tooltip to context menu; cap compositor window metadata and tooltip lines; prune icon cache and run warm-up once; switch compositor broadcast and dock snapshot to Arc, gate window collection on Dock availability and borrow windows in dock items; gate generic focus on wl_seat and clean up toplevel manager/seat publication; preserve multi-output Niri ordering; remove unsupported minimize surface; correct dock docs and add regression tests.
+---
+ docs/src/services/compositor-service.md     |  13 +-
+ i18n/en-US/ashell.ftl                       |   1 +
+ src/app.rs                                  |  33 +-
+ src/components/menu.rs                      |  61 +-
+ src/config.rs                               |  26 +
+ src/modules/dock.rs                         | 840 ++++++++++++++------
+ src/modules/keyboard_layout.rs              |   8 +-
+ src/services/compositor/generic.rs          | 295 ++++---
+ src/services/compositor/hyprland.rs         | 181 +++--
+ src/services/compositor/mangowc.rs          |   3 +-
+ src/services/compositor/mod.rs              |  15 +-
+ src/services/compositor/niri.rs             | 175 ++--
+ src/services/compositor/types.rs            |  21 +-
+ website/docs/compositor-support.md          |  14 +-
+ website/docs/configuration/modules/dock.md  |  21 +-
+ website/docs/configuration/modules/index.md |   5 +-
+ 16 files changed, 1163 insertions(+), 549 deletions(-)
+
+diff --git a/docs/src/services/compositor-service.md b/docs/src/services/compositor-service.md
+index afb8bd5b..dec13f61 100644
+--- a/docs/src/services/compositor-service.md
++++ b/docs/src/services/compositor-service.md
+@@ -4,7 +4,7 @@ The compositor service (`src/services/compositor/`) abstracts over multiple Wayl
+ 
+ ## Architecture
+ 
+-```
++```text
+ services/compositor/
+ ├── mod.rs       # Service trait impl, backend detection, broadcast system
+ ├── types.rs     # CompositorState, CompositorEvent, CompositorCommand, CompositorChoice
+@@ -50,7 +50,7 @@ This allows multiple subscribers (e.g., Workspaces, WindowTitle, KeyboardLayout
+ 
+ ### Flow
+ 
+-```
++```text
+ Compositor IPC Socket
+     │
+     ▼ (single listener thread)
+@@ -84,8 +84,8 @@ pub struct CompositorState {
+ 
+ `CompositorWindow` carries a backend-minted `WindowId` (stable while the window
+ lives), title, app id, workspace id, monitor, focused/urgent flags, a
+-`WindowCapabilities` set (`focus`, `close`, `move_to_workspace`, `fullscreen`,
+-`minimize`), a focus-independent `sort_key`, and `last_focused`. The Dock module
++`WindowCapabilities` set (`focus`, `close`, `move_to_workspace`, `fullscreen`),
++a focus-independent `sort_key`, and `last_focused`. The Dock module
+ uses this list for its entries and hides any action the backend does not
+ advertise.
+ 
+@@ -121,7 +121,6 @@ pub enum CompositorCommand {
+         workspace_id: i32,
+     },
+     ToggleWindowFullscreen(WindowId),
+-    MinimizeWindow(WindowId),
+ }
+ ```
+ 
+@@ -130,6 +129,7 @@ pub enum CompositorCommand {
+ ### Hyprland (`hyprland.rs`)
+ 
+ Uses the `hyprland` crate for IPC communication:
++
+ - Connects to Hyprland's Unix domain socket
+ - Listens for events (workspace changes, window focus, layout changes)
+ - Sends commands via the dispatcher
+@@ -138,6 +138,7 @@ Uses the `hyprland` crate for IPC communication:
+ ### Niri (`niri.rs`)
+ 
+ Uses the `niri-ipc` crate:
++
+ - Connects to Niri's IPC socket (path from `NIRI_SOCKET` env var)
+ - Listens for events and translates them to the common `CompositorEvent` format
+ - Sends commands via the IPC protocol
+@@ -146,6 +147,7 @@ Uses the `niri-ipc` crate:
+ ### MangoWC (`mangowc.rs`)
+ 
+ Drives MangoWC through its `mmsg` IPC CLI:
++
+ - Watches `mmsg watch all-monitors` for change events and rebuilds the full state from each one
+ - Maps MangoWC tags onto workspaces; since several tags can be active at once,
+   it reports them all via `CompositorState::active_workspace_ids`
+@@ -155,6 +157,7 @@ Drives MangoWC through its `mmsg` IPC CLI:
+ ### Generic Wayland (`generic.rs`)
+ 
+ Fallback for compositors without a dedicated backend, using standard Wayland protocols on a single connection:
++
+ - `wl_output` for monitors, `wl_seat` for activation, `ext-workspace-v1` for workspaces, and `wlr-foreign-toplevel-management` for the window list and active window
+ - Tracks every toplevel with a generated stable `WindowId`, title, app id and activated state; activation and close run through the listener's connection slot
+ - Rebuilds the full `CompositorState` on every change
+diff --git a/i18n/en-US/ashell.ftl b/i18n/en-US/ashell.ftl
+index 22945bcf..4033317b 100644
+--- a/i18n/en-US/ashell.ftl
++++ b/i18n/en-US/ashell.ftl
+@@ -175,6 +175,7 @@ dock-menu-close = Close
+ dock-menu-close-all = Close all windows
+ dock-menu-move-to-workspace = Move to workspace
+ dock-menu-fullscreen = Toggle fullscreen
++dock-more-windows = +{ $count } more
+ 
+ ## System info module
+ system-info-heading = System Info
+diff --git a/src/app.rs b/src/app.rs
+index 83fcf6b5..fffe09b9 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -1,8 +1,5 @@
+ use crate::{
+-    components::{
+-        Centerbox,
+-        menu::{DockTarget, MenuType},
+-    },
++    components::{Centerbox, menu::MenuType},
+     config::{self, BarSurface, Config, ModuleName, Modules, Surface, WorkspaceIndicatorFormat},
+     get_log_spec,
+     ipc::IpcCommand,
+@@ -116,8 +113,10 @@ impl App {
+             let notifications = Notifications::new(config.notifications, config.animations.enabled);
+ 
+             let needs_icons = config.modules.contains(&ModuleName::Tray)
+-                || config.modules.contains(&ModuleName::Dock)
+                 || config.workspaces.indicator_format == WorkspaceIndicatorFormat::NameAndIcons;
++            crate::services::compositor::set_collect_windows(
++                config.modules.contains(&ModuleName::Dock),
++            );
+             let warm_icons = if needs_icons {
+                 Task::perform(xdg_icons::warm_cache_async(), |()| ()).discard()
+             } else {
+@@ -170,6 +169,9 @@ impl App {
+             layer: config.layer,
+             enable_esc_key: config.enable_esc_key,
+         };
++        crate::services::compositor::set_collect_windows(
++            self.general_config.modules.contains(&ModuleName::Dock),
++        );
+         // A reload can drop a module or reset its listen data, removing the
+         // hover target of an open tooltip: no unhover would ever close it.
+         let close_custom_tooltips = Task::batch(
+@@ -224,10 +226,10 @@ impl App {
+             let dock = &self.dock;
+             self.outputs.close_menus_matching(
+                 |menu_type| {
+-                    matches!(
+-                        menu_type,
+-                        MenuType::DockWindow(_) | MenuType::DockApp(_) | MenuType::DockTooltip(_)
+-                    ) && (!dock_enabled || dock.menu_target_missing(menu_type))
++                    matches!(menu_type, MenuType::DockMenu(_) | MenuType::DockTooltip(_))
++                        && (!dock_enabled
++                            || matches!(menu_type, MenuType::DockTooltip(_))
++                            || dock.menu_target_missing(menu_type))
+                 },
+                 self.general_config.enable_esc_key,
+             )
+@@ -894,18 +896,9 @@ impl App {
+                             .unwrap_or_else(|| Row::new().into()),
+                         ui_ref,
+                     ),
+-                    MenuType::DockWindow(window) => self.menu_wrapper(
+-                        id,
+-                        self.dock
+-                            .menu_view(id, &DockTarget::Window(*window))
+-                            .map(Message::Dock),
+-                        ui_ref,
+-                    ),
+-                    MenuType::DockApp(app) => self.menu_wrapper(
++                    MenuType::DockMenu(target) => self.menu_wrapper(
+                         id,
+-                        self.dock
+-                            .menu_view(id, &DockTarget::App(app.clone()))
+-                            .map(Message::Dock),
++                        self.dock.menu_view(id, target).map(Message::Dock),
+                         ui_ref,
+                     ),
+                     MenuType::DockTooltip(target) => self.menu_wrapper(
+diff --git a/src/components/menu.rs b/src/components/menu.rs
+index e35e37b9..97c52d34 100644
+--- a/src/components/menu.rs
++++ b/src/components/menu.rs
+@@ -19,7 +19,10 @@ pub const ANIMATION_DURATION: Duration = Duration::from_millis(100);
+ #[derive(Eq, PartialEq, Clone, Debug, Hash)]
+ pub enum DockTarget {
+     Window(WindowId),
+-    App(String),
++    App {
++        app: String,
++        monitor: Option<String>,
++    },
+ }
+ 
+ #[derive(Eq, PartialEq, Clone, Debug)]
+@@ -38,11 +41,26 @@ pub enum MenuType {
+     BatteryTooltip,
+     PeripheralBatteryTooltip(usize),
+     CustomTooltip(String),
+-    DockWindow(WindowId),
+-    DockApp(String),
++    DockMenu(DockTarget),
+     DockTooltip(DockTarget),
+ }
+ 
++impl MenuType {
++    fn is_tooltip(&self) -> bool {
++        matches!(
++            self,
++            MenuType::AudioTooltip
++                | MenuType::BluetoothTooltip
++                | MenuType::WifiTooltip
++                | MenuType::VpnTooltip
++                | MenuType::BatteryTooltip
++                | MenuType::PeripheralBatteryTooltip(_)
++                | MenuType::CustomTooltip(_)
++                | MenuType::DockTooltip(_)
++        )
++    }
++}
++
+ #[derive(Clone, Debug)]
+ pub struct OpenMenu {
+     pub id: SurfaceId,
+@@ -207,17 +225,7 @@ impl Menu {
+             return Task::none();
+         }
+ 
+-        let menu_is_tooltip = matches!(
+-            menu_type,
+-            MenuType::AudioTooltip
+-                | MenuType::BluetoothTooltip
+-                | MenuType::WifiTooltip
+-                | MenuType::VpnTooltip
+-                | MenuType::BatteryTooltip
+-                | MenuType::PeripheralBatteryTooltip(_)
+-                | MenuType::CustomTooltip(_)
+-                | MenuType::DockTooltip(_)
+-        );
++        let menu_is_tooltip = menu_type.is_tooltip();
+         match &mut self.open {
+             None => self.open(menu_type, button_ui_ref, request_keyboard, output_id),
+             Some(open) if open.menu_type == menu_type => {
+@@ -228,25 +236,18 @@ impl Menu {
+                     self.close()
+                 }
+             }
+-            Some(open)
+-                if !matches!(
+-                    open.menu_type,
+-                    MenuType::AudioTooltip
+-                        | MenuType::BluetoothTooltip
+-                        | MenuType::WifiTooltip
+-                        | MenuType::VpnTooltip
+-                        | MenuType::BatteryTooltip
+-                        | MenuType::PeripheralBatteryTooltip(_)
+-                        | MenuType::CustomTooltip(_)
+-                        | MenuType::DockTooltip(_)
+-                ) && menu_is_tooltip =>
+-            {
+-                Task::none()
+-            }
++            Some(open) if !open.menu_type.is_tooltip() && menu_is_tooltip => Task::none(),
+             Some(open) => {
++                let keyboard = if request_keyboard {
++                    KeyboardInteractivity::OnDemand
++                } else {
++                    KeyboardInteractivity::None
++                };
+                 open.menu_type = menu_type;
+                 open.button_ui_ref = button_ui_ref;
+-                Task::none()
++                // Replacing a hover tooltip with a context menu must promote
++                // keyboard interactivity on the existing menu surface.
++                set_keyboard_interactivity(open.id, keyboard)
+             }
+         }
+     }
+diff --git a/src/config.rs b/src/config.rs
+index 7c6a1e29..e82c3fae 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -2581,6 +2581,32 @@ mod tests {
+         .unwrap();
+         assert_eq!(clamped.dock.max_title_length, 4);
+         assert_eq!(clamped.dock.icon_size, 32);
++
++        let partial = parse("[dock]\nscope = \"output\"").unwrap();
++        assert_eq!(partial.dock.scope, DockScope::Output);
++        assert!(partial.dock.group_by_app);
++        assert_eq!(partial.dock.label, DockLabel::None);
++        assert_eq!(partial.dock.max_title_length, 24);
++        assert_eq!(partial.dock.icon_size, 16);
++        assert_eq!(partial.dock.middle_click, DockMiddleClick::None);
++    }
++
++    #[test]
++    fn dock_validation_clamps_both_bounds_and_keeps_endpoints() {
++        for (value, expected) in [(3, 4), (4, 4), (80, 80), (81, 80)] {
++            let config = parse(&format!("[dock]\nmax_title_length = {value}")).unwrap();
++            assert_eq!(config.dock.max_title_length, expected);
++        }
++        for (value, expected) in [(7, 8), (8, 8), (32, 32), (33, 32)] {
++            let config = parse(&format!("[dock]\nicon_size = {value}")).unwrap();
++            assert_eq!(config.dock.icon_size, expected);
++        }
++    }
++
++    #[test]
++    fn dock_config_rejects_invalid_enums() {
++        assert!(parse("[dock]\nscope = \"monitor\"").is_err());
++        assert!(parse("[dock]\nicon_size = -1").is_err());
+     }
+ 
+     #[test]
+diff --git a/src/modules/dock.rs b/src/modules/dock.rs
+index 41c0f5c5..20260e46 100644
+--- a/src/modules/dock.rs
++++ b/src/modules/dock.rs
+@@ -9,8 +9,8 @@ use crate::{
+     services::{
+         ReadOnlyService, Service, ServiceEvent,
+         compositor::{
+-            CompositorCommand, CompositorService, CompositorState, CompositorWindow,
+-            CompositorWorkspace, WindowCapabilities, WindowId, types::CompositorMonitor,
++            CompositorCommand, CompositorEvent, CompositorService, CompositorState,
++            CompositorWindow, CompositorWorkspace, WindowCapabilities, WindowId,
+         },
+         xdg_icons::{self, XdgIcon, warm_cache_async},
+     },
+@@ -25,36 +25,44 @@ use iced::{
+ };
+ use std::cmp::Reverse;
+ use std::collections::{HashMap, HashSet};
++use std::ops::Deref;
++use std::sync::Arc;
++
++const MAX_TOOLTIP_WINDOWS: usize = 10;
++const TOOLTIP_TITLE_LIMIT: u32 = 150;
++const MENU_TITLE_LIMIT: u32 = 80;
+ 
+ #[derive(Debug, Clone, Default)]
+-struct DockSnapshot {
+-    windows: Vec<CompositorWindow>,
+-    workspaces: Vec<CompositorWorkspace>,
+-    monitors: Vec<CompositorMonitor>,
+-    active_workspace_ids: Vec<i32>,
+-}
++struct DockSnapshot(Arc<CompositorState>);
+ 
+ impl DockSnapshot {
+-    fn from_state(state: &CompositorState) -> Self {
+-        Self {
+-            windows: state.windows.clone(),
+-            workspaces: state.workspaces.clone(),
+-            monitors: state.monitors.clone(),
+-            active_workspace_ids: state.active_workspace_ids.clone(),
+-        }
++    fn from_state(state: Arc<CompositorState>) -> Self {
++        Self(state)
++    }
++
++    fn matches(&self, state: &CompositorState) -> bool {
++        self.0.as_ref() == state
++    }
++}
++
++impl Deref for DockSnapshot {
++    type Target = CompositorState;
++
++    fn deref(&self) -> &CompositorState {
++        &self.0
+     }
+ }
+ 
+ #[derive(Debug, Clone)]
+-struct DockItem {
++struct DockItem<'a> {
+     target: DockTarget,
+     app_key: String,
+-    windows: Vec<CompositorWindow>,
++    windows: Vec<&'a CompositorWindow>,
+     focused: bool,
+     urgent: bool,
+ }
+ 
+-impl DockItem {
++impl<'a> DockItem<'a> {
+     fn count(&self) -> usize {
+         self.windows.len()
+     }
+@@ -62,7 +70,7 @@ impl DockItem {
+     fn display_app(&self) -> String {
+         self.windows
+             .first()
+-            .map(display_app_name)
++            .map(|window| display_app_name(window))
+             .unwrap_or_else(|| t!("dock-unknown-app").to_string())
+     }
+ 
+@@ -71,6 +79,7 @@ impl DockItem {
+             .iter()
+             .find(|window| window.focused)
+             .or_else(|| self.windows.first())
++            .copied()
+     }
+ }
+ 
+@@ -115,7 +124,7 @@ pub enum Message {
+     },
+     CloseAppWindows {
+         menu_id: SurfaceId,
+-        app_key: String,
++        target: DockTarget,
+     },
+ }
+ 
+@@ -144,20 +153,14 @@ pub struct Dock {
+     snapshot: DockSnapshot,
+     icons: HashMap<String, XdgIcon>,
+     icons_warmed: bool,
++    icons_warm_requested: bool,
+     expanded_move_menu: Option<WindowId>,
+ }
+ 
++/// Stable application identity. Windows without an app id are not grouped
++/// (they stay per-window entries keyed by `WindowId`).
+ fn app_key(window: &CompositorWindow) -> String {
+-    let app_id = window.app_id.trim().to_lowercase();
+-    if !app_id.is_empty() {
+-        return app_id;
+-    }
+-    let title = window.title.trim().to_lowercase();
+-    if title.is_empty() {
+-        "unknown".to_string()
+-    } else {
+-        format!("title:{title}")
+-    }
++    window.app_id.trim().to_lowercase()
+ }
+ 
+ fn display_app_name(window: &CompositorWindow) -> String {
+@@ -239,11 +242,11 @@ fn visible_windows<'a>(
+     selected
+ }
+ 
+-fn build_items(
++fn build_items<'a>(
+     config: &DockModuleConfig,
+-    snapshot: &DockSnapshot,
++    snapshot: &'a DockSnapshot,
+     monitor: Option<&str>,
+-) -> Vec<DockItem> {
++) -> Vec<DockItem<'a>> {
+     let visible = visible_windows(config, snapshot, monitor);
+ 
+     if !config.group_by_app {
+@@ -252,28 +255,41 @@ fn build_items(
+             .map(|window| DockItem {
+                 target: DockTarget::Window(window.id),
+                 app_key: app_key(window),
+-                windows: vec![window.clone()],
++                windows: vec![window],
+                 focused: window.focused,
+                 urgent: window.urgent,
+             })
+             .collect();
+     }
+ 
+-    let mut items: Vec<DockItem> = Vec::new();
++    let mut items: Vec<DockItem<'a>> = Vec::new();
+     let mut index: HashMap<String, usize> = HashMap::new();
+     for window in visible {
+         let key = app_key(window);
++        if key.is_empty() {
++            items.push(DockItem {
++                target: DockTarget::Window(window.id),
++                app_key: key,
++                windows: vec![window],
++                focused: window.focused,
++                urgent: window.urgent,
++            });
++            continue;
++        }
+         if let Some(&item_index) = index.get(&key) {
+             let item = &mut items[item_index];
+-            item.windows.push(window.clone());
++            item.windows.push(window);
+             item.focused |= window.focused;
+             item.urgent |= window.urgent;
+         } else {
+             index.insert(key.clone(), items.len());
+             items.push(DockItem {
+-                target: DockTarget::App(key.clone()),
++                target: DockTarget::App {
++                    app: key.clone(),
++                    monitor: monitor.map(str::to_string),
++                },
+                 app_key: key,
+-                windows: vec![window.clone()],
++                windows: vec![window],
+                 focused: window.focused,
+                 urgent: window.urgent,
+             });
+@@ -285,7 +301,7 @@ fn build_items(
+ /// Pick the next window for a grouped application click: the focused member's
+ /// successor in stable order, or the most recently focused member when none is
+ /// focused. Returns `None` for a single focused window so a click is a no-op.
+-fn next_group_window(windows: &[CompositorWindow]) -> Option<WindowId> {
++fn next_group_window(windows: &[&CompositorWindow]) -> Option<WindowId> {
+     if windows.is_empty() {
+         return None;
+     }
+@@ -318,6 +334,7 @@ impl Dock {
+             snapshot: DockSnapshot::default(),
+             icons: HashMap::new(),
+             icons_warmed: false,
++            icons_warm_requested: false,
+             expanded_move_menu: None,
+         }
+     }
+@@ -327,113 +344,63 @@ impl Dock {
+             Message::ServiceEvent(event) => {
+                 match *event {
+                     ServiceEvent::Init(service) => {
++                        self.snapshot = DockSnapshot::from_state(service.state.clone());
+                         self.service = Some(service);
+-                        self.snapshot = self
+-                            .service
+-                            .as_ref()
+-                            .map(|service| DockSnapshot::from_state(&service.state))
+-                            .unwrap_or_default();
++                        self.refresh_icons();
+                     }
+                     ServiceEvent::Update(event) => {
++                        let mut windows_changed = false;
++                        if let CompositorEvent::StateChanged(state) = &event
++                            && !self.snapshot.matches(state)
++                        {
++                            windows_changed = self.snapshot.windows != state.windows;
++                            self.snapshot = DockSnapshot::from_state(state.clone());
++                        }
+                         if let Some(service) = &mut self.service {
+                             service.update(event);
+-                            self.snapshot = DockSnapshot::from_state(&service.state);
++                        }
++                        if windows_changed {
++                            self.refresh_icons();
+                         }
+                     }
+-                    ServiceEvent::Error(_) => {}
+-                }
+-                self.refresh_icons();
+-                if !self.icons_warmed {
+-                    return Action::Task(Task::perform(warm_cache_async(), |()| {
+-                        Message::IconCacheWarmed
+-                    }));
++                    ServiceEvent::Error(error) => {
++                        log::warn!("Dock compositor service error: {error}");
++                    }
+                 }
+-                Action::None
++                self.warm_icons_action()
+             }
+             Message::ConfigReloaded(config) => {
+                 self.config = config;
+                 self.expanded_move_menu = None;
+-                if let Some(service) = &self.service {
+-                    self.snapshot = DockSnapshot::from_state(&service.state);
++                if let Some(service) = &self.service
++                    && !self.snapshot.matches(&service.state)
++                {
++                    self.snapshot = DockSnapshot::from_state(service.state.clone());
+                 }
+                 self.refresh_icons();
+-                if !self.icons_warmed {
+-                    Action::Task(Task::perform(warm_cache_async(), |()| {
+-                        Message::IconCacheWarmed
+-                    }))
+-                } else {
+-                    Action::None
+-                }
++                self.warm_icons_action()
+             }
+             Message::IconCacheWarmed => {
+                 self.icons_warmed = true;
+                 self.refresh_icons();
+                 Action::None
+             }
+-            Message::Click(target) => match target {
+-                DockTarget::Window(id) => {
+-                    let Some(window) = self.find_window(id) else {
+-                        return Action::None;
+-                    };
+-                    if window.focused {
+-                        if !window.capabilities.minimize {
+-                            return Action::None;
+-                        }
+-                        return self.run_command(CompositorCommand::MinimizeWindow(id));
+-                    }
+-                    if !window.capabilities.focus {
+-                        return Action::None;
+-                    }
+-                    self.run_command(CompositorCommand::FocusWindow(id))
+-                }
+-                DockTarget::App(key) => {
+-                    let windows = self.app_windows(&key);
+-                    let Some(id) = next_group_window(&windows) else {
+-                        let Some(window) = windows.first() else {
+-                            return Action::None;
+-                        };
+-                        if !window.capabilities.minimize {
+-                            return Action::None;
+-                        }
+-                        return self.run_command(CompositorCommand::MinimizeWindow(window.id));
+-                    };
+-                    let Some(window) = windows.iter().find(|window| window.id == id) else {
+-                        return Action::None;
+-                    };
+-                    if !window.capabilities.focus {
+-                        return Action::None;
+-                    }
+-                    self.run_command(CompositorCommand::FocusWindow(id))
+-                }
++            Message::Click(target) => match self.click_command(&target) {
++                Some(command) => self.run_command(command),
++                None => Action::None,
+             },
+             Message::MiddleClick(target) => {
+                 if self.config.middle_click != DockMiddleClick::Close {
+                     return Action::None;
+                 }
+-                let commands = match target {
+-                    DockTarget::Window(id) => self
+-                        .find_window(id)
+-                        .filter(|window| window.capabilities.close)
+-                        .map(|_| vec![CompositorCommand::CloseWindow(id)])
+-                        .unwrap_or_default(),
+-                    DockTarget::App(key) => self
+-                        .app_windows(&key)
+-                        .into_iter()
+-                        .filter(|window| window.capabilities.close)
+-                        .map(|window| CompositorCommand::CloseWindow(window.id))
+-                        .collect(),
+-                };
++                let commands = self.close_target_commands(&target);
+                 self.run_commands(commands)
+             }
+             Message::OpenMenu { target, id, ui_ref } => {
+                 self.expanded_move_menu = None;
+-                let menu_type = match target {
+-                    DockTarget::Window(window) => MenuType::DockWindow(window),
+-                    DockTarget::App(app) => MenuType::DockApp(app),
+-                };
+                 Action::ToggleMenu {
+                     id,
+-                    menu_type,
++                    menu_type: MenuType::DockMenu(target),
+                     ui_ref,
+                     request_keyboard: true,
+                 }
+@@ -520,13 +487,8 @@ impl Dock {
+                     },
+                 )
+             }
+-            Message::CloseAppWindows { menu_id, app_key } => {
+-                let commands: Vec<CompositorCommand> = self
+-                    .app_windows(&app_key)
+-                    .into_iter()
+-                    .filter(|window| window.capabilities.close)
+-                    .map(|window| CompositorCommand::CloseWindow(window.id))
+-                    .collect();
++            Message::CloseAppWindows { menu_id, target } => {
++                let commands = self.close_target_commands(&target);
+                 match self.commands_task(commands) {
+                     Some(task) => Action::CommandAndCloseMenu { menu_id, task },
+                     None => Action::None,
+@@ -535,26 +497,76 @@ impl Dock {
+         }
+     }
+ 
++    fn click_command(&self, target: &DockTarget) -> Option<CompositorCommand> {
++        match target {
++            DockTarget::Window(id) => {
++                let window = self.find_window(*id)?;
++                (!window.focused && window.capabilities.focus)
++                    .then_some(CompositorCommand::FocusWindow(*id))
++            }
++            DockTarget::App { app, monitor } => {
++                let windows = self.app_windows_scoped(app, monitor.as_deref());
++                let id = next_group_window(&windows)?;
++                let window = windows.iter().find(|window| window.id == id)?;
++                window
++                    .capabilities
++                    .focus
++                    .then_some(CompositorCommand::FocusWindow(id))
++            }
++        }
++    }
++
++    fn close_target_commands(&self, target: &DockTarget) -> Vec<CompositorCommand> {
++        match target {
++            DockTarget::Window(id) => self
++                .find_window(*id)
++                .filter(|window| window.capabilities.close)
++                .map(|_| vec![CompositorCommand::CloseWindow(*id)])
++                .unwrap_or_default(),
++            DockTarget::App { app, monitor } => self
++                .app_windows_scoped(app, monitor.as_deref())
++                .into_iter()
++                .filter(|window| window.capabilities.close)
++                .map(|window| CompositorCommand::CloseWindow(window.id))
++                .collect(),
++        }
++    }
++
++    fn warm_icons_action(&mut self) -> Action {
++        if self.icons_warmed || self.icons_warm_requested {
++            return Action::None;
++        }
++        self.icons_warm_requested = true;
++        Action::Task(Task::perform(warm_cache_async(), |()| {
++            Message::IconCacheWarmed
++        }))
++    }
++
+     fn refresh_icons(&mut self) {
+         if !self.icons_warmed {
+             return;
+         }
+-        for window in &self.snapshot.windows {
+-            let key = app_key(window);
++        let keys: HashSet<String> = self
++            .snapshot
++            .windows
++            .iter()
++            .map(app_key)
++            .filter(|key| !key.is_empty())
++            .collect();
++        self.icons.retain(|key, _| keys.contains(key));
++        for key in keys {
+             if self.icons.contains_key(&key) {
+                 continue;
+             }
+-            let lookup = window.app_id.trim().to_lowercase();
+-            let icon = if lookup.is_empty() {
+-                xdg_icons::fallback_icon()
+-            } else {
+-                xdg_icons::get_icon_from_name(&lookup).unwrap_or_else(xdg_icons::fallback_icon)
+-            };
++            let icon = xdg_icons::get_icon_from_name(&key).unwrap_or_else(xdg_icons::fallback_icon);
+             self.icons.insert(key, icon);
+         }
+     }
+ 
+     fn item_icon(&self, key: &str) -> XdgIcon {
++        if key.is_empty() {
++            return xdg_icons::fallback_icon();
++        }
+         self.icons
+             .get(key)
+             .cloned()
+@@ -565,18 +577,25 @@ impl Dock {
+         self.snapshot.windows.iter().find(|window| window.id == id)
+     }
+ 
+-    fn app_windows(&self, key: &str) -> Vec<CompositorWindow> {
+-        let mut windows: Vec<CompositorWindow> = self
+-            .snapshot
+-            .windows
+-            .iter()
+-            .filter(|window| app_key(window) == key)
+-            .cloned()
+-            .collect();
++    fn app_windows_scoped(&self, key: &str, monitor: Option<&str>) -> Vec<&CompositorWindow> {
++        let mut windows: Vec<&CompositorWindow> =
++            visible_windows(&self.config, &self.snapshot, monitor)
++                .into_iter()
++                .filter(|window| app_key(window) == key)
++                .collect();
+         windows.sort_by_key(|window| (window.sort_key, window.id));
+         windows
+     }
+ 
++    fn target_exists(&self, target: &DockTarget) -> bool {
++        match target {
++            DockTarget::Window(window) => self.find_window(*window).is_some(),
++            DockTarget::App { app, monitor } => {
++                !self.app_windows_scoped(app, monitor.as_deref()).is_empty()
++            }
++        }
++    }
++
+     fn move_targets(&self, window: &CompositorWindow) -> Vec<&CompositorWorkspace> {
+         let mut targets: Vec<&CompositorWorkspace> = self
+             .snapshot
+@@ -630,12 +649,9 @@ impl Dock {
+ 
+     pub fn menu_target_missing(&self, menu_type: &MenuType) -> bool {
+         match menu_type {
+-            MenuType::DockWindow(window) => self.find_window(*window).is_none(),
+-            MenuType::DockApp(app) => self.app_windows(app).is_empty(),
+-            MenuType::DockTooltip(target) => match target {
+-                DockTarget::Window(window) => self.find_window(*window).is_none(),
+-                DockTarget::App(app) => self.app_windows(app).is_empty(),
+-            },
++            MenuType::DockMenu(target) | MenuType::DockTooltip(target) => {
++                !self.target_exists(target)
++            }
+             _ => false,
+         }
+     }
+@@ -819,20 +835,29 @@ impl Dock {
+         match target {
+             DockTarget::Window(window_id) => match self.find_window(*window_id) {
+                 Some(window) => {
+-                    lines.push(window_title(window));
++                    lines.push(truncate_text(&window_title(window), TOOLTIP_TITLE_LIMIT));
+                     if !window.app_id.trim().is_empty() {
+-                        lines.push(window.app_id.trim().to_string());
++                        lines.push(truncate_text(window.app_id.trim(), TOOLTIP_TITLE_LIMIT));
+                     }
+                 }
+                 None => lines.push(t!("dock-window-closed").to_string()),
+             },
+-            DockTarget::App(app_key) => {
+-                let windows = self.app_windows(app_key);
++            DockTarget::App { app, monitor } => {
++                let windows = self.app_windows_scoped(app, monitor.as_deref());
+                 if windows.is_empty() {
+                     lines.push(t!("dock-app-closed").to_string());
+                 } else {
+-                    lines.push(display_app_name(&windows[0]));
+-                    lines.extend(windows.iter().map(window_title));
++                    lines.push(truncate_text(
++                        &display_app_name(windows[0]),
++                        TOOLTIP_TITLE_LIMIT,
++                    ));
++                    for window in windows.iter().take(MAX_TOOLTIP_WINDOWS) {
++                        lines.push(truncate_text(&window_title(window), TOOLTIP_TITLE_LIMIT));
++                    }
++                    let remaining = windows.len().saturating_sub(MAX_TOOLTIP_WINDOWS);
++                    if remaining > 0 {
++                        lines.push(t!("dock-more-windows", count = remaining).to_string());
++                    }
+                 }
+             }
+         }
+@@ -854,7 +879,9 @@ impl Dock {
+     ) -> Element<'a, Message> {
+         match target {
+             DockTarget::Window(window) => self.window_menu_view(menu_id, *window),
+-            DockTarget::App(app) => self.app_menu_view(menu_id, app),
++            DockTarget::App { app, monitor } => {
++                self.app_menu_view(menu_id, app, monitor.as_deref())
++            }
+         }
+     }
+ 
+@@ -966,9 +993,14 @@ impl Dock {
+             .into()
+     }
+ 
+-    fn app_menu_view<'a>(&'a self, menu_id: SurfaceId, app_key: &str) -> Element<'a, Message> {
++    fn app_menu_view<'a>(
++        &'a self,
++        menu_id: SurfaceId,
++        app_key: &str,
++        monitor: Option<&str>,
++    ) -> Element<'a, Message> {
+         let (space, font_size) = use_theme(|theme| (theme.space, theme.font_size));
+-        let windows = self.app_windows(app_key);
++        let windows = self.app_windows_scoped(app_key, monitor);
+         let mut children: Vec<Element<'a, Message>> = Vec::new();
+         if windows.is_empty() {
+             children.push(text(t!("dock-app-closed")).into());
+@@ -979,10 +1011,14 @@ impl Dock {
+         }
+ 
+         children.push(
+-            text(display_app_name(&windows[0]))
+-                .size(font_size.md)
+-                .wrapping(text::Wrapping::Word)
+-                .into(),
++            text(truncate_text(
++                &display_app_name(windows[0]),
++                MENU_TITLE_LIMIT.max(self.config.max_title_length),
++            ))
++            .size(font_size.md)
++            .wrapping(text::Wrapping::Word)
++            .width(Length::Fill)
++            .into(),
+         );
+         children.push(divider());
+ 
+@@ -1043,7 +1079,10 @@ impl Dock {
+                     .hierarchy(ButtonHierarchy::Danger)
+                     .on_press(Message::CloseAppWindows {
+                         menu_id,
+-                        app_key: app_key.to_string(),
++                        target: DockTarget::App {
++                            app: app_key.to_string(),
++                            monitor: monitor.map(str::to_string),
++                        },
+                     })
+                     .width(Length::Fill)
+                     .into(),
+@@ -1060,7 +1099,36 @@ impl Dock {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use crate::config::{DockLabel, DockScope};
++    use crate::config::DockScope;
++    use crate::services::compositor::CompositorChoice;
++    use crate::services::compositor::types::CompositorMonitor;
++
++    fn dock_with_service(config: DockModuleConfig, snapshot: DockSnapshot) -> Dock {
++        let mut dock = Dock::new(config);
++        dock.service = Some(CompositorService {
++            state: snapshot.0.clone(),
++            backend: CompositorChoice::Generic,
++        });
++        dock.snapshot = snapshot;
++        dock
++    }
++
++    fn focus_id(command: Option<CompositorCommand>) -> Option<u64> {
++        match command {
++            Some(CompositorCommand::FocusWindow(id)) => Some(id.0),
++            _ => None,
++        }
++    }
++
++    fn close_ids(commands: Vec<CompositorCommand>) -> Vec<u64> {
++        commands
++            .into_iter()
++            .filter_map(|command| match command {
++                CompositorCommand::CloseWindow(id) => Some(id.0),
++                _ => None,
++            })
++            .collect()
++    }
+ 
+     fn window(id: u64, app: &str, workspace: i32, monitor: &str, sort: i64) -> CompositorWindow {
+         CompositorWindow {
+@@ -1080,7 +1148,7 @@ mod tests {
+     fn snapshot() -> DockSnapshot {
+         let mut w1 = window(1, "Firefox", 10, "DP-1", 1);
+         w1.focused = true;
+-        DockSnapshot {
++        DockSnapshot::from_state(Arc::new(CompositorState {
+             windows: vec![
+                 w1,
+                 window(2, "firefox", 10, "DP-1", 2),
+@@ -1116,18 +1184,45 @@ mod tests {
+                 },
+             ],
+             active_workspace_ids: vec![10],
+-        }
++            active_window: None,
++            keyboard_layout: String::new(),
++            submap: None,
++        }))
++    }
++
++    fn item_ids(
++        config: &DockModuleConfig,
++        snapshot: &DockSnapshot,
++        monitor: Option<&str>,
++    ) -> Vec<u64> {
++        build_items(config, snapshot, monitor)
++            .iter()
++            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
++            .collect()
+     }
+ 
+     #[test]
+     fn groups_windows_by_lowercase_app_id_in_stable_order() {
+         let config = DockModuleConfig::default();
+-        let items = build_items(&config, &snapshot(), None);
++        let snapshot = snapshot();
++        let items = build_items(&config, &snapshot, None);
+         assert_eq!(items.len(), 2);
+-        assert_eq!(items[0].target, DockTarget::App("firefox".to_string()));
++        assert_eq!(
++            items[0].target,
++            DockTarget::App {
++                app: "firefox".to_string(),
++                monitor: None,
++            }
++        );
+         assert_eq!(items[0].count(), 2);
+         assert!(items[0].focused);
+-        assert_eq!(items[1].target, DockTarget::App("foot".to_string()));
++        assert_eq!(
++            items[1].target,
++            DockTarget::App {
++                app: "foot".to_string(),
++                monitor: None,
++            }
++        );
+     }
+ 
+     #[test]
+@@ -1138,41 +1233,23 @@ mod tests {
+             ..DockModuleConfig::default()
+         };
+         let snapshot = snapshot();
+-        let items = build_items(&config, &snapshot, Some("DP-1"));
+-        let ids: Vec<u64> = items
+-            .iter()
+-            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
+-            .collect();
+-        assert_eq!(ids, vec![1, 2]);
++        assert_eq!(item_ids(&config, &snapshot, Some("DP-1")), vec![1, 2]);
+ 
+         config.scope = DockScope::Output;
+-        let items = build_items(&config, &snapshot, Some("DP-2"));
+-        let ids: Vec<u64> = items
+-            .iter()
+-            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
+-            .collect();
+-        assert_eq!(ids, vec![3]);
++        assert_eq!(item_ids(&config, &snapshot, Some("DP-2")), vec![3]);
+ 
+         // Workspace scope uses the bar monitor's active workspace.
+         config.scope = DockScope::Workspace;
+-        let items = build_items(&config, &snapshot, Some("DP-2"));
+-        let ids: Vec<u64> = items
+-            .iter()
+-            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
+-            .collect();
+-        assert_eq!(ids, vec![3]);
++        assert_eq!(item_ids(&config, &snapshot, Some("DP-2")), vec![3]);
+ 
+         // Generic backend windows have no workspace or monitor: scope falls back to all.
+-        let mut generic = DockSnapshot::default();
+-        let mut w = window(9, "app", 0, "", 1);
+-        w.id = WindowId(9);
+-        generic.windows.push(w);
++        let mut generic_state = CompositorState::default();
++        generic_state.windows.push(window(9, "app", 0, "", 1));
++        let generic = DockSnapshot::from_state(Arc::new(generic_state));
+         config.scope = DockScope::Workspace;
+-        let items = build_items(&config, &generic, Some("DP-1"));
+-        assert_eq!(items.len(), 1);
++        assert_eq!(item_ids(&config, &generic, Some("DP-1")), vec![9]);
+         config.scope = DockScope::Output;
+-        let items = build_items(&config, &generic, Some("DP-1"));
+-        assert_eq!(items.len(), 1);
++        assert_eq!(item_ids(&config, &generic, Some("DP-1")), vec![9]);
+     }
+ 
+     #[test]
+@@ -1181,75 +1258,52 @@ mod tests {
+             group_by_app: false,
+             ..DockModuleConfig::default()
+         };
+-        let mut snapshot = snapshot();
+-        let before: Vec<u64> = build_items(&config, &snapshot, None)
+-            .iter()
+-            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
+-            .collect();
+-        for window in &mut snapshot.windows {
++        let snapshot = snapshot();
++        let before = item_ids(&config, &snapshot, None);
++        let mut state = (*snapshot).clone();
++        for window in &mut state.windows {
+             window.focused = window.id == WindowId(3);
+         }
+-        let after: Vec<u64> = build_items(&config, &snapshot, None)
+-            .iter()
+-            .flat_map(|item| item.windows.iter().map(|w| w.id.0))
+-            .collect();
+-        assert_eq!(before, after);
++        let snapshot = DockSnapshot::from_state(Arc::new(state));
++        assert_eq!(before, item_ids(&config, &snapshot, None));
+     }
+ 
+     #[test]
+     fn group_click_cycles_and_uses_recent_when_unfocused() {
+         let mut a = window(1, "app", 1, "", 1);
+-        assert_eq!(next_group_window(&[a.clone()]), Some(WindowId(1)));
++        assert_eq!(next_group_window(&[&a]), Some(WindowId(1)));
+         a.focused = true;
+-        assert_eq!(next_group_window(&[a.clone()]), None);
++        assert_eq!(next_group_window(&[&a]), None);
+         let mut b = window(2, "app", 1, "", 2);
+         b.focused = false;
+-        assert_eq!(
+-            next_group_window(&[a.clone(), b.clone()]),
+-            Some(WindowId(2))
+-        );
++        assert_eq!(next_group_window(&[&a, &b]), Some(WindowId(2)));
+         b.focused = true;
+         a.focused = false;
+-        assert_eq!(
+-            next_group_window(&[a.clone(), b.clone()]),
+-            Some(WindowId(1))
+-        );
++        assert_eq!(next_group_window(&[&a, &b]), Some(WindowId(1)));
+ 
+         a.focused = false;
+         b.focused = false;
+         a.last_focused = 5;
+         b.last_focused = 9;
+-        assert_eq!(
+-            next_group_window(&[a.clone(), b.clone()]),
+-            Some(WindowId(2))
+-        );
++        assert_eq!(next_group_window(&[&a, &b]), Some(WindowId(2)));
+         b.last_focused = 5;
+-        assert_eq!(next_group_window(&[a, b]), Some(WindowId(1)));
+-    }
+-
+-    #[test]
+-    fn label_configuration_is_parsed_and_labels_are_optional() {
+-        let config = DockModuleConfig {
+-            label: DockLabel::Title,
+-            ..DockModuleConfig::default()
+-        };
+-        assert_eq!(config.label, DockLabel::Title);
++        assert_eq!(next_group_window(&[&a, &b]), Some(WindowId(1)));
+     }
+ 
+     #[test]
+     fn menu_target_missing_tracks_windows_and_apps() {
+         let mut dock = Dock::new(DockModuleConfig::default());
+         dock.snapshot = snapshot();
+-        assert!(!dock.menu_target_missing(&MenuType::DockWindow(WindowId(1))));
+-        assert!(dock.menu_target_missing(&MenuType::DockWindow(WindowId(99))));
+-        assert!(!dock.menu_target_missing(&MenuType::DockApp("firefox".to_string())));
+-        assert!(dock.menu_target_missing(&MenuType::DockApp("missing".to_string())));
++        let app = |app: &str| DockTarget::App {
++            app: app.to_string(),
++            monitor: None,
++        };
++        assert!(!dock.menu_target_missing(&MenuType::DockMenu(DockTarget::Window(WindowId(1)))));
++        assert!(dock.menu_target_missing(&MenuType::DockMenu(DockTarget::Window(WindowId(99)))));
++        assert!(!dock.menu_target_missing(&MenuType::DockMenu(app("firefox"))));
++        assert!(dock.menu_target_missing(&MenuType::DockMenu(app("missing"))));
+         assert!(!dock.menu_target_missing(&MenuType::DockTooltip(DockTarget::Window(WindowId(1)))));
+-        assert!(
+-            dock.menu_target_missing(&MenuType::DockTooltip(DockTarget::App(
+-                "missing".to_string()
+-            )))
+-        );
++        assert!(dock.menu_target_missing(&MenuType::DockTooltip(app("missing"))));
+         assert!(!dock.menu_target_missing(&MenuType::Settings));
+     }
+ 
+@@ -1262,4 +1316,322 @@ mod tests {
+             Action::None
+         ));
+     }
++
++    #[test]
++    fn scoped_group_actions_only_target_visible_windows() {
++        let mut state = CompositorState {
++            windows: vec![
++                window(1, "firefox", 10, "DP-1", 1),
++                window(2, "firefox", 20, "DP-2", 1),
++            ],
++            monitors: vec![
++                CompositorMonitor {
++                    id: 0,
++                    name: "DP-1".to_string(),
++                    focused: true,
++                    active_workspace_id: 10,
++                    active_workspace_name: String::new(),
++                    special_workspace_name: String::new(),
++                },
++                CompositorMonitor {
++                    id: 1,
++                    name: "DP-2".to_string(),
++                    focused: false,
++                    active_workspace_id: 20,
++                    active_workspace_name: String::new(),
++                    special_workspace_name: String::new(),
++                },
++            ],
++            active_workspace_ids: vec![10],
++            ..CompositorState::default()
++        };
++        state.windows[0].last_focused = 5;
++        state.windows[1].last_focused = 9;
++        let snapshot = DockSnapshot::from_state(Arc::new(state));
++        let dock = dock_with_service(
++            DockModuleConfig {
++                scope: DockScope::Workspace,
++                ..DockModuleConfig::default()
++            },
++            snapshot,
++        );
++        let dp1 = DockTarget::App {
++            app: "firefox".to_string(),
++            monitor: Some("DP-1".to_string()),
++        };
++        let dp2 = DockTarget::App {
++            app: "firefox".to_string(),
++            monitor: Some("DP-2".to_string()),
++        };
++        assert_eq!(focus_id(dock.click_command(&dp1)), Some(1));
++        assert_eq!(focus_id(dock.click_command(&dp2)), Some(2));
++        assert_eq!(close_ids(dock.close_target_commands(&dp1)), vec![1]);
++        assert_eq!(close_ids(dock.close_target_commands(&dp2)), vec![2]);
++        assert!(dock.target_exists(&dp1));
++
++        let missing = DockTarget::App {
++            app: "missing".to_string(),
++            monitor: Some("DP-1".to_string()),
++        };
++        assert_eq!(focus_id(dock.click_command(&missing)), None);
++        assert!(dock.close_target_commands(&missing).is_empty());
++        assert!(!dock.target_exists(&missing));
++    }
++
++    #[test]
++    fn click_and_close_gate_on_capabilities_and_state() {
++        let snapshot = snapshot();
++        let mut dock = dock_with_service(DockModuleConfig::default(), snapshot);
++        // id 1 is already focused: click is a no-op.
++        assert!(
++            dock.click_command(&DockTarget::Window(WindowId(1)))
++                .is_none()
++        );
++        assert!(
++            dock.click_command(&DockTarget::Window(WindowId(99)))
++                .is_none()
++        );
++        assert_eq!(
++            focus_id(dock.click_command(&DockTarget::Window(WindowId(2)))),
++            Some(2)
++        );
++
++        let mut state = (*dock.snapshot).clone();
++        for window in &mut state.windows {
++            window.capabilities.focus = false;
++            window.capabilities.close = false;
++        }
++        dock.snapshot = DockSnapshot::from_state(Arc::new(state));
++        assert!(
++            dock.click_command(&DockTarget::Window(WindowId(2)))
++                .is_none()
++        );
++        assert!(
++            dock.close_target_commands(&DockTarget::Window(WindowId(2)))
++                .is_empty()
++        );
++        assert!(matches!(
++            dock.update(Message::CloseWindow {
++                menu_id: Some(SurfaceId::new(1)),
++                window: WindowId(2),
++            }),
++            Action::None
++        ));
++    }
++
++    #[test]
++    fn middle_click_closes_only_when_enabled() {
++        let enabled = DockModuleConfig {
++            middle_click: DockMiddleClick::Close,
++            ..DockModuleConfig::default()
++        };
++        let mut default_dock = dock_with_service(DockModuleConfig::default(), snapshot());
++        assert!(matches!(
++            default_dock.update(Message::MiddleClick(DockTarget::Window(WindowId(1)))),
++            Action::None
++        ));
++        let mut dock = dock_with_service(enabled, snapshot());
++        assert!(matches!(
++            dock.update(Message::MiddleClick(DockTarget::Window(WindowId(1)))),
++            Action::Task(_)
++        ));
++    }
++
++    #[test]
++    fn menu_commands_require_capability_and_valid_workspace() {
++        let config = DockModuleConfig::default();
++        let mut dock = dock_with_service(config, snapshot());
++        assert!(matches!(
++            dock.update(Message::FocusWindow {
++                menu_id: Some(SurfaceId::new(1)),
++                window: WindowId(99),
++            }),
++            Action::None
++        ));
++        assert!(matches!(
++            dock.update(Message::ToggleFullscreen {
++                menu_id: SurfaceId::new(1),
++                window: WindowId(1),
++            }),
++            Action::CommandAndCloseMenu { .. }
++        ));
++        assert!(matches!(
++            dock.update(Message::MoveToWorkspace {
++                menu_id: SurfaceId::new(1),
++                window: WindowId(1),
++                workspace_id: 10,
++            }),
++            Action::None
++        ));
++        assert!(matches!(
++            dock.update(Message::MoveToWorkspace {
++                menu_id: SurfaceId::new(1),
++                window: WindowId(2),
++                workspace_id: 20,
++            }),
++            Action::None
++        ));
++        assert!(matches!(
++            dock.update(Message::CloseAppWindows {
++                menu_id: SurfaceId::new(1),
++                target: DockTarget::App {
++                    app: "firefox".to_string(),
++                    monitor: None,
++                },
++            }),
++            Action::CommandAndCloseMenu { .. }
++        ));
++
++        let mut state = (*dock.snapshot).clone();
++        if let Some(window) = state.windows.iter_mut().find(|window| window.id.0 == 2) {
++            window.capabilities.fullscreen = false;
++        }
++        dock.snapshot = DockSnapshot::from_state(Arc::new(state));
++        assert!(matches!(
++            dock.update(Message::ToggleFullscreen {
++                menu_id: SurfaceId::new(1),
++                window: WindowId(2),
++            }),
++            Action::None
++        ));
++    }
++
++    #[test]
++    fn menu_context_messages_map_targets_and_keyboard() {
++        let mut dock = Dock::new(DockModuleConfig::default());
++        dock.snapshot = snapshot();
++        let target = DockTarget::Window(WindowId(1));
++        assert!(matches!(
++            dock.update(Message::OpenMenu {
++                target: target.clone(),
++                id: SurfaceId::new(7),
++                ui_ref: ButtonUIRef {
++                    position: iced::Point::ORIGIN,
++                    viewport: (0.0, 0.0),
++                },
++            }),
++            Action::ToggleMenu {
++                id,
++                menu_type: MenuType::DockMenu(ref t),
++                request_keyboard: true,
++                ..
++            } if id == SurfaceId::new(7) && t == &target
++        ));
++        assert!(matches!(
++            dock.update(Message::TooltipHover {
++                target: target.clone(),
++                id: SurfaceId::new(7),
++                ui_ref: ButtonUIRef {
++                    position: iced::Point::ORIGIN,
++                    viewport: (0.0, 0.0),
++                },
++            }),
++            Action::ToggleMenu {
++                menu_type: MenuType::DockTooltip(_),
++                request_keyboard: false,
++                ..
++            }
++        ));
++        assert!(matches!(
++            dock.update(Message::TooltipUnhover {
++                target: target.clone(),
++                id: SurfaceId::new(7),
++            }),
++            Action::CloseMenu {
++                menu_type: Some(MenuType::DockTooltip(_)),
++                ..
++            }
++        ));
++        let _ = dock.update(Message::ToggleMoveList(WindowId(1)));
++        assert_eq!(dock.expanded_move_menu, Some(WindowId(1)));
++        let _ = dock.update(Message::OpenMenu {
++            target,
++            id: SurfaceId::new(7),
++            ui_ref: ButtonUIRef {
++                position: iced::Point::ORIGIN,
++                viewport: (0.0, 0.0),
++            },
++        });
++        assert!(dock.expanded_move_menu.is_none());
++    }
++
++    #[test]
++    fn windows_without_app_id_stay_singletons() {
++        let state = CompositorState {
++            windows: vec![window(1, "", 0, "", 1), window(2, "", 0, "", 2)],
++            ..CompositorState::default()
++        };
++        let snapshot = DockSnapshot::from_state(Arc::new(state));
++        let items = build_items(&DockModuleConfig::default(), &snapshot, None);
++        assert_eq!(items.len(), 2);
++        assert_eq!(items[0].target, DockTarget::Window(WindowId(1)));
++        assert_eq!(items[1].target, DockTarget::Window(WindowId(2)));
++        assert!(next_group_window(&[]).is_none());
++    }
++
++    #[test]
++    fn workspace_scope_falls_back_without_monitor_or_workspace_ids() {
++        let config = DockModuleConfig {
++            group_by_app: false,
++            scope: DockScope::Workspace,
++            ..DockModuleConfig::default()
++        };
++        let snapshot = snapshot();
++        // Unknown monitor: use global active workspace ids (10).
++        assert_eq!(item_ids(&config, &snapshot, Some("DP-9")), vec![1, 2]);
++        // No monitor supplied: also use global active workspace ids.
++        assert_eq!(item_ids(&config, &snapshot, None), vec![1, 2]);
++
++        // Windows without workspace ids fall back to output filtering.
++        let state = CompositorState {
++            windows: vec![window(1, "a", 0, "DP-1", 1), window(2, "b", 0, "DP-2", 2)],
++            monitors: vec![CompositorMonitor {
++                id: 0,
++                name: "DP-2".to_string(),
++                focused: true,
++                active_workspace_id: -1,
++                active_workspace_name: String::new(),
++                special_workspace_name: String::new(),
++            }],
++            active_workspace_ids: vec![],
++            ..CompositorState::default()
++        };
++        let snapshot = DockSnapshot::from_state(Arc::new(state));
++        assert_eq!(item_ids(&config, &snapshot, Some("DP-2")), vec![2]);
++    }
++
++    #[test]
++    fn grouped_scope_filters_before_grouping() {
++        let state = CompositorState {
++            windows: vec![
++                window(1, "firefox", 10, "DP-1", 1),
++                window(2, "firefox", 20, "DP-2", 1),
++            ],
++            monitors: vec![CompositorMonitor {
++                id: 0,
++                name: "DP-1".to_string(),
++                focused: true,
++                active_workspace_id: 10,
++                active_workspace_name: String::new(),
++                special_workspace_name: String::new(),
++            }],
++            active_workspace_ids: vec![10],
++            ..CompositorState::default()
++        };
++        let snapshot = DockSnapshot::from_state(Arc::new(state));
++        let config = DockModuleConfig {
++            scope: DockScope::Workspace,
++            ..DockModuleConfig::default()
++        };
++        let items = build_items(&config, &snapshot, Some("DP-1"));
++        assert_eq!(items.len(), 1);
++        assert_eq!(items[0].count(), 1);
++        assert_eq!(
++            items[0].target,
++            DockTarget::App {
++                app: "firefox".to_string(),
++                monitor: Some("DP-1".to_string()),
++            }
++        );
++    }
+ }
+diff --git a/src/modules/keyboard_layout.rs b/src/modules/keyboard_layout.rs
+index 36a35478..712db2fa 100644
+--- a/src/modules/keyboard_layout.rs
++++ b/src/modules/keyboard_layout.rs
+@@ -10,7 +10,7 @@ use iced::{Element, Subscription, Task, widget::text};
+ 
+ #[derive(Debug, Clone)]
+ pub enum Message {
+-    ServiceEvent(Box<ServiceEvent<CompositorService>>),
++    ServiceEvent(ServiceEvent<CompositorService>),
+     ChangeLayout,
+     ConfigReloaded(KeyboardLayoutModuleConfig),
+ }
+@@ -31,7 +31,7 @@ impl KeyboardLayout {
+     pub fn update(&mut self, message: Message) -> Task<Message> {
+         match message {
+             Message::ServiceEvent(event) => {
+-                match *event {
++                match event {
+                     ServiceEvent::Init(s) => self.service = Some(s),
+                     ServiceEvent::Update(e) => {
+                         if let Some(service) = &mut self.service {
+@@ -46,7 +46,7 @@ impl KeyboardLayout {
+                 if let Some(service) = &mut self.service {
+                     return service
+                         .command(CompositorCommand::NextLayout)
+-                        .map(|event| Message::ServiceEvent(Box::new(event)));
++                        .map(Message::ServiceEvent);
+                 }
+                 Task::none()
+             }
+@@ -80,6 +80,6 @@ impl KeyboardLayout {
+     }
+ 
+     pub fn subscription(&self) -> Subscription<Message> {
+-        CompositorService::subscribe().map(|event| Message::ServiceEvent(Box::new(event)))
++        CompositorService::subscribe().map(Message::ServiceEvent)
+     }
+ }
+diff --git a/src/services/compositor/generic.rs b/src/services/compositor/generic.rs
+index 324ab461..263949bc 100644
+--- a/src/services/compositor/generic.rs
++++ b/src/services/compositor/generic.rs
+@@ -6,11 +6,12 @@
+ use super::types::{
+     ActiveWindow, ActiveWindowGeneric, CompositorCommand, CompositorEvent, CompositorMonitor,
+     CompositorService, CompositorState, CompositorWindow, CompositorWorkspace, WindowCapabilities,
+-    WindowId,
++    WindowId, cap_window_text,
+ };
+ use crate::services::ServiceEvent;
+ use anyhow::{Context, Result, anyhow};
+ use std::collections::HashMap;
++use std::sync::Arc;
+ use std::sync::{Mutex, OnceLock};
+ use tokio::sync::broadcast;
+ use wayland_client::{
+@@ -58,7 +59,7 @@ fn event_loop(tx: broadcast::Sender<ServiceEvent<CompositorService>>) -> Result<
+     state.handles_changed = false;
+     state.publish_commands(&conn);
+     let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-        Box::new(state.build_state()),
++        Arc::new(state.build_state()),
+     )));
+ 
+     loop {
+@@ -70,7 +71,7 @@ fn event_loop(tx: broadcast::Sender<ServiceEvent<CompositorService>>) -> Result<
+                 state.publish_commands(&conn);
+             }
+             let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-                Box::new(state.build_state()),
++                Arc::new(state.build_state()),
+             )));
+         }
+     }
+@@ -131,10 +132,69 @@ fn activate_workspace(
+     let target = pick(&cmd.handles).ok_or_else(|| anyhow!("workspace not found"))?;
+     target.handle.activate();
+     manager.commit();
+-    cmd.conn
+-        .flush()
+-        .map_err(|e| anyhow!("Wayland flush failed: {e}"))?;
+-    Ok(())
++    flush_connection(&cmd.conn)
++}
++
++fn find_toplevel(cmd: &CommandState, id: WindowId) -> Result<&ToplevelHandle> {
++    cmd.toplevels
++        .iter()
++        .find(|t| t.window_id == id)
++        .ok_or_else(|| anyhow!("window not found"))
++}
++
++fn flush_connection(conn: &Connection) -> Result<()> {
++    conn.flush()
++        .map_err(|e| anyhow!("Wayland flush failed: {e}"))
++}
++
++fn window_capabilities(seat_available: bool) -> WindowCapabilities {
++    WindowCapabilities {
++        focus: seat_available,
++        close: true,
++        move_to_workspace: false,
++        fullscreen: false,
++    }
++}
++
++fn toplevel_activated(tl_state: &[u8]) -> bool {
++    // The protocol sends active states as a wl_array of u32 entries (one per
++    // active state, not a bitmask), so parse 4 bytes at a time.
++    let activated = zwlr_foreign_toplevel_handle_v1::State::Activated as u32;
++    tl_state
++        .as_chunks::<4>()
++        .0
++        .iter()
++        .any(|&chunk| u32::from_ne_bytes(chunk) == activated)
++}
++
++fn update_toplevel_activation(entry: &mut ToplevelEntry, activated: bool, counter: &mut u64) {
++    if activated && !entry.activated {
++        *counter += 1;
++        entry.last_focused = *counter;
++    }
++    entry.activated = activated;
++}
++
++fn build_window_list<'a>(
++    entries: impl Iterator<Item = &'a ToplevelEntry>,
++    seat_available: bool,
++) -> Vec<CompositorWindow> {
++    let capabilities = window_capabilities(seat_available);
++    entries
++        .enumerate()
++        .map(|(pos, entry)| CompositorWindow {
++            id: WindowId(entry.window_id),
++            title: entry.title.clone(),
++            app_id: entry.app_id.clone(),
++            workspace_id: 0,
++            monitor: String::new(),
++            focused: entry.activated,
++            urgent: false,
++            capabilities,
++            sort_key: (0, pos as i64, entry.window_id),
++            last_focused: entry.last_focused,
++        })
++        .collect()
+ }
+ 
+ fn activate_window(id: WindowId) -> Result<()> {
+@@ -146,16 +206,8 @@ fn activate_window(id: WindowId) -> Result<()> {
+         .seat
+         .as_ref()
+         .ok_or_else(|| anyhow!("generic window activation needs a wl_seat"))?;
+-    let target = cmd
+-        .toplevels
+-        .iter()
+-        .find(|t| t.window_id == id)
+-        .ok_or_else(|| anyhow!("window not found"))?;
+-    target.handle.activate(seat);
+-    cmd.conn
+-        .flush()
+-        .map_err(|e| anyhow!("Wayland flush failed: {e}"))?;
+-    Ok(())
++    find_toplevel(cmd, id)?.handle.activate(seat);
++    flush_connection(&cmd.conn)
+ }
+ 
+ fn close_window(id: WindowId) -> Result<()> {
+@@ -163,16 +215,8 @@ fn close_window(id: WindowId) -> Result<()> {
+     let cmd = guard
+         .as_ref()
+         .ok_or_else(|| anyhow!("generic window control is unavailable on this compositor"))?;
+-    let target = cmd
+-        .toplevels
+-        .iter()
+-        .find(|t| t.window_id == id)
+-        .ok_or_else(|| anyhow!("window not found"))?;
+-    target.handle.close();
+-    cmd.conn
+-        .flush()
+-        .map_err(|e| anyhow!("Wayland flush failed: {e}"))?;
+-    Ok(())
++    find_toplevel(cmd, id)?.handle.close();
++    flush_connection(&cmd.conn)
+ }
+ 
+ #[derive(Default)]
+@@ -233,6 +277,19 @@ struct GenericState {
+ }
+ 
+ impl GenericState {
++    fn clear_toplevels(&mut self) {
++        for handle in self.toplevel_handles.values() {
++            handle.destroy();
++        }
++        self.toplevel_manager = None;
++        self.toplevel_manager_name = None;
++        self.toplevels.clear();
++        self.toplevel_handles.clear();
++        self.toplevel_order.clear();
++        self.handles_changed = true;
++        self.dirty = true;
++    }
++
+     fn output_index(&self, id: &ObjectId) -> Option<usize> {
+         self.outputs.iter().position(|(oid, _)| oid == id)
+     }
+@@ -348,33 +405,16 @@ impl GenericState {
+                 })
+             });
+ 
+-        let capabilities = WindowCapabilities {
+-            focus: true,
+-            close: true,
+-            move_to_workspace: false,
+-            fullscreen: false,
+-            minimize: false,
++        let windows = if super::should_collect_windows() {
++            build_window_list(
++                self.toplevel_order
++                    .iter()
++                    .filter_map(|id| self.toplevels.get(id)),
++                self.seat.is_some(),
++            )
++        } else {
++            Vec::new()
+         };
+-        let windows = self
+-            .toplevel_order
+-            .iter()
+-            .enumerate()
+-            .filter_map(|(pos, id)| {
+-                let entry = self.toplevels.get(id)?;
+-                Some(CompositorWindow {
+-                    id: WindowId(entry.window_id),
+-                    title: entry.title.clone(),
+-                    app_id: entry.app_id.clone(),
+-                    workspace_id: 0,
+-                    monitor: String::new(),
+-                    focused: entry.activated,
+-                    urgent: false,
+-                    capabilities,
+-                    sort_key: (0, pos as i64, entry.window_id),
+-                    last_focused: entry.last_focused,
+-                })
+-            })
+-            .collect();
+ 
+         CompositorState {
+             workspaces,
+@@ -478,6 +518,7 @@ impl Dispatch<WlRegistry, ()> for GenericState {
+                     state.seat = Some(registry.bind(name, version.min(1), qh, ()));
+                     state.seat_name = Some(name);
+                     state.handles_changed = true;
++                    state.dirty = true;
+                 }
+             }
+             wl_registry::Event::GlobalRemove { name } => {
+@@ -499,17 +540,12 @@ impl Dispatch<WlRegistry, ()> for GenericState {
+                     state.handles_changed = true;
+                     state.dirty = true;
+                 } else if state.toplevel_manager_name == Some(name) {
+-                    state.toplevel_manager = None;
+-                    state.toplevel_manager_name = None;
+-                    state.toplevels.clear();
+-                    state.toplevel_handles.clear();
+-                    state.toplevel_order.clear();
+-                    state.handles_changed = true;
+-                    state.dirty = true;
++                    state.clear_toplevels();
+                 } else if state.seat_name == Some(name) {
+                     state.seat = None;
+                     state.seat_name = None;
+                     state.handles_changed = true;
++                    state.dirty = true;
+                 }
+             }
+             _ => {}
+@@ -688,20 +724,26 @@ impl Dispatch<ZwlrForeignToplevelManagerV1, ()> for GenericState {
+         _: &Connection,
+         _: &QueueHandle<Self>,
+     ) {
+-        if let zwlr_foreign_toplevel_manager_v1::Event::Toplevel { toplevel } = event {
+-            let id = toplevel.id();
+-            state.next_window_id += 1;
+-            let window_id = state.next_window_id;
+-            state.toplevels.insert(
+-                id.clone(),
+-                ToplevelEntry {
+-                    window_id,
+-                    ..ToplevelEntry::default()
+-                },
+-            );
+-            state.toplevel_handles.insert(id.clone(), toplevel);
+-            state.toplevel_order.push(id);
+-            state.handles_changed = true;
++        match event {
++            zwlr_foreign_toplevel_manager_v1::Event::Toplevel { toplevel } => {
++                let id = toplevel.id();
++                state.next_window_id += 1;
++                let window_id = state.next_window_id;
++                state.toplevels.insert(
++                    id.clone(),
++                    ToplevelEntry {
++                        window_id,
++                        ..ToplevelEntry::default()
++                    },
++                );
++                state.toplevel_handles.insert(id.clone(), toplevel);
++                state.toplevel_order.push(id);
++                state.handles_changed = true;
++            }
++            zwlr_foreign_toplevel_manager_v1::Event::Finished => {
++                state.clear_toplevels();
++            }
++            _ => {}
+         }
+     }
+ 
+@@ -723,36 +765,20 @@ impl Dispatch<ZwlrForeignToplevelHandleV1, ()> for GenericState {
+         match event {
+             zwlr_foreign_toplevel_handle_v1::Event::Title { title } => {
+                 if let Some(t) = state.toplevels.get_mut(&id) {
+-                    t.title = title;
++                    t.title = cap_window_text(&title);
+                 }
+             }
+             zwlr_foreign_toplevel_handle_v1::Event::AppId { app_id } => {
+                 if let Some(t) = state.toplevels.get_mut(&id) {
+-                    t.app_id = app_id;
++                    t.app_id = cap_window_text(&app_id);
+                 }
+             }
+             zwlr_foreign_toplevel_handle_v1::Event::State { state: tl_state } => {
+-                // The protocol sends active states as a wl_array of u32 entries
+-                // (one per active state, not a bitmask), so we parse 4 bytes at a time.
+-                let activated = zwlr_foreign_toplevel_handle_v1::State::Activated as u32;
+-                let is_activated = tl_state
+-                    .as_chunks::<4>()
+-                    .0
+-                    .iter()
+-                    .any(|&c| u32::from_ne_bytes(c) == activated);
+-                let newly_activated = state
+-                    .toplevels
+-                    .get(&id)
+-                    .is_some_and(|entry| is_activated && !entry.activated);
+-                if newly_activated {
+-                    state.activation_counter += 1;
+-                }
+-                let activation_counter = state.activation_counter;
+-                if let Some(entry) = state.toplevels.get_mut(&id) {
+-                    entry.activated = is_activated;
+-                    if newly_activated {
+-                        entry.last_focused = activation_counter;
+-                    }
++                let is_activated = toplevel_activated(&tl_state);
++                let (toplevels, activation_counter) =
++                    (&mut state.toplevels, &mut state.activation_counter);
++                if let Some(entry) = toplevels.get_mut(&id) {
++                    update_toplevel_activation(entry, is_activated, activation_counter);
+                 }
+             }
+             zwlr_foreign_toplevel_handle_v1::Event::Done => state.dirty = true,
+@@ -768,3 +794,78 @@ impl Dispatch<ZwlrForeignToplevelHandleV1, ()> for GenericState {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn toplevel(id: u64, title: &str, app_id: &str) -> ToplevelEntry {
++        ToplevelEntry {
++            window_id: id,
++            title: title.to_string(),
++            app_id: app_id.to_string(),
++            activated: false,
++            last_focused: 0,
++        }
++    }
++
++    #[test]
++    fn activated_state_is_parsed_from_wl_array() {
++        let activated = zwlr_foreign_toplevel_handle_v1::State::Activated as u32;
++        let maximized = zwlr_foreign_toplevel_handle_v1::State::Maximized as u32;
++        assert!(!toplevel_activated(&[]));
++        assert!(!toplevel_activated(&[1, 2, 3]));
++        assert!(toplevel_activated(&activated.to_ne_bytes()));
++        let mut mixed = maximized.to_ne_bytes().to_vec();
++        mixed.extend_from_slice(&activated.to_ne_bytes());
++        assert!(toplevel_activated(&mixed));
++        assert!(!toplevel_activated(&maximized.to_ne_bytes()));
++    }
++
++    #[test]
++    fn activation_counter_advances_only_on_new_activation() {
++        let mut entry = toplevel(1, "one", "app");
++        let mut counter = 0;
++        update_toplevel_activation(&mut entry, true, &mut counter);
++        assert!(entry.activated);
++        assert_eq!(entry.last_focused, 1);
++        update_toplevel_activation(&mut entry, true, &mut counter);
++        assert_eq!(entry.last_focused, 1);
++        update_toplevel_activation(&mut entry, false, &mut counter);
++        assert!(!entry.activated);
++        assert_eq!(entry.last_focused, 1);
++        update_toplevel_activation(&mut entry, true, &mut counter);
++        assert_eq!(entry.last_focused, 2);
++        assert_eq!(counter, 2);
++    }
++
++    #[test]
++    fn generic_window_list_caps_actions_by_seat_and_keeps_order() {
++        let mut first = toplevel(10, "first", "org.example.First");
++        first.activated = true;
++        let second = toplevel(20, "second", "");
++        let entries = [first, second];
++        let windows = build_window_list(entries.iter(), true);
++        assert_eq!(windows.len(), 2);
++        assert_eq!(windows[0].id, WindowId(10));
++        assert_eq!(windows[0].title, "first");
++        assert_eq!(windows[0].app_id, "org.example.First");
++        assert_eq!(windows[0].workspace_id, 0);
++        assert!(windows[0].monitor.is_empty());
++        assert!(windows[0].focused);
++        assert_eq!(
++            windows[0].capabilities,
++            WindowCapabilities {
++                focus: true,
++                close: true,
++                move_to_workspace: false,
++                fullscreen: false,
++            }
++        );
++        assert_eq!(windows[1].sort_key, (0, 1, 20));
++
++        let without_seat = build_window_list(entries.iter(), false);
++        assert!(!without_seat[0].capabilities.focus);
++        assert!(without_seat[0].capabilities.close);
++    }
++}
+diff --git a/src/services/compositor/hyprland.rs b/src/services/compositor/hyprland.rs
+index e108ae3f..767bd8c7 100644
+--- a/src/services/compositor/hyprland.rs
++++ b/src/services/compositor/hyprland.rs
+@@ -1,6 +1,7 @@
+ use super::types::{
+     ActiveWindow, ActiveWindowHyprland, CompositorCommand, CompositorEvent, CompositorMonitor,
+     CompositorState, CompositorWindow, CompositorWorkspace, WindowCapabilities, WindowId,
++    cap_window_text,
+ };
+ use crate::services::{ServiceEvent, compositor::CompositorService};
+ use anyhow::{Result, anyhow};
+@@ -120,9 +121,6 @@ async fn dispatch_hyprlang(cmd: CompositorCommand) -> Result<()> {
+             )))?;
+             Dispatch::call(DispatchType::ToggleFullscreen(FullscreenType::NoParam))?;
+         }
+-        CompositorCommand::MinimizeWindow(_) => {
+-            return Err(anyhow!("Minimize is not supported in Hyprland backend"));
+-        }
+     }
+     Ok(())
+ }
+@@ -163,24 +161,12 @@ async fn dispatch_lua(cmd: CompositorCommand) -> Result<()> {
+             )
+         }
+         CompositorCommand::FocusWindow(id) => lua_focus_window(id),
+-        CompositorCommand::CloseWindow(id) => format!(
+-            "hl.dispatch(hl.dsp.window.close({{ window = \"{}\" }}))",
+-            window_selector(id)
+-        ),
++        CompositorCommand::CloseWindow(id) => lua_close_window(id),
+         CompositorCommand::MoveWindowToWorkspace {
+             window,
+             workspace_id,
+-        } => format!(
+-            "hl.dispatch(hl.dsp.window.move({{ workspace = {workspace_id}, follow = false, window = \"{}\" }}))",
+-            window_selector(window)
+-        ),
+-        CompositorCommand::ToggleWindowFullscreen(id) => format!(
+-            "hl.dispatch(hl.dsp.window.fullscreen({{ mode = \"fullscreen\", action = \"toggle\", window = \"{}\" }}))",
+-            window_selector(id)
+-        ),
+-        CompositorCommand::MinimizeWindow(_) => {
+-            return Err(anyhow!("Minimize is not supported in Hyprland backend"));
+-        }
++        } => lua_move_window(window, workspace_id),
++        CompositorCommand::ToggleWindowFullscreen(id) => lua_toggle_fullscreen(id),
+     };
+     tokio::process::Command::new("hyprctl")
+         .args(["eval", &lua])
+@@ -273,6 +259,27 @@ fn lua_focus_window(id: WindowId) -> String {
+     )
+ }
+ 
++fn lua_close_window(id: WindowId) -> String {
++    format!(
++        "hl.dispatch(hl.dsp.window.close({{ window = \"{}\" }}))",
++        window_selector(id)
++    )
++}
++
++fn lua_move_window(id: WindowId, workspace_id: i32) -> String {
++    format!(
++        "hl.dispatch(hl.dsp.window.move({{ workspace = {workspace_id}, follow = false, window = \"{}\" }}))",
++        window_selector(id)
++    )
++}
++
++fn lua_toggle_fullscreen(id: WindowId) -> String {
++    format!(
++        "hl.dispatch(hl.dsp.window.fullscreen({{ mode = \"fullscreen\", action = \"toggle\", window = \"{}\" }}))",
++        window_selector(id)
++    )
++}
++
+ #[derive(Debug, Clone, Default)]
+ struct HyprInternalState {
+     submap: String,
+@@ -294,7 +301,7 @@ pub async fn run_listener(tx: &broadcast::Sender<ServiceEvent<CompositorService>
+         match fetch_full_state(&state_guard) {
+             Ok(state) => {
+                 let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-                    Box::new(state),
++                    Arc::new(state),
+                 )));
+             }
+             Err(e) => {
+@@ -317,7 +324,7 @@ pub async fn run_listener(tx: &broadcast::Sender<ServiceEvent<CompositorService>
+                         let state_guard = internal_state.read().await;
+                         if let Ok(state) = fetch_full_state(&*state_guard) {
+                             let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-                                Box::new(state),
++                                Arc::new(state),
+                             )));
+                         }
+                     })
+@@ -352,7 +359,7 @@ pub async fn run_listener(tx: &broadcast::Sender<ServiceEvent<CompositorService>
+                 state_guard.submap = new_submap;
+                 if let Ok(state) = fetch_full_state(&state_guard) {
+                     let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-                        Box::new(state),
++                        Arc::new(state),
+                     )));
+                 }
+             })
+@@ -367,12 +374,17 @@ pub async fn run_listener(tx: &broadcast::Sender<ServiceEvent<CompositorService>
+ 
+ fn fetch_full_state(internal_state: &HyprInternalState) -> Result<CompositorState> {
+     let collect_classes = super::should_collect_window_classes();
+-    let clients = Clients::get()?;
++    let collect_windows = super::should_collect_windows();
++    let clients = if collect_classes || collect_windows {
++        Some(Clients::get()?)
++    } else {
++        None
++    };
+ 
+     // 0.57 special/named workspaces have no id, so key by name.
+     let mut workspace_classes: HashMap<String, Vec<String>> = HashMap::new();
+-    if collect_classes {
+-        for client in &clients {
++    if collect_classes && let Some(clients) = &clients {
++        for client in clients.iter() {
+             workspace_classes
+                 .entry(client.workspace.name.clone())
+                 .or_default()
+@@ -389,8 +401,10 @@ fn fetch_full_state(internal_state: &HyprInternalState) -> Result<CompositorStat
+         .map(|w| {
+             // Zero is not a real workspace id: identify by name instead.
+             let id = w.id().unwrap_or(0);
+-            workspace_monitors.insert(w.name.clone(), w.monitor.clone());
+-            workspace_name_to_id.insert(w.name.clone(), id);
++            if collect_windows {
++                workspace_monitors.insert(w.name.clone(), w.monitor.clone());
++                workspace_name_to_id.insert(w.name.clone(), id);
++            }
+             let is_special = w.is_special();
+             let window_classes = if collect_classes {
+                 workspace_classes.remove(&w.name).unwrap_or_default()
+@@ -441,52 +455,58 @@ fn fetch_full_state(internal_state: &HyprInternalState) -> Result<CompositorStat
+         })
+     });
+ 
+-    let windows = clients
+-        .iter()
+-        .filter_map(|client| {
+-            let Some(id) = parse_window_address(&client.address) else {
+-                log::warn!(
+-                    "Ignoring Hyprland window with invalid address: {}",
+-                    client.address
+-                );
+-                return None;
+-            };
+-            let workspace_id = client
+-                .workspace
+-                .id()
+-                .ok()
+-                .or_else(|| workspace_name_to_id.get(&client.workspace.name).copied())
+-                .unwrap_or(0);
+-            let monitor = workspace_monitors
+-                .get(&client.workspace.name)
+-                .cloned()
+-                .unwrap_or_default();
+-            let last_focused = if client.focus_history_id >= 0 {
+-                (i16::MAX - i16::from(client.focus_history_id)) as u64 + 1
+-            } else {
+-                0
+-            };
+-            let app_id = if client.class.is_empty() {
+-                client.initial_class.clone()
+-            } else {
+-                client.class.clone()
+-            };
+-            let focused = active_address.as_deref() == Some(&*client.address);
+-            Some(CompositorWindow {
+-                id: WindowId(id),
+-                title: client.title.clone(),
+-                app_id,
+-                workspace_id,
+-                monitor,
+-                focused,
+-                urgent: false,
+-                capabilities: WindowCapabilities::all(),
+-                sort_key: (workspace_id, id as i64, id),
+-                last_focused,
++    let windows = if collect_windows {
++        clients
++            .as_ref()
++            .into_iter()
++            .flat_map(|clients| clients.iter())
++            .filter_map(|client| {
++                let Some(id) = parse_window_address(&client.address) else {
++                    log::warn!(
++                        "Ignoring Hyprland window with invalid address: {}",
++                        client.address
++                    );
++                    return None;
++                };
++                let workspace_id = client
++                    .workspace
++                    .id()
++                    .ok()
++                    .or_else(|| workspace_name_to_id.get(&client.workspace.name).copied())
++                    .unwrap_or(0);
++                let monitor = workspace_monitors
++                    .get(&client.workspace.name)
++                    .cloned()
++                    .unwrap_or_default();
++                let last_focused = if client.focus_history_id >= 0 {
++                    (i16::MAX - i16::from(client.focus_history_id)) as u64 + 1
++                } else {
++                    0
++                };
++                let app_id = if client.class.is_empty() {
++                    client.initial_class.clone()
++                } else {
++                    client.class.clone()
++                };
++                let focused = active_address.as_deref() == Some(&*client.address);
++                Some(CompositorWindow {
++                    id: WindowId(id),
++                    title: cap_window_text(&client.title),
++                    app_id: cap_window_text(&app_id),
++                    workspace_id,
++                    monitor,
++                    focused,
++                    urgent: false,
++                    capabilities: WindowCapabilities::all(),
++                    sort_key: (workspace_id, id as i64, id),
++                    last_focused,
++                })
+             })
+-        })
+-        .sorted_by_key(|window| (window.sort_key, window.id))
+-        .collect();
++            .sorted_by_key(|window| (window.sort_key, window.id))
++            .collect()
++    } else {
++        Vec::new()
++    };
+ 
+     let keyboard_layout = Devices::get()
+         .ok()
+@@ -516,7 +536,8 @@ fn fetch_full_state(internal_state: &HyprInternalState) -> Result<CompositorStat
+ #[cfg(test)]
+ mod tests {
+     use super::{
+-        escape_lua_string, lua_focus_window, parse_window_address, window_address, window_selector,
++        escape_lua_string, lua_close_window, lua_focus_window, lua_move_window,
++        lua_toggle_fullscreen, parse_window_address, window_address, window_selector,
+     };
+     use crate::services::compositor::types::WindowId;
+ 
+@@ -540,11 +561,27 @@ mod tests {
+         assert_eq!(parse_window_address("0x1a2b"), Some(0x1a2b));
+         assert_eq!(parse_window_address("1a2b"), Some(0x1a2b));
+         assert_eq!(parse_window_address("not-hex"), None);
++        assert_eq!(
++            parse_window_address(window_address(WindowId(0x1a2b)).as_ref()),
++            Some(0x1a2b)
++        );
+         assert_eq!(window_selector(WindowId(0x1a2b)), "address:0x1a2b");
+         assert_eq!(window_address(WindowId(0x1a2b)).to_string(), "0x1a2b");
+         assert_eq!(
+             lua_focus_window(WindowId(0x1a2b)),
+             "hl.dispatch(hl.dsp.focus({ window = \"address:0x1a2b\" }))"
+         );
++        assert_eq!(
++            lua_close_window(WindowId(0x1a2b)),
++            "hl.dispatch(hl.dsp.window.close({ window = \"address:0x1a2b\" }))"
++        );
++        assert_eq!(
++            lua_move_window(WindowId(0x1a2b), -2),
++            "hl.dispatch(hl.dsp.window.move({ workspace = -2, follow = false, window = \"address:0x1a2b\" }))"
++        );
++        assert_eq!(
++            lua_toggle_fullscreen(WindowId(0x1a2b)),
++            "hl.dispatch(hl.dsp.window.fullscreen({ mode = \"fullscreen\", action = \"toggle\", window = \"address:0x1a2b\" }))"
++        );
+     }
+ }
+diff --git a/src/services/compositor/mangowc.rs b/src/services/compositor/mangowc.rs
+index 6e30817c..9c81a6b3 100644
+--- a/src/services/compositor/mangowc.rs
++++ b/src/services/compositor/mangowc.rs
+@@ -11,6 +11,7 @@ use crate::services::ServiceEvent;
+ use anyhow::{Context, Result, anyhow};
+ use serde::Deserialize;
+ use std::process::Command as StdCommand;
++use std::sync::Arc;
+ use tokio::{
+     io::{AsyncBufReadExt, BufReader},
+     process::Command,
+@@ -125,7 +126,7 @@ pub async fn execute_command(cmd: CompositorCommand) -> Result<()> {
+ 
+ fn send_state(tx: &broadcast::Sender<ServiceEvent<CompositorService>>, state: &CompositorState) {
+     let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-        Box::new(state.clone()),
++        Arc::new(state.clone()),
+     )));
+ }
+ 
+diff --git a/src/services/compositor/mod.rs b/src/services/compositor/mod.rs
+index 39cea4ee..2649dd92 100644
+--- a/src/services/compositor/mod.rs
++++ b/src/services/compositor/mod.rs
+@@ -16,6 +16,7 @@ pub use self::types::{
+ use crate::services::{ReadOnlyService, Service, ServiceEvent};
+ use iced::futures::SinkExt;
+ use iced::{Subscription, Task, stream::channel};
++use std::sync::Arc;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::{any::TypeId, ops::Deref, sync::OnceLock};
+ use tokio::sync::{OnceCell, broadcast};
+@@ -28,6 +29,7 @@ static BROADCASTER: OnceCell<broadcast::Sender<ServiceEvent<CompositorService>>>
+ static BACKEND: OnceLock<Option<CompositorChoice>> = OnceLock::new();
+ 
+ static COLLECT_WINDOW_CLASSES: AtomicBool = AtomicBool::new(false);
++static COLLECT_WINDOWS: AtomicBool = AtomicBool::new(false);
+ 
+ pub fn set_collect_window_classes(enabled: bool) {
+     COLLECT_WINDOW_CLASSES.store(enabled, Ordering::Relaxed);
+@@ -37,6 +39,15 @@ pub fn should_collect_window_classes() -> bool {
+     COLLECT_WINDOW_CLASSES.load(Ordering::Relaxed)
+ }
+ 
++/// Whether the Dock module is configured and wants the full window list.
++pub fn set_collect_windows(enabled: bool) {
++    COLLECT_WINDOWS.store(enabled, Ordering::Relaxed);
++}
++
++pub fn should_collect_windows() -> bool {
++    COLLECT_WINDOWS.load(Ordering::Relaxed)
++}
++
+ /// Subscribe to compositor events.  Initializes the broadcaster on first call.
+ async fn broadcaster_subscribe() -> broadcast::Receiver<ServiceEvent<CompositorService>> {
+     BROADCASTER
+@@ -107,7 +118,7 @@ impl ReadOnlyService for CompositorService {
+     fn update(&mut self, event: Self::UpdateEvent) {
+         match event {
+             CompositorEvent::StateChanged(new_state) => {
+-                self.state = *new_state;
++                self.state = new_state;
+             }
+             CompositorEvent::ActionPerformed => {}
+         }
+@@ -122,7 +133,7 @@ impl ReadOnlyService for CompositorService {
+                 // - assumes detect_backend is cheap
+                 if let Some(backend) = detect_backend() {
+                     let empty_init = CompositorService {
+-                        state: CompositorState::default(),
++                        state: Arc::new(CompositorState::default()),
+                         backend,
+                     };
+                     if output.send(ServiceEvent::Init(empty_init)).await.is_err() {
+diff --git a/src/services/compositor/niri.rs b/src/services/compositor/niri.rs
+index 4bb3e170..fffed490 100644
+--- a/src/services/compositor/niri.rs
++++ b/src/services/compositor/niri.rs
+@@ -1,7 +1,7 @@
+ use super::types::{
+     ActiveWindow, ActiveWindowNiri, CompositorCommand, CompositorEvent, CompositorMonitor,
+     CompositorService, CompositorState, CompositorWindow, CompositorWorkspace, WindowCapabilities,
+-    WindowId,
++    WindowId, cap_window_text,
+ };
+ use crate::services::ServiceEvent;
+ use anyhow::{Context, Result, anyhow};
+@@ -10,7 +10,7 @@ use niri_ipc::{
+     Action, Event, Reply, Request, Response, WorkspaceReferenceArg,
+     state::{EventStreamState, EventStreamStatePart},
+ };
+-use std::{collections::HashMap, env, os::unix::net::UnixStream as StdUnixStream};
++use std::{collections::HashMap, env, os::unix::net::UnixStream as StdUnixStream, sync::Arc};
+ use tokio::{
+     io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+     net::UnixStream,
+@@ -81,12 +81,6 @@ fn action_for_command(cmd: CompositorCommand) -> Result<Action> {
+         CompositorCommand::ToggleWindowFullscreen(id) => {
+             Action::FullscreenWindow { id: Some(id.0) }
+         }
+-        CompositorCommand::MinimizeWindow(id) => {
+-            return Err(anyhow!(
+-                "Minimize is not supported in Niri backend (window {})",
+-                id.0
+-            ));
+-        }
+         CompositorCommand::FocusAppWindow { .. } => {
+             return Err(anyhow!(
+                 "FocusAppWindow requires a window lookup and is handled by execute_command"
+@@ -157,11 +151,11 @@ pub async fn run_listener(tx: &broadcast::Sender<ServiceEvent<CompositorService>
+         internal_state.apply(event);
+ 
+         // Map to generic Ashell state
+-        let state = map_state(&internal_state);
++        let state = map_state(&internal_state, super::should_collect_windows());
+ 
+         // Emit Update
+         let _ = tx.send(ServiceEvent::Update(CompositorEvent::StateChanged(
+-            Box::new(state),
++            Arc::new(state),
+         )));
+     }
+ 
+@@ -238,7 +232,7 @@ async fn app_window_id(pid: Option<u32>, apps: &[String], title: Option<&str>) -
+         .ok_or_else(|| anyhow!("No window found for pid {pid:?} or apps {apps:?}"))
+ }
+ 
+-fn map_state(niri: &EventStreamState) -> CompositorState {
++fn map_state(niri: &EventStreamState, collect_windows: bool) -> CompositorState {
+     let output_to_active_ws: HashMap<_, _> = niri
+         .workspaces
+         .workspaces
+@@ -254,7 +248,7 @@ fn map_state(niri: &EventStreamState) -> CompositorState {
+         })
+         .collect();
+ 
+-    // INFO: this is how niri sorts the outpus internally (niri msg outputs - in client.rs)
++    // INFO: this is how niri sorts the outputs internally (niri msg outputs - in client.rs)
+     let outputs = output_to_active_ws
+         .keys()
+         .sorted_unstable()
+@@ -370,50 +364,65 @@ fn map_state(niri: &EventStreamState) -> CompositorState {
+         },
+     );
+ 
+-    let windows: Vec<CompositorWindow> = niri
+-        .windows
+-        .windows
+-        .values()
+-        .map(|win| {
+-            let workspace = win
+-                .workspace_id
+-                .and_then(|id| niri.workspaces.workspaces.get(&id));
+-            let (workspace_id, monitor, workspace_index) = match workspace {
+-                Some(ws) => (
+-                    ws.id as i32,
+-                    ws.output.clone().unwrap_or_default(),
+-                    ws.idx as i32,
+-                ),
+-                None => (0, String::new(), i32::MAX),
+-            };
+-            let order = win
+-                .layout
+-                .pos_in_scrolling_layout
+-                .map(|(column, tile)| column as i64 * 65_536 + tile as i64)
+-                .unwrap_or(i64::MAX / 2);
+-            let last_focused = win
+-                .focus_timestamp
+-                .map(|t| {
+-                    t.secs
+-                        .saturating_mul(1_000_000_000)
+-                        .saturating_add(u64::from(t.nanos))
+-                })
+-                .unwrap_or(0);
+-            CompositorWindow {
+-                id: WindowId(win.id),
+-                title: win.title.clone().unwrap_or_default(),
+-                app_id: win.app_id.clone().unwrap_or_default(),
+-                workspace_id,
+-                monitor,
+-                focused: win.is_focused,
+-                urgent: win.is_urgent,
+-                capabilities: WindowCapabilities::all(),
+-                sort_key: (workspace_index, order, win.id),
+-                last_focused,
+-            }
+-        })
+-        .sorted_by_key(|window| (window.sort_key, window.id))
+-        .collect();
++    let workspace_sort: HashMap<u64, i32> = if collect_windows {
++        niri.workspaces
++            .workspaces
++            .values()
++            .sorted_by_key(|ws| (ws.output.clone().unwrap_or_default(), ws.idx, ws.id))
++            .enumerate()
++            .map(|(position, ws)| (ws.id, position as i32))
++            .collect()
++    } else {
++        HashMap::new()
++    };
++
++    let windows: Vec<CompositorWindow> = if collect_windows {
++        niri.windows
++            .windows
++            .values()
++            .map(|win| {
++                let workspace = win
++                    .workspace_id
++                    .and_then(|id| niri.workspaces.workspaces.get(&id));
++                let (workspace_id, monitor, workspace_index) = match workspace {
++                    Some(ws) => (
++                        ws.id as i32,
++                        ws.output.clone().unwrap_or_default(),
++                        workspace_sort.get(&ws.id).copied().unwrap_or(i32::MAX),
++                    ),
++                    None => (0, String::new(), i32::MAX),
++                };
++                let order = win
++                    .layout
++                    .pos_in_scrolling_layout
++                    .map(|(column, tile)| column as i64 * 65_536 + tile as i64)
++                    .unwrap_or(i64::MAX / 2);
++                let last_focused = win
++                    .focus_timestamp
++                    .map(|t| {
++                        t.secs
++                            .saturating_mul(1_000_000_000)
++                            .saturating_add(u64::from(t.nanos))
++                    })
++                    .unwrap_or(0);
++                CompositorWindow {
++                    id: WindowId(win.id),
++                    title: cap_window_text(win.title.as_deref().unwrap_or("")),
++                    app_id: cap_window_text(win.app_id.as_deref().unwrap_or("")),
++                    workspace_id,
++                    monitor,
++                    focused: win.is_focused,
++                    urgent: win.is_urgent,
++                    capabilities: WindowCapabilities::all(),
++                    sort_key: (workspace_index, order, win.id),
++                    last_focused,
++                }
++            })
++            .sorted_by_key(|window| (window.sort_key, window.id))
++            .collect()
++    } else {
++        Vec::new()
++    };
+ 
+     CompositorState {
+         workspaces,
+@@ -484,24 +493,67 @@ mod tests {
+             (7, window(7, Some(20), Some((1, 2)))),
+         ]);
+ 
+-        let mapped = map_state(&state);
++        let mapped = map_state(&state, true);
+         let ids: Vec<u64> = mapped.windows.iter().map(|w| w.id.0).collect();
+-        assert_eq!(ids, vec![7, 12, 31, 55], "workspace then layout order");
++        assert_eq!(ids, vec![12, 31, 7, 55], "output, workspace, layout order");
+ 
+         let first = &mapped.windows[0];
+-        assert_eq!(first.workspace_id, 20);
+-        assert_eq!(first.monitor, "DP-2");
++        assert_eq!(first.id.0, 12);
++        assert_eq!(first.workspace_id, 10);
++        assert_eq!(first.monitor, "DP-1");
+         assert_eq!(first.capabilities, WindowCapabilities::all());
+ 
+         let focused = mapped.windows.iter().find(|w| w.id.0 == 31).unwrap();
+         assert!(focused.focused);
+         assert!(focused.urgent);
+         assert_eq!(focused.last_focused, 5_000_000_007);
+-        assert_eq!(focused.sort_key, (2, 2 * 65_536 + 1, 31));
++        assert_eq!(focused.sort_key, (0, 2 * 65_536 + 1, 31));
+ 
+         let orphan = mapped.windows.iter().find(|w| w.id.0 == 55).unwrap();
+         assert_eq!(orphan.workspace_id, 0);
+         assert!(orphan.monitor.is_empty());
++
++        let without_windows = map_state(&state, false);
++        assert!(without_windows.windows.is_empty());
++    }
++
++    #[test]
++    fn map_state_preserves_workspaces_monitors_and_active_window() {
++        let mut state = EventStreamState::default();
++        let mut ws10 = workspace(10, 1, "DP-1");
++        ws10.is_focused = true;
++        let mut ws20 = workspace(20, 2, "DP-2");
++        ws20.is_active = false;
++        state.workspaces.workspaces = HashMap::from([(10, ws10), (20, ws20)]);
++        let mut focused = window(31, Some(10), Some((1, 1)));
++        focused.is_focused = true;
++        focused.is_urgent = true;
++        state.windows.windows = HashMap::from([
++            (31, focused),
++            (12, window(12, Some(10), Some((1, 2)))),
++            (7, window(7, Some(20), Some((1, 1)))),
++        ]);
++
++        let mapped = map_state(&state, true);
++        let ws10 = mapped.workspaces.iter().find(|w| w.id == 10).unwrap();
++        assert_eq!(ws10.windows, 2);
++        assert!(ws10.has_urgent);
++        let ws20 = mapped.workspaces.iter().find(|w| w.id == 20).unwrap();
++        assert_eq!(ws20.windows, 1);
++        assert_eq!(
++            mapped
++                .monitors
++                .iter()
++                .find(|m| m.name == "DP-1")
++                .unwrap()
++                .active_workspace_id,
++            10
++        );
++        assert_eq!(mapped.active_workspace_ids, vec![10]);
++        let active = mapped.active_window.as_ref().unwrap();
++        assert_eq!(active.title(), "window 31");
++        assert_eq!(active.class(), "app31");
++        assert_eq!(mapped.keyboard_layout, "Unknown");
+     }
+ 
+     #[test]
+@@ -534,7 +586,6 @@ mod tests {
+             json(CompositorCommand::ToggleWindowFullscreen(WindowId(42))),
+             serde_json::json!({"Action": {"FullscreenWindow": {"id": 42}}})
+         );
+-        assert!(action_for_command(CompositorCommand::MinimizeWindow(WindowId(42))).is_err());
+         assert!(
+             action_for_command(CompositorCommand::MoveWindowToWorkspace {
+                 window: WindowId(1),
+diff --git a/src/services/compositor/types.rs b/src/services/compositor/types.rs
+index 64efa21e..3999abe9 100644
+--- a/src/services/compositor/types.rs
++++ b/src/services/compositor/types.rs
+@@ -106,7 +106,6 @@ pub struct WindowCapabilities {
+     pub close: bool,
+     pub move_to_workspace: bool,
+     pub fullscreen: bool,
+-    pub minimize: bool,
+ }
+ 
+ impl WindowCapabilities {
+@@ -116,11 +115,20 @@ impl WindowCapabilities {
+             close: true,
+             move_to_workspace: true,
+             fullscreen: true,
+-            minimize: false,
+         }
+     }
+ }
+ 
++/// Upper bound for compositor-supplied window titles and app ids, matching
++/// the window-title module's Wayland-safe limit.
++pub const MAX_WINDOW_TEXT_CHARS: usize = 2048;
++
++/// Truncate compositor metadata at ingestion so UI/tooltip surfaces stay
++/// bounded even when a client reports very long titles or app ids.
++pub fn cap_window_text(value: &str) -> String {
++    value.chars().take(MAX_WINDOW_TEXT_CHARS).collect()
++}
++
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub struct CompositorWindow {
+     pub id: WindowId,
+@@ -140,7 +148,9 @@ pub struct CompositorWindow {
+     pub last_focused: u64,
+ }
+ 
+-#[derive(Debug, Clone, Default)]
++use std::sync::Arc;
++
++#[derive(Debug, Clone, Default, PartialEq)]
+ pub struct CompositorState {
+     pub workspaces: Vec<CompositorWorkspace>,
+     pub monitors: Vec<CompositorMonitor>,
+@@ -163,14 +173,14 @@ pub enum CompositorChoice {
+ 
+ #[derive(Debug, Clone)]
+ pub struct CompositorService {
+-    pub state: CompositorState,
++    pub state: Arc<CompositorState>,
+     pub backend: CompositorChoice,
+ }
+ 
+ #[derive(Debug, Clone)]
+ pub enum CompositorEvent {
+     ActionPerformed, // for now a noop to respond to commands
+-    StateChanged(Box<CompositorState>),
++    StateChanged(Arc<CompositorState>),
+     // We can add specific events if needed, but a full state sync is safer for workspaces
+ }
+ 
+@@ -197,5 +207,4 @@ pub enum CompositorCommand {
+         workspace_id: i32,
+     },
+     ToggleWindowFullscreen(WindowId),
+-    MinimizeWindow(WindowId),
+ }
+diff --git a/website/docs/compositor-support.md b/website/docs/compositor-support.md
+index 139a069d..56c9bac1 100644
+--- a/website/docs/compositor-support.md
++++ b/website/docs/compositor-support.md
+@@ -44,10 +44,10 @@ backs.
+ | Virtual desktops **** | ✅ | ❌ | ❌ | ❌ |
+ | Keyboard layout | ✅ | ✅ | ✅ | ❌ |
+ | Keyboard submap | ✅ | ❌ | ✅ | ❌ |
+-| Dock: window list | ✅ | ✅ | ✅ | ❌ |
+-| Dock: focus and close | ✅ | ✅ | ✅ | ❌ |
++| Dock: window list | ✅ | ✅ | ❌ | ✅ |
++| Dock: focus and close | ✅ | ✅ | ❌ | ✅ |
+ | Dock: move to workspace / fullscreen | ✅ | ✅ | ❌ | ❌ |
+-| Dock: urgent indicator | ✅ | ❌ | ❌ | ❌ |
++| Dock: urgent indicator | ❌ | ✅ | ❌ | ❌ |
+ 
+ A ❌ means the backend (or the underlying protocol) does not expose that
+ feature; the corresponding module, or that part of it, is simply unavailable on
+@@ -75,6 +75,8 @@ data carry no urgency field (its IPC only emits a per-window `urgent` event,
+ which ashell does not track), so ashell always reports "not urgent" there.
+ 
+ The Dock's move-to-workspace and fullscreen actions are only emitted when the
+-backend advertises the capability. Generic Wayland's foreign-toplevel protocol
+-only guarantees activate and close, so those actions are omitted. MangoWC does
+-not expose a window list yet, so the Dock stays hidden there.
++backend advertises the capability. Ashell's generic backend only implements
++activate and close through the foreign-toplevel protocol; move-to-workspace has
++no protocol equivalent, so those actions are omitted. MangoWC does not expose a
++window list yet, so the Dock stays hidden there. On Hyprland, named workspaces
++without a numeric id are omitted from move-to-workspace targets.
+diff --git a/website/docs/configuration/modules/dock.md b/website/docs/configuration/modules/dock.md
+index 9d21d3de..38a2f845 100644
+--- a/website/docs/configuration/modules/dock.md
++++ b/website/docs/configuration/modules/dock.md
+@@ -11,8 +11,8 @@ window or application.
+ ## What It Shows
+ 
+ - One entry per window, or one entry per application when `group_by_app = true`
+-  (the default). A grouped entry shows the number of windows and counts as
+-  focused when any of its windows is focused.
++  (the default). A grouped entry with more than one window shows the window
++  count and counts as focused when any of its windows is focused.
+ - The focused entry has a highlighted background, border, and indicator dot.
+   Urgent windows use the danger color and indicator.
+ - Optional labels (`label = "app"` or `"title"`), truncated with
+@@ -32,8 +32,8 @@ window or application.
+   - Actions unsupported by the active compositor are omitted.
+ - **Middle click:** with `middle_click = "close"`, closes the window (or all
+   closable windows of an application). Default is `"none"`.
+-- **Hover:** shows the window title, or the application name and its window
+-  titles for grouped entries.
++- **Hover:** shows the window title and application id (when present), or the
++  application name and its window titles for grouped entries.
+ - **Escape:** closes an open context menu when `enable_esc_key = true`, like
+   other ashell menus.
+ 
+@@ -45,8 +45,13 @@ Scope and ordering:
+   output filter.
+ - `scope = "output"` shows windows on that bar's monitor. On backends without
+   monitor names it falls back to all windows.
+-- Order is stable: workspace order, then the compositor's window order, then
+-  window id. Focusing a window never reorders entries.
++- Order is stable: output order, workspace order, then the compositor's window
++  order and window id. Focusing a window never reorders entries.
++- `scope` filters entries and all grouped actions (click cycling, middle-click
++  close, tooltips, application menus and Close all) to the visible windows.
++- On Hyprland, named workspaces without a numeric id are not listed as
++  move-to-workspace targets, and workspace scope falls back to the output
++  filter on them.
+ 
+ ## Compositor Support
+ 
+@@ -70,8 +75,8 @@ other actions are omitted there.
+ scope = "all"            # "all" (default), "workspace", or "output"
+ group_by_app = true      # default: true
+ label = "none"           # "none" (default), "app", or "title"
+-max_title_length = 24    # default: 24, validated range 4..=80
+-icon_size = 16           # default: 16, validated range 8..=32
++max_title_length = 24    # default: 24, clamped to 4..=80 with a warning
++icon_size = 16           # default: 16, clamped to 8..=32 with a warning
+ middle_click = "none"    # "none" (default) or "close"
+ ```
+ 
+diff --git a/website/docs/configuration/modules/index.md b/website/docs/configuration/modules/index.md
+index 4ac48991..ce72f4c1 100644
+--- a/website/docs/configuration/modules/index.md
++++ b/website/docs/configuration/modules/index.md
+@@ -56,8 +56,9 @@ Displays the title of the currently focused window.
+ 
+ ### Dock
+ 
+-Lists open windows in the bar. Click to focus, right-click to close, move to a
+-workspace or toggle fullscreen. See the [Dock documentation](./dock.md).
++Lists open windows in the bar. Click to focus; right-click opens a context menu
++with focus, close, move to workspace, and fullscreen where supported. See the
++[Dock documentation](./dock.md).
+ 
+ ### SystemInfo
+ 

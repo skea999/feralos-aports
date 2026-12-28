@@ -1,0 +1,297 @@
+From 4e33faa1201f809cfad653faf85dfbde72d3f97d Mon Sep 17 00:00:00 2001
+From: skea999 <155094412+skea999@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 11:19:17 +0100
+Subject: [PATCH 2/3] docs: document dock module and compositor windows
+
+Document the Dock module configuration and interactions, update the compositor support matrix with window list/action capabilities per backend, and refresh the developer guide for compositor windows, commands and the generic backend.
+---
+ README.md                                   |  1 +
+ docs/src/modules/overview.md                |  1 +
+ docs/src/services/compositor-service.md     | 27 +++++-
+ website/docs/compositor-support.md          | 11 ++-
+ website/docs/configuration/full_config.md   | 12 ++-
+ website/docs/configuration/modules/dock.md  | 91 +++++++++++++++++++++
+ website/docs/configuration/modules/index.md |  5 ++
+ 7 files changed, 143 insertions(+), 5 deletions(-)
+ create mode 100644 website/docs/configuration/modules/dock.md
+
+diff --git a/README.md b/README.md
+index c9b6e9e2..c5ff750f 100644
+--- a/README.md
++++ b/README.md
+@@ -23,6 +23,7 @@
+ - Theming: transparent (islands) or solid bar surface with custom radius, margin, colors, opacity, scale, and fonts
+ - OS Updates indicator with configurable check interval
+ - Active Window (title, class, or initial title/class)
++- Dock with open window/application entries, focus, and context menus
+ - Workspaces with naming, color coding, and per-monitor visibility
+ - System Information (CPU, RAM, Disk, IP address, Network speed, Temperature) with warn/alert thresholds
+ - Keyboard Layout with custom labels (Hyprland/Niri/MangoWC)
+diff --git a/docs/src/modules/overview.md b/docs/src/modules/overview.md
+index 6c1e56f5..2f7c30d4 100644
+--- a/docs/src/modules/overview.md
++++ b/docs/src/modules/overview.md
+@@ -8,6 +8,7 @@ Modules are the UI building blocks of ashell. Each module is a self-contained co
+ |--------|-------------|-------------|----------|
+ | Workspaces | `"Workspaces"` | Workspace indicators and switching | No |
+ | WindowTitle | `"WindowTitle"` | Active window title/class display | No |
++| Dock | `"Dock"` | Open window/app dock with focus and context menus | Yes (per entry) |
+ | SystemInfo | `"SystemInfo"` | CPU, RAM, disk, network, temperature | Yes |
+ | KeyboardLayout | `"KeyboardLayout"` | Keyboard layout indicator (click to cycle) | No |
+ | KeyboardSubmap | `"KeyboardSubmap"` | Hyprland submap display | No |
+diff --git a/docs/src/services/compositor-service.md b/docs/src/services/compositor-service.md
+index 02bd2442..afb8bd5b 100644
+--- a/docs/src/services/compositor-service.md
++++ b/docs/src/services/compositor-service.md
+@@ -60,7 +60,8 @@ broadcaster_event_loop()
+     ├── Subscriber 1 (Workspaces module)
+     ├── Subscriber 2 (WindowTitle module)
+     ├── Subscriber 3 (KeyboardLayout module)
+-    └── Subscriber 4 (KeyboardSubmap module)
++    ├── Subscriber 4 (KeyboardSubmap module)
++    └── Subscriber 5 (Dock module)
+ ```
+ 
+ Each call to `CompositorService::subscribe()` creates a new `broadcast::Receiver`, getting all events from that point forward.
+@@ -75,11 +76,19 @@ pub struct CompositorState {
+     pub monitors: Vec<CompositorMonitor>,
+     pub active_workspace_ids: Vec<i32>,
+     pub active_window: Option<ActiveWindow>,
++    pub windows: Vec<CompositorWindow>,
+     pub keyboard_layout: String,
+     pub submap: Option<String>,
+ }
+ ```
+ 
++`CompositorWindow` carries a backend-minted `WindowId` (stable while the window
++lives), title, app id, workspace id, monitor, focused/urgent flags, a
++`WindowCapabilities` set (`focus`, `close`, `move_to_workspace`, `fullscreen`,
++`minimize`), a focus-independent `sort_key`, and `last_focused`. The Dock module
++uses this list for its entries and hides any action the backend does not
++advertise.
++
+ ## CompositorEvent
+ 
+ ```rust
+@@ -105,6 +114,14 @@ pub enum CompositorCommand {
+         apps: Vec<String>,
+         title: Option<String>,
+     },
++    FocusWindow(WindowId),
++    CloseWindow(WindowId),
++    MoveWindowToWorkspace {
++        window: WindowId,
++        workspace_id: i32,
++    },
++    ToggleWindowFullscreen(WindowId),
++    MinimizeWindow(WindowId),
+ }
+ ```
+ 
+@@ -116,6 +133,7 @@ Uses the `hyprland` crate for IPC communication:
+ - Connects to Hyprland's Unix domain socket
+ - Listens for events (workspace changes, window focus, layout changes)
+ - Sends commands via the dispatcher
++- Maps `Clients` into `CompositorWindow` entries with address-derived `WindowId`s and dispatches focus/close/move/fullscreen through both hyprlang and Lua config paths
+ 
+ ### Niri (`niri.rs`)
+ 
+@@ -123,6 +141,7 @@ Uses the `niri-ipc` crate:
+ - Connects to Niri's IPC socket (path from `NIRI_SOCKET` env var)
+ - Listens for events and translates them to the common `CompositorEvent` format
+ - Sends commands via the IPC protocol
++- Maps the event-stream window state to `CompositorWindow` entries ordered by workspace and layout position; focus/close/move-to-workspace/fullscreen map directly to `niri-ipc` actions
+ 
+ ### MangoWC (`mangowc.rs`)
+ 
+@@ -131,10 +150,12 @@ Drives MangoWC through its `mmsg` IPC CLI:
+ - Maps MangoWC tags onto workspaces; since several tags can be active at once,
+   it reports them all via `CompositorState::active_workspace_ids`
+ - Sends commands by shelling out to `mmsg dispatch`
++- Does not expose a window list yet, so the Dock module stays hidden there
+ 
+ ### Generic Wayland (`generic.rs`)
+ 
+ Fallback for compositors without a dedicated backend, using standard Wayland protocols on a single connection:
+-- `wl_output` for monitors, `ext-workspace-v1` for workspaces, and `wlr-foreign-toplevel-management` for the active window
++- `wl_output` for monitors, `wl_seat` for activation, `ext-workspace-v1` for workspaces, and `wlr-foreign-toplevel-management` for the window list and active window
++- Tracks every toplevel with a generated stable `WindowId`, title, app id and activated state; activation and close run through the listener's connection slot
+ - Rebuilds the full `CompositorState` on every change
+-- Only `FocusWorkspace` is supported as a command; others return an error
++- `FocusWindow` and `CloseWindow` are supported; other window commands return an error, and capabilities report only focus/close
+diff --git a/website/docs/compositor-support.md b/website/docs/compositor-support.md
+index 70f684ff..139a069d 100644
+--- a/website/docs/compositor-support.md
++++ b/website/docs/compositor-support.md
+@@ -29,7 +29,7 @@ backs.
+ | --- | --- |
+ | `wl_output` | Monitors |
+ | `ext-workspace-v1` | Workspaces (listing and switching) |
+-| `wlr-foreign-toplevel-management` | Active window (title and class) |
++| `wlr-foreign-toplevel-management` | Window list, activation and close (active window and Dock) |
+ 
+ ## Feature matrix
+ 
+@@ -44,6 +44,10 @@ backs.
+ | Virtual desktops **** | ✅ | ❌ | ❌ | ❌ |
+ | Keyboard layout | ✅ | ✅ | ✅ | ❌ |
+ | Keyboard submap | ✅ | ❌ | ✅ | ❌ |
++| Dock: window list | ✅ | ✅ | ✅ | ❌ |
++| Dock: focus and close | ✅ | ✅ | ✅ | ❌ |
++| Dock: move to workspace / fullscreen | ✅ | ✅ | ❌ | ❌ |
++| Dock: urgent indicator | ✅ | ❌ | ❌ | ❌ |
+ 
+ A ❌ means the backend (or the underlying protocol) does not expose that
+ feature; the corresponding module, or that part of it, is simply unavailable on
+@@ -69,3 +73,8 @@ Urgent highlighting on the generic backend needs the compositor to report the
+ `urgent` state through `ext-workspace-v1`. Hyprland's workspace and client
+ data carry no urgency field (its IPC only emits a per-window `urgent` event,
+ which ashell does not track), so ashell always reports "not urgent" there.
++
++The Dock's move-to-workspace and fullscreen actions are only emitted when the
++backend advertises the capability. Generic Wayland's foreign-toplevel protocol
++only guarantees activate and close, so those actions are omitted. MangoWC does
++not expose a window list yet, so the Dock stays hidden there.
+diff --git a/website/docs/configuration/full_config.md b/website/docs/configuration/full_config.md
+index e043092d..2804440f 100644
+--- a/website/docs/configuration/full_config.md
++++ b/website/docs/configuration/full_config.md
+@@ -44,7 +44,7 @@ right = [ "SystemInfo", "MediaPlayer", [ "Tray", "Tempo", "Privacy", "Settings"
+ # right = [ [ "Tempo", "Privacy", "Settings" ] ]
+ #
+ # Every built-in module name: "Updates", "Workspaces", "WindowTitle",
+-# "SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Tempo",
++# "Dock", "SystemInfo", "KeyboardLayout", "KeyboardSubmap", "Tray", "Tempo",
+ # "Privacy", "Settings", "MediaPlayer", "Notifications".
+ # Any other name refers to a [[CustomModule]] with that `name`.
+ 
+@@ -89,6 +89,16 @@ command = "walker"
+ mode = "Title"                   # "Title" (default), "Class", "InitialTitle", "InitialClass"
+ truncate_title_after_length = 150 # (default) 0 means no truncation; capped at 2048
+ 
++# ── Dock ──────────────────────────────────────────────────────────────────────
++
++[dock]
++scope = "all"            # "all" (default), "workspace", or "output"
++group_by_app = true      # (default) group windows of the same application
++label = "none"           # "none" (default), "app", or "title"
++max_title_length = 24    # (default) 4..=80
++icon_size = 16           # (default) 8..=32
++middle_click = "none"    # "none" (default) or "close"
++
+ # ── Keyboard Layout ───────────────────────────────────────────────────────────
+ 
+ [keyboard_layout]
+diff --git a/website/docs/configuration/modules/dock.md b/website/docs/configuration/modules/dock.md
+new file mode 100644
+index 00000000..9d21d3de
+--- /dev/null
++++ b/website/docs/configuration/modules/dock.md
+@@ -0,0 +1,91 @@
++---
++sidebar_position: 14
++---
++
++# Dock
++
++The Dock module lists open application windows in the bar, in the spirit of a
++desktop taskbar. Click an entry to focus it and right-click it to act on the
++window or application.
++
++## What It Shows
++
++- One entry per window, or one entry per application when `group_by_app = true`
++  (the default). A grouped entry shows the number of windows and counts as
++  focused when any of its windows is focused.
++- The focused entry has a highlighted background, border, and indicator dot.
++  Urgent windows use the danger color and indicator.
++- Optional labels (`label = "app"` or `"title"`), truncated with
++  `max_title_length`.
++- The module disappears from the bar while no window is visible.
++
++## Interactions
++
++- **Left click:** focus the window. For a grouped entry, click cycles through
++  the application's windows in stable order; when no member is focused, it
++  focuses the most recently focused one.
++- **Right click:** opens a context menu anchored to the entry.
++  - Window menu: Focus, Close, Move to workspace (expandable workspace list),
++    Toggle fullscreen.
++  - Application menu: each window can be focused or closed individually, plus
++    Close all windows.
++  - Actions unsupported by the active compositor are omitted.
++- **Middle click:** with `middle_click = "close"`, closes the window (or all
++  closable windows of an application). Default is `"none"`.
++- **Hover:** shows the window title, or the application name and its window
++  titles for grouped entries.
++- **Escape:** closes an open context menu when `enable_esc_key = true`, like
++  other ashell menus.
++
++Scope and ordering:
++
++- `scope = "all"` (default) shows every managed window.
++- `scope = "workspace"` shows windows on the active workspace of that bar's
++  monitor. On backends without workspace association it falls back to the
++  output filter.
++- `scope = "output"` shows windows on that bar's monitor. On backends without
++  monitor names it falls back to all windows.
++- Order is stable: workspace order, then the compositor's window order, then
++  window id. Focusing a window never reorders entries.
++
++## Compositor Support
++
++| Feature | Niri | Hyprland | Generic Wayland | MangoWC |
++| --- | :---: | :---: | :---: | :---: |
++| Window list | ✅ | ✅ | ✅ | ❌ |
++| Focus window | ✅ | ✅ | ✅ | ❌ |
++| Close window | ✅ | ✅ | ✅ | ❌ |
++| Move to workspace | ✅ | ✅ | ❌ | ❌ |
++| Toggle fullscreen | ✅ | ✅ | ❌ | ❌ |
++| Urgent indicator | ✅ | ❌ | ❌ | ❌ |
++
++On MangoWC the Dock stays hidden. The generic backend uses
++`wlr-foreign-toplevel-management`; it only exposes activate and close, so the
++other actions are omitted there.
++
++## Configuration
++
++```toml
++[dock]
++scope = "all"            # "all" (default), "workspace", or "output"
++group_by_app = true      # default: true
++label = "none"           # "none" (default), "app", or "title"
++max_title_length = 24    # default: 24, validated range 4..=80
++icon_size = 16           # default: 16, validated range 8..=32
++middle_click = "none"    # "none" (default) or "close"
++```
++
++Add the module to a bar section:
++
++```toml
++[modules]
++left = [ "Workspaces", "Dock" ]
++```
++
++Style it through `[appearance.modules.dock]` like any other built-in module:
++
++```toml
++[appearance.modules.dock]
++spacing = "xs"
++font_size = "sm"
++```
+diff --git a/website/docs/configuration/modules/index.md b/website/docs/configuration/modules/index.md
+index d5ed1d3a..4ac48991 100644
+--- a/website/docs/configuration/modules/index.md
++++ b/website/docs/configuration/modules/index.md
+@@ -54,6 +54,11 @@ Provides information about the current workspaces and allows switching between t
+ 
+ Displays the title of the currently focused window.
+ 
++### Dock
++
++Lists open windows in the bar. Click to focus, right-click to close, move to a
++workspace or toggle fullscreen. See the [Dock documentation](./dock.md).
++
+ ### SystemInfo
+ 
+ Displays system information such as CPU usage, memory usage, and disk space.

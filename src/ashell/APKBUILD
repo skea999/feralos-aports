@@ -7,14 +7,17 @@
 # Config: ~/.config/ashell/config.toml (hot-reload; zero-config ready).
 pkgname=ashell
 pkgver=0.12.1
-pkgrel=8
+pkgrel=9
 pkgdesc="A ready to go status bar for Wayland compositors (niri/Hyprland)"
 url="https://github.com/MalpenZibo/ashell"
 arch="all"
 license="MIT"
 makedepends="cargo pkgconf pipewire-dev clang22-libclang eudev-dev libxkbcommon-dev pulseaudio-dev"  # libpulse-dev: the audio module links libpulse.so.0 (the runtime lib = the auto so: dep on the target)  # clang22-libclang: the libspa-sys bindgen; eudev-dev: libudev-sys; libxkbcommon-dev: the smithay-client-toolkit xkbcommon probe
 options="!check"
-source="https://github.com/MalpenZibo/ashell/archive/refs/tags/$pkgver/ashell-$pkgver.tar.gz"
+source="https://github.com/MalpenZibo/ashell/archive/refs/tags/$pkgver/ashell-$pkgver.tar.gz
+	0001-feat-dock-add-dock-module-with-compositor-window-lis.patch
+	0002-docs-document-dock-module-and-compositor-windows.patch
+	0003-fix-dock-harden-scoped-actions-and-metadata-bounds.patch"
 prepare() {
 	default_prepare
 	cargo fetch --target="$CTARGET" --locked
@@ -28,4 +31,7 @@ package() {
 }
 sha512sums="
 9cfebff5255d5eb688d69213361f6123f5c02274e6271e9c4ff337eb4862db9d3d099b2fcf8c4d03def57a188a1615c50308195cc68d2da64caa1d1b87008488  ashell-0.12.1.tar.gz
+89e19817a981a8ced6bce1985137e3ae2e2ddd350b8487ee4844a3b1ea42a6af31573a3ae5424b8839c7b8c0255365f35c0d79495d1b685cc4a61e3d24b10537  0001-feat-dock-add-dock-module-with-compositor-window-lis.patch
+5a3a3551af1dfe7dbe55bdddb40dfe44634f0487b3d2c2e58389ab486eb162274aed49c3b84a9b93bd685d4d994f282ce488212309a93ab1e0afa15c9092775a  0002-docs-document-dock-module-and-compositor-windows.patch
+3df07c40e5d5f86c12cba4746b183c62e474a37894c5c8bb7dad7ec86a927be0de13c55e9ea5e838f4e73923caf7d14fd2543138d05919cc4db679a96bc5e9ef  0003-fix-dock-harden-scoped-actions-and-metadata-bounds.patch
 "

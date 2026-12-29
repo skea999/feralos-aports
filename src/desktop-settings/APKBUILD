@@ -5,11 +5,11 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
-# v0.71.0 (r0): COSMIC header bar via iced-headerbar v0.3.0 (shared widget,
-# restore glyph + double-click maximize, localized tooltips with Alt+F9/F10/F4
-# shortcuts, unchanged-file focus refresh skipping, HSL shade); builds on
-# v0.70.0's transparent rounded window background, dirty-close guard,
-# cached Theme, bounded gsettings, and explicit empty GTK layouts.
+# v0.73.0 (r0): GTK4-palette-tinted visual theme (custom extended iced palette
+# from background/foreground/primary/success/warning/error with subtle primary
+# surfaces, softened selected nav, tinted error/notice banners), grouped
+# scrollable sidebar, elevated content/dialog cards, rounded action buttons and
+# inputs/pick lists, building on v0.72.0 and v0.71.0's COSMIC header work.
 # v0.69.1 (r0): the dark switch for GTK4-libadwaita = the color-scheme GSetting (the deprecated
 # gtk-application-prefer-dark-theme key no longer ships in the gtk-4.0 settings.ini —
 # the libadwaita "unsupported" warning at every app start is GONE: key-rack, flatseal).
@@ -19,7 +19,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.71.0
+pkgver=0.73.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -80,4 +80,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="41de08d3911f9efe15edf70ddf14b4277840b4ac84a5e41cf19adfa266f5c207675aa0baf9c0f135a9bf53930533058ec547a9c13a7d55f7333fc5cd75c73efa  desktop-settings-0.71.0.tar.gz"
+sha512sums="c870b041aaceea38edbeaafa4d45cac79293d559482ece68e0255ac916d572f839eab0ed7836fe7b029dbe4a902fc381aa0d268508aff55af5623422bfc50f76  desktop-settings-0.73.0.tar.gz"

@@ -7,9 +7,11 @@
 # packaging/dinit/log-notify.user with the ADR-015 logfile line
 # (/var/log/dinit/$USER/log-notify.log — ALL FeralOS session logs live
 # there).
+# r1: the former `log-notify-config` dependency is gone. log-notify owns its
+# upstream default config; the daemon package is in standardPackages.
 pkgname=log-notify-session
 pkgver=0.2.7
-pkgrel=0
+pkgrel=1
 pkgdesc="log-notify user dinit unit (the session-app integration)"
 url="https://github.com/skea999/log-notify"
 arch="noarch"

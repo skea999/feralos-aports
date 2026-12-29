@@ -7,8 +7,9 @@
 #   - the DEPENDENCY list of the hardening family (set-permissions posture
 #     package; assemble-cmdline for the cmdline trigger)
 # AppArmor is NOT here anymore (2026-11-22 security-variable split): the
-# apparmor stack + its cmdline fragment ride base-security-config (the
-# baseSecurity feature family). The LSM enablement is a base-security
+# apparmor stack + its cmdline fragment ride apparmor-config (the
+# enableApparmor feature family; renamed from base-security-config,
+# ADR-022). The LSM enablement is an AppArmor
 # concern, not a kernel-hardening one.
 # ClamAV is NOT here anymore (owner 2026-12-27 split): the antivirus stack
 # rides clamav-config via enableAntivirus — independent of hardening.

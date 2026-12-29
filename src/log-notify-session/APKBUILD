@@ -14,7 +14,7 @@ pkgdesc="log-notify user dinit unit (the session-app integration)"
 url="https://github.com/skea999/log-notify"
 arch="noarch"
 license="ISC"
-depends="log-notify log-notify-config dinit"
+depends="log-notify dinit"
 makedepends=""
 source="log-notify.user"
 

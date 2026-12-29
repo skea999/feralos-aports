@@ -1,0 +1,17 @@
+# FeralOS blocked-packet logging (ADR-021). Included by Alpine's shipped
+# /etc/nftables.nft after the base inet filter table. These rules are
+# appended to the existing input/forward chains: accepted traffic has already
+# returned, so everything reaching them was not accepted by the base ruleset.
+#
+# INVALID traffic and rate-limited NEW blocked connections are logged with a
+# stable prefix for Vector's dedicated firewall sink and log-notify. The rate
+# limit is mandatory: a port scan must not flood the kernel log, Vector, or
+# desktop notifications. All remaining traffic still drops silently.
+add rule inet filter input ct state invalid counter \
+	log prefix "fw-invalid " limit rate 3/second burst 10 packets drop
+add rule inet filter input ct state new counter \
+	log prefix "fw-drop " limit rate 3/second burst 10 packets drop
+add rule inet filter forward ct state invalid counter \
+	log prefix "fw-invalid " limit rate 3/second burst 10 packets drop
+add rule inet filter forward ct state new counter \
+	log prefix "fw-drop " limit rate 3/second burst 10 packets drop

@@ -1,0 +1,27 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# netfilter-config: FeralOS blocked-packet logging drop-in for the standard
+# Alpine nftables ruleset (ADR-021). Alpine's /etc/nftables.nft includes
+# /etc/nftables.d/*.nft after its base chains, so these rules log and drop
+# invalid/new traffic that was not explicitly accepted. Rate limiting keeps
+# scans from flooding the firewall log and log-notify.
+pkgname=netfilter-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS nftables blocked-packet logging drop-in"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="nftables"
+makedepends=""
+source="60-feralos-blocked.nft"
+options="!check" # static nftables rules; validated by the firewall selftests
+
+package() {
+	install -Dm644 "$srcdir/60-feralos-blocked.nft" \
+		"$pkgdir"/etc/nftables.d/60-feralos-blocked.nft
+}
+
+sha512sums="
+13ed07a37243f44060e2609bccd4087bed52503c3e4e326c5274a921a175c9eedd47019a2f1603a4ba51799b8a58670c8788ee45312db61ffe92096d6d7aeda2  60-feralos-blocked.nft
+"

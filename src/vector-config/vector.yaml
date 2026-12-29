@@ -72,6 +72,12 @@ transforms:
       - syslog
     condition: '.facility == "authpriv" && contains(to_string(.message) ?? "", "sudo")'
 
+  firewall_logs:
+    type: filter
+    inputs:
+      - syslog
+    condition: 'contains(to_string(.message) ?? "", "fw-drop ") || contains(to_string(.message) ?? "", "fw-invalid ")'
+
   # UNROUTED syslog lines (facility/content with NO dedicated file) — the
   # ONLY stream the messages sink receives. Every routed line lands in its
   # dedicated file ALONE: /var/log/messages no longer duplicates auth.log /
@@ -134,6 +140,17 @@ sinks:
     inputs:
       - sudo_logs
     path: "/var/log/sudo.log"
+    buffer:
+      type: disk
+      max_size: 268435488
+    encoding:
+      codec: text
+
+  firewall_log:
+    type: file
+    inputs:
+      - firewall_logs
+    path: "/var/log/firewall.log"
     buffer:
       type: disk
       max_size: 268435488

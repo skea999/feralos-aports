@@ -6,7 +6,9 @@
 # carries:
 #   - the enterprise stack as apk dependencies: auditd (kernel audit
 #     framework), AIDE (file integrity), fail2ban (+ its own -config jail
-#     package), Tracee (runtime detection), lynis (conformance)
+#     package), Tracee (runtime detection), lynis (conformance), and
+#     nftables (CLI required by fail2ban's nftables banactions; r2 — works
+#     even when Firewall.enable=false)
 #   - /etc/audit/audit.rules — the lean baseline (the vendor audit package
 #     ships NO audit.rules; only audit-stop.rules + auditd.conf)
 #   - /etc/aide.conf — the vendor aide package ships no config (sample
@@ -20,12 +22,12 @@
 # their own).
 pkgname=complete-security-config
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS enterprise security stack: audit rules, AIDE config + cron, stack dependencies"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="audit aide fail2ban fail2ban-config tracee lynis"
+depends="audit aide fail2ban fail2ban-config tracee lynis nftables"
 makedepends=""
 source="audit.rules aide.conf aide-check"
 options="!check" # static config, exercised by the security_stack harness checks

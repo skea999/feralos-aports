@@ -22,7 +22,7 @@
 # installer create nothing.
 pkgname=vector-config
 pkgver=0.1.0
-pkgrel=11
+pkgrel=12
 pkgdesc="FeralOS Vector configuration (static, generic 1:1 source->file pattern)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -60,7 +60,7 @@ package() {
 }
 
 sha512sums="
-2def93750076970e6995fec21b58f3318548c9cadf620a744580a48dca72d21e3bdd8c21e2243ebf919d578158db2fa4d52f58f56981d0b49e96f75b330108c6  vector.yaml
+32b9571ba497932100ad4f91cd4b0212afa8d703a13bbfe8a9c0f1260888a23249b9812f8171d66f4f9fb4f01bfb470d01f6de68215ca852109c33f656745f86  vector.yaml
 ad714c81bfc0af70ca37f5fd4db36d67bab17a6d46d0cabe03efeba463eb55a44c234c5bd833cbb3ddcd31e583cf2632f625babaa81f017838c2eba5d376c076  conf.d-README
 9352011f47245d76d074f60674b2a706932ea86174c3949004c0eaeb88c10fa500b0350282a50e01ca29aa6e5ee4330da2d3cc89f1185fa586be9734e844f44b  syslog
 d34fd70f0f9c73e7c6e0efac00b4254e0ccea84d8e227284a36313875755f9465893c2d37ab2449f44d13f9e37d2231983f52ba97eb33c3eca7f5f3a1d98c236  vector-logrotate

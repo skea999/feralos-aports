@@ -25,7 +25,7 @@
 chown vector:vector /var/log/vector.log 2>/dev/null || :
 chmod 0644 /var/log/vector.log 2>/dev/null || :
 
-for f in messages auth.log daemon.log kern.log sudo.log user-session.log; do
+for f in messages auth.log daemon.log kern.log sudo.log firewall.log user-session.log; do
 	[ -e "/var/log/$f" ] || : >>"/var/log/$f"
 	chown vector:vector "/var/log/$f" 2>/dev/null || :
 	chmod 0644 "/var/log/$f" 2>/dev/null || :

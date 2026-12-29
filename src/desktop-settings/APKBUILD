@@ -5,11 +5,10 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
-# v0.73.0 (r0): GTK4-palette-tinted visual theme (custom extended iced palette
-# from background/foreground/primary/success/warning/error with subtle primary
-# surfaces, softened selected nav, tinted error/notice banners), grouped
-# scrollable sidebar, elevated content/dialog cards, rounded action buttons and
-# inputs/pick lists, building on v0.72.0 and v0.71.0's COSMIC header work.
+# v0.74.0 (r0): shared iced-gtk-theme v0.1.0 crate (GTK4 reader, tinted
+# extended palette, generic COSMIC/GNOME-style widget styles) via
+# iced-headerbar v0.4.1 workspace; desktop-settings imports the theme crate
+# directly and keeps no local theme module.
 # v0.69.1 (r0): the dark switch for GTK4-libadwaita = the color-scheme GSetting (the deprecated
 # gtk-application-prefer-dark-theme key no longer ships in the gtk-4.0 settings.ini —
 # the libadwaita "unsupported" warning at every app start is GONE: key-rack, flatseal).
@@ -19,7 +18,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.73.0
+pkgver=0.74.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -80,4 +79,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="c870b041aaceea38edbeaafa4d45cac79293d559482ece68e0255ac916d572f839eab0ed7836fe7b029dbe4a902fc381aa0d268508aff55af5623422bfc50f76  desktop-settings-0.73.0.tar.gz"
+sha512sums="35720a731c8dcbfc8140e8c8e55a05c092941ee8a05ae79eaf0ce949ce9c55db7c2ace44880acd9267ad45f6cc4d64106eb8c59763ef6001b994dcddfb5e352c  desktop-settings-0.74.0.tar.gz"

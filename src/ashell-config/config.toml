@@ -13,7 +13,8 @@ position = "Bottom"
 # on the bar ENDS (the bar spans the output width: the 4-corner radius 16 =
 # the left/right ends round, the middle = straight by construction).
 #   left   = the Raffi launcher button, OS updates, virtual desktops
-#   center = window title
+#   center = the Dock (open windows, owner 2026-12-29 — replaced the
+#            WindowTitle module)
 #   right  = media player, system toggles (SystemInfo), keyboard layout,
 #            tray, privacy indicators, notifications, Tempo (the clock —
 #            owner re-added it 2026-12-23 between Notifications and
@@ -21,8 +22,19 @@ position = "Bottom"
 #            menu
 [modules]
 left = ["Raffi", "Updates", "Workspaces"]
-center = ["WindowTitle"]
+center = ["Dock"]
 right = ["MediaPlayer", "SystemInfo", "KeyboardLayout", "Tray", "Privacy", "Notifications", "Tempo", "Settings"]
+
+# The Dock (owner 2026-12-29 — replaces the center WindowTitle): one entry
+# per open window across ALL workspaces, NOT grouped by app, icon-only (no
+# label), middle click disabled (closing goes through the right-click menu).
+# Left click focuses; right click = focus/close/move-to-workspace/fullscreen.
+# Hidden while no window is visible. icon_size stays at the default (16).
+[dock]
+scope = "all"
+group_by_app = false
+label = "none"
+middle_click = "none"
 
 # Keyboard layout SHORT format: the niri IPC reports the LONG xkb name
 # ("Italian", "English (US)") — the labels map pins the SHORT codes. Any

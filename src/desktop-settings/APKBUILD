@@ -5,6 +5,11 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.71.0 (r0): COSMIC header bar via iced-headerbar v0.3.0 (shared widget,
+# restore glyph + double-click maximize, localized tooltips with Alt+F9/F10/F4
+# shortcuts, unchanged-file focus refresh skipping, HSL shade); builds on
+# v0.70.0's transparent rounded window background, dirty-close guard,
+# cached Theme, bounded gsettings, and explicit empty GTK layouts.
 # v0.69.1 (r0): the dark switch for GTK4-libadwaita = the color-scheme GSetting (the deprecated
 # gtk-application-prefer-dark-theme key no longer ships in the gtk-4.0 settings.ini —
 # the libadwaita "unsupported" warning at every app start is GONE: key-rack, flatseal).
@@ -14,7 +19,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.69.1
+pkgver=0.71.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -41,7 +46,7 @@ build() {
 }
 
 package() {
-	# the v0.69.1 layout mirrors the upstream release-package.sh exactly:
+	# the layout (unchanged since v0.69.1) mirrors the upstream release-package.sh exactly:
 	# the 7 workspace bins, the pkexec helper copy (libexec), the polkit
 	# action (the privilege elevation) and the desktop entry + icon. NO
 	# system config anymore: the feature yaml lives in the USER config dir
@@ -75,4 +80,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="e7367835580bebbc971c88f251276f88aafd797045b22d6541eedca26294c3c3e375db7ade39eb7ea0d664cad71e1d5e5eab673cff2345e35f28459a53da95e1  desktop-settings-0.69.1.tar.gz"
+sha512sums="41de08d3911f9efe15edf70ddf14b4277840b4ac84a5e41cf19adfa266f5c207675aa0baf9c0f135a9bf53930533058ec547a9c13a7d55f7333fc5cd75c73efa  desktop-settings-0.71.0.tar.gz"

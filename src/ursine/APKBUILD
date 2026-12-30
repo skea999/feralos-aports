@@ -93,7 +93,7 @@
 # libxkbcommon dynamically).
 pkgname=ursine
 pkgver=0.50.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS control center: shadow-authenticated root daemon + libcosmic GUI client"
 url="https://github.com/skea999/ursine"
 arch="x86_64"
@@ -103,9 +103,20 @@ makedepends="cargo git libxkbcommon-dev"
 # module — partition/format actions — with no fallback in code); shadow +
 # util-linux = belt-and-braces so the Users/Disks CLI calls hit the real
 # useradd/chpasswd and mount/umount/blkid instead of busybox applets.
-# Declared HERE so EVERY ursine install gets them, instead of per-DE
-# explicit entries in the installer rules.
-depends="parted shadow util-linux hicolor-icon-theme"
+# accountsservice + udisks2 = HARD requirements too: the Users module is
+# 100% zbus -> org.freedesktop.Accounts (zero fallback), Disks runs
+# udisksctl mount/unmount — AND accountsservice is a HARD requirement of
+# the GREETER: regreet panics at startup without org.freedesktop.Accounts
+# ("Couldn't read available users and sessions: ServiceUnknown"), leaving
+# only the grey niri compositor on the greeter VT (real install report
+# 2026-12-30 — the harness greetd autologin never runs regreet, so the
+# harness missed it). Declared HERE so EVERY ursine install gets them,
+# instead of per-DE explicit entries in the installer rules; at install
+# the feralos-dbus-audit resolves the D-Bus activation files and apk-adds
+# the -dinit counterparts (accountsservice-dinit / udisks2-dinit).
+# r1: accountsservice + udisks2 restored (lost in the 0.49/0.50 APKBUILD
+# rewrites — the internal_rules comment relied on these deps).
+depends="parted shadow util-linux hicolor-icon-theme accountsservice udisks2"
 # runtime shared libs (libxkbcommon, libgcc, ...) are picked up automatically as
 # so: dependencies by abuild's ELF tracing — the so: half needs no entry.
 # config/log dirs created at install time (mode 0750), not packaged dirs

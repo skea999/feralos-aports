@@ -5,10 +5,10 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
-# v0.76.0 (r0): themed symbolic SVG navigation icons (monochrome SVG assets
-# tinted from the shared palette, iced svg/resvg feature), building on
-# responsive ADR 0008 layout, shared iced-gtk-theme v0.1.0 and iced-headerbar
-# v0.4.1.
+# v0.76.3 (r0): complete self-contained GTK3/GTK4 gtk.css generator (all
+# libadwaita named colors + GTK3 legacy aliases, no import), iced-headerbar
+# v0.4.3 / iced-gtk-theme v0.1.2 with DMS palette fallbacks; built on the
+# responsive ADR 0008 layout and themed SVG navigation icons.
 # v0.69.1 (r0): the dark switch for GTK4-libadwaita = the color-scheme GSetting (the deprecated
 # gtk-application-prefer-dark-theme key no longer ships in the gtk-4.0 settings.ini —
 # the libadwaita "unsupported" warning at every app start is GONE: key-rack, flatseal).
@@ -18,7 +18,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.76.0
+pkgver=0.76.3
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -79,4 +79,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="30b3e3089ad73bb71adcad78f65c7cc0acfe824aa250dabd7929b592065421013019404ca640fa429fdf8418d7a4e91e321af7a669b12a9e871616de0a10cb2c  desktop-settings-0.76.0.tar.gz"
+sha512sums="d61e18580495033b987647cda809a23fce8c53566619b8f52189b2ecf56ffa0534fcd3448d044b3627cc2dd198f92c72b3cdd718ab0a97f95e9b7f78e2077868  desktop-settings-0.76.3.tar.gz"

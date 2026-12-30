@@ -1,6 +1,6 @@
 # Maintainer: FeralOS <dev@feralos.org>
 # ursine: FeralOS control center — ursined (root daemon, shadow-file auth,
-# Unix socket) + ursine (libcosmic GUI client). Absent from Alpine. Rust/cargo
+# Unix socket) + ursine (iced GUI client). Absent from Alpine. Rust/cargo
 # workspace package (matugen pattern: fetch --locked + build --frozen).
 #
 # AUTHENTICATION (changed in upstream 0.39.2): the daemon verifies user +
@@ -12,10 +12,11 @@
 # shipped /etc/pam.d/ursine; do NOT bring either back. Only members of
 # group wheel (read from /etc/group) get a session. Socket: /run/ursine.sock.
 #
-# libcosmic is a git dependency (pop-os/libcosmic, pinned rev) -> git in
-# makedepends. v0.22.1 adds cosmic-theme + cosmic-config from the SAME
-# pinned rev (pure-Rust; theming module's COSMIC target) — no new system
-# makedepends. v0.24.0 adds src/ursinectl — root CLI, in-process host of
+# git is in makedepends: cosmic-theme/cosmic-config come from pop-os/libcosmic
+# (pinned rev, COSMIC theming target) and the iced GUI consumes iced-headerbar /
+# iced-gtk-theme from github.com/skea999/iced-headerbar (tag v0.4.3). v0.22.1
+# adds cosmic-theme + cosmic-config (pure-Rust) — no new system makedepends.
+# v0.24.0 adds src/ursinectl — root CLI, in-process host of
 # ursine-core (chroot-capable): same workspace deps (ursine-api/core,
 # tokio, serde_json — no new system libs); shipped next to the GUI client.
 # v0.25.x/v0.26.0 add the system-admin modules (packages, services, disks,
@@ -50,6 +51,14 @@
 #     [--json]` (catalogue schema ursine.actions/1); man page extended.
 #   * 0.49.0: AppArmor profile backups go to /var/backups/ursine/apparmor,
 #     created by the daemon at run time (not a package directory).
+# v0.51.4 (wire protocol v7): GUI switched from libcosmic to upstream iced 0.14
+# + iced-headerbar 0.4.3 / iced-gtk-theme 0.1.2 (v0.4.3); source stays ISC
+# while the GUI binary links GPL-3.0-or-later crates (THIRD-PARTY-NOTICES.md +
+# LICENSES/GPL-3.0-or-later.txt shipped under /usr/share/licenses/ursine).
+# Responsive wide/compact/narrow shell (64 px icon rail below 900 px), child
+# windows, complete self-contained generated GTK3/GTK4 gtk.css palette (v0.51.3)
+# and reliable window-size refresh on open/focus (v0.51.4). No new system
+# build deps; service files unchanged.
 # v0.50.0 (wire protocol still v7; main now carries a -dev version between
 # tags, so a build from an untagged commit never reports a release number):
 #   * Five security-stack modules for the FeralOS complete-security family:
@@ -92,12 +101,12 @@
 # plus the -crt-static=off rustflag: dynamic musl, the GUI links
 # libxkbcommon dynamically).
 pkgname=ursine
-pkgver=0.50.0
+pkgver=0.51.4
 pkgrel=0
-pkgdesc="FeralOS control center: shadow-authenticated root daemon + libcosmic GUI client"
+pkgdesc="FeralOS control center: shadow-authenticated root daemon + iced GUI client"
 url="https://github.com/skea999/ursine"
 arch="x86_64"
-license="ISC"
+license="ISC AND GPL-3.0-or-later"
 makedepends="cargo git libxkbcommon-dev"
 # parted = HARD requirement of the Disks module (it gates the WHOLE
 # module — partition/format actions — with no fallback in code); shadow +
@@ -148,7 +157,7 @@ _root_tests="config::tests::missing_file_seeds_only_modules_table
 	modules::logs::tests::tail_before_and_follow_cursors
 	modules::snapshots::conf::tests::init_creates_a_readable_config_once
 	modules::theming::apply::tests::environment_writes_platform_theme_for_available_qtct_only
-	modules::theming::apply::tests::gtk_css_imports_the_shell_palette_without_touching_it
+	modules::theming::apply::tests::gtk_css_generates_complete_palette_without_importing_shell_file
 	modules::theming::apply::tests::gtk_settings_writes_ini_and_css_for_wayle_source
 	modules::theming::apply::tests::kde_writes_scheme_and_selects_it_in_kdeglobals
 	modules::theming::apply::tests::minimize_toggle_switches_layout_and_kde_buttons
@@ -182,6 +191,9 @@ package() {
 	install -Dm644 packaging/man/ursinectl.1 "$pkgdir"/usr/share/man/man1/ursinectl.1
 	gzip -9 "$pkgdir"/usr/share/man/man1/ursinectl.1
 	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+	install -Dm644 THIRD-PARTY-NOTICES.md -t "$pkgdir"/usr/share/licenses/$pkgname/
+	install -Dm644 LICENSES/GPL-3.0-or-later.txt \
+		"$pkgdir"/usr/share/licenses/$pkgname/LICENSES/
 
 	# launcher entry + icon (upstream 0.43.0), straight from the release tree.
 	# The entry's Icon= must equal the icon file name and the entry file name
@@ -241,7 +253,7 @@ package() {
 }
 
 sha512sums="
-d001e7137a07583676d4b06f9ffd578f2ee7237d02743f73dc7ec4094680ea4e7a86b48ccaf6f84e4e0f22a823b6d10ec86bb0c4a1b70d0854efa0e57458fe0c  ursine-v0.50.0.tar.gz
+10191df7c23d07c6ca9c897d8adc3e9c0c6ff4f94db1a7f76237bf48d553bcb4627c8271e4b09de0414308de8e7759da153df8e94bff318a53b04204b6334a99  ursine-v0.51.4.tar.gz
 076dcc24d4a86ffb207668b08b1c908a2b8e874f9702293c7dd618a0c70753971fd82ef36e55cfa133cce243540a4a7fd02281bb17992778d4c1d9f7f58d67be  ursined.dinit
 0c579b35c886812e935848b66bb9951945e4cf13025ad52175ded5329ad4f3590f0980e2e111a3ede85dac7824eddeffc5ade5ae2140d2da99528fb21e36c705  ursined.script
 c00cac245ceb52886690e0c139f086c0fe4367b75dd5b9abd200701631f32ae56b7b682d247910c0fd32f2ad7fe51e9d30e7c7a08f581eb985a45acafee8ca9b  ursined.conf

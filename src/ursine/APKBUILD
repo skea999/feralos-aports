@@ -193,7 +193,7 @@ package() {
 	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
 	install -Dm644 THIRD-PARTY-NOTICES.md -t "$pkgdir"/usr/share/licenses/$pkgname/
 	install -Dm644 LICENSES/GPL-3.0-or-later.txt \
-		"$pkgdir"/usr/share/licenses/$pkgname/LICENSES/
+		"$pkgdir"/usr/share/licenses/$pkgname/LICENSES/GPL-3.0-or-later.txt
 
 	# launcher entry + icon (upstream 0.43.0), straight from the release tree.
 	# The entry's Icon= must equal the icon file name and the entry file name

@@ -1,0 +1,17 @@
+#!/bin/sh
+# CAP_NET_BIND_SERVICE on /usr/bin/dnscrypt-proxy: the dinit unit runs as the
+# dnscrypt user (pkgusers of the Alpine dnscrypt-proxy package) and the
+# default config listens on 127.0.0.1:53 — a privileged port. The OpenRC
+# initd gets the same capability via capabilities="^cap_net_bind_service";
+# Alpine's dinit is built without capability support, so the FILE capability
+# is the equivalent layer.
+#
+# setcap at INSTALL TIME because the binary = owned by the Alpine
+# dnscrypt-proxy apk — a package() mutation here = an apk file-ownership
+# conflict. libcap = the setcap provider (explicit dependency). The
+# .trigger re-applies the capability whenever a dnscrypt-proxy upgrade
+# replaces the binary (file capabilities do not survive the replacement).
+#
+# NO failure masking: a broken libcap or a missing binary = a loud install
+# failure, like every other provisioning step.
+setcap cap_net_bind_service=+ep /usr/bin/dnscrypt-proxy

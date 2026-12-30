@@ -1,0 +1,21 @@
+# dinit service: dnscrypt-proxy (Alpine openrc dnscrypt-proxy counterpart)
+# Local encrypted DNS stub (DoH/DNSCrypt) — the installer points
+# /etc/resolv.conf at 127.0.0.1 (ADR-023). Uses the Alpine package's own
+# default config (/etc/dnscrypt-proxy/dnscrypt-proxy.toml: listen
+# 127.0.0.1:53, DoH+DNSCrypt, bootstrap IPs, cache) — FeralOS ships NO
+# config override.
+#
+# Runs as the dnscrypt user (pkgusers of the Alpine package); binding
+# loopback port 53 needs CAP_NET_BIND_SERVICE, applied as a FILE capability
+# on /usr/bin/dnscrypt-proxy by post-install/trigger (same mechanism as the
+# OpenRC initd's capabilities="^cap_net_bind_service"; Alpine's dinit is
+# built without capability support).
+type = process
+log-type = file
+logfile = /var/log/dinit/dnscrypt-proxy.log
+command = /usr/lib/dinit/dnscrypt-proxy
+env-file = /etc/dinit.d/config/dnscrypt-proxy.conf
+run-as = dnscrypt
+smooth-recovery = true
+restart = on-failure
+depends-on = local.target

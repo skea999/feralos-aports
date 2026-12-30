@@ -1,0 +1,47 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# NAME CONTRACT: Alpine ships dnscrypt-proxy-openrc (install_if) — the
+# installer's dinit conversion scans installed -openrc subpackages and
+# apk add <base>-dinit for each, so this package MUST be named
+# dnscrypt-proxy-dinit.
+#
+# ADR-023: local encrypted DNS stub. The Alpine dnscrypt-proxy package
+# ships the complete default config (/etc/dnscrypt-proxy/dnscrypt-proxy.toml:
+# listen 127.0.0.1:53, DoH+DNSCrypt, bootstrap IPs, cache) — FeralOS adds
+# NO config package and NO config override. Enablement rides the
+# internal_rules packageLogic key dnscrypt-proxy
+# (services: {"dnscrypt-proxy": "default"}) — both inits.
+pkgname=dnscrypt-proxy-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="dinit service for dnscrypt-proxy (encrypted local DNS stub)"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="ISC"
+depends="dinit dnscrypt-proxy libcap"
+makedepends=""
+install="$pkgname.post-install"
+# The trigger path = /usr/bin (broad, like oo7-server-user-dinit): an
+# Alpine dnscrypt-proxy upgrade replaces the binary and file capabilities do
+# not survive the replacement; setcap = idempotent.
+triggers="$pkgname.trigger=/usr/bin"
+source="dnscrypt-proxy dnscrypt-proxy.script dnscrypt-proxy.conf
+	dnscrypt-proxy-dinit.post-install dnscrypt-proxy-dinit.trigger"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	# Alpine model: ship the service file; enablement is rules-driven (dinitctl enable)
+	install -Dm644 "$srcdir/dnscrypt-proxy" "$pkgdir/lib/dinit.d/dnscrypt-proxy"
+	install -Dm755 "$srcdir/dnscrypt-proxy.script" "$pkgdir/usr/lib/dinit/dnscrypt-proxy"
+	install -Dm644 "$srcdir/dnscrypt-proxy.conf" "$pkgdir/etc/dinit.d/config/dnscrypt-proxy.conf"
+}
+
+sha512sums="
+5faf6165a2133177562f9b0dc670f1d9471ac1c65f8b3a0fb096faffcc8f75de51bd500842c32b84a55df09c9ecb1175b2dd4d631fbf7508bf68f0dddd3a1a9b  dnscrypt-proxy
+77467e3096ded629335daff7aaa874709143ceafbb10deee83c38ba0a64eb57192059627eac3bddefd5965a9a6e27031405e2c5c77c5d25fcface006b2572e11  dnscrypt-proxy.script
+c4b2fadcd3c5af16294b3ced90c3154e3fed6b642a683d582b4b8cadd5ce4dd67c2a1b1af5cb4272e6bfb7650d2f5a39827445b8418cb519e08f840d191aba2a  dnscrypt-proxy.conf
+d21f8b8adb6bf0e03d598d9a575b3c355be235c7f372d5bf7a4ac2c9ee91e5c227409b5b43a5981fb22bb11a1976b921b6ff417c42f254e213d215d3d050ceb3  dnscrypt-proxy-dinit.post-install
+27ab9b405338203c056b6b249664b2e4b05d02aad37637a88661d084f6e6e1d7b8b58032e592b2816c43d34f6f0a141859758f7940024989794628000a90fcce  dnscrypt-proxy-dinit.trigger
+"

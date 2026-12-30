@@ -1,0 +1,7 @@
+#!/bin/sh
+# dinit wrapper for dnscrypt-proxy — sources the packaged config (if
+# present) and execs the daemon in the foreground with the Alpine default
+# config. The package already owns /var/cache/dnscrypt-proxy and
+# /var/log/dnscrypt-proxy (created as dnscrypt:dnscrypt at apk install).
+[ -r /etc/dinit.d/config/dnscrypt-proxy.conf ] && . /etc/dinit.d/config/dnscrypt-proxy.conf
+exec /usr/bin/dnscrypt-proxy -config /etc/dnscrypt-proxy/dnscrypt-proxy.toml ${DNSCRYPT_PROXY_OPTS}

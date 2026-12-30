@@ -23,12 +23,21 @@
 # identically (greeter user, dirs, fontconfig USER-cache pre-build).
 pkgname=greetd-config
 pkgver=0.2.0
-pkgrel=3
+pkgrel=4
 pkgdesc="FeralOS common greetd configuration (vt 7, greeter.sh entry point)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="greetd fontconfig"
+# accountsservice = HARD requirement of the greeter: regreet (the GTK4
+# greeter for niri-family DEs) queries org.freedesktop.Accounts for the
+# user/session list with ZERO fallback and panics at startup without it
+# ("Couldn't read available users and sessions: ServiceUnknown") → only the
+# grey niri compositor remains on VT7 (live-VM root-cause 2026-12-30;
+# Alpine's greetd-regreet never declared it, 3.24 nor 3.25). Declared HERE
+# (greetd-config, shared by the niri-family greeters) so every greeter
+# install pulls it; the install-time feralos-dbus-audit then apk-adds
+# accountsservice-dinit from the D-Bus activation file (ADR-010).
+depends="greetd fontconfig accountsservice"
 makedepends=""
 source="regreet.toml greetd-config.post-install"
 install="$pkgname.post-install"

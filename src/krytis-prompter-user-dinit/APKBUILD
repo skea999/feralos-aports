@@ -1,0 +1,34 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit service for krytis-prompter (org.gnome.keyring.SystemPrompter):
+# oo7-daemon's GNOME prompter backend calls this bus name; the override here
+# routes activation through feralos-dbus-activate to the supervised unit
+# (ADR-010). Package name = <who-owns(Exec)>-user-dinit so the install-time
+# feralos-dbus-audit resolves and apk-adds it when krytis-prompter is
+# installed (by the niri-family package lists).
+pkgname=krytis-prompter-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit service for krytis-prompter (org.gnome.keyring.SystemPrompter)"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit krytis-prompter feralos-dbus-activate"
+makedepends=""
+source="org.gnome.keyring.SystemPrompter.user org.gnome.keyring.SystemPrompter.service"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/org.gnome.keyring.SystemPrompter.user" \
+		"$pkgdir/etc/dinit.d/user/org.gnome.keyring.SystemPrompter.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/org.gnome.keyring.SystemPrompter.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/org.gnome.keyring.SystemPrompter.service"
+}
+
+sha512sums="
+dec70de7e68685676e8bd95db276874ff9d9430137c655922fc779711ab0fc9e8ce6552d618130cb1fa645f40aa8bf1e40e4740db1bffa7b9b61a26cbfd5fc14  org.gnome.keyring.SystemPrompter.user
+bde82b29ead6aa580d5f6ddf299de90e33fcaa73428e45558771cc1c7ffc1d8d0d5b41a7e174c977d7c3cfd3ce7e2348a95d0bbc00982e3d37ec503b27ec4a11  org.gnome.keyring.SystemPrompter.service
+"

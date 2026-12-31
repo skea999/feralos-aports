@@ -1,0 +1,49 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# krytis-prompter — standalone GTK4 org.gnome.keyring.SystemPrompter for
+# oo7 / GCR clients (owner 2026-12-31): the missing interactive unlock
+# prompter on non-GNOME/Plasma desktops (oo7 #754 — without a SystemPrompter
+# the GNOME backend calls hang). Memory-safe Rust (gtk4-rs + zbus), crypto
+# only via libgcr-4 GcrSecretExchange (no reimplementation). Ships its own
+# session-bus activation file /usr/share/dbus-1/services/
+# org.gnome.keyring.SystemPrompter.service; the dinit supervision override
+# comes from krytis-prompter-user-dinit (ADR-010). Source: tag archive
+# krytis-prompter-v$pkgver in the starlit-os/krytis-apps monorepo
+# (path dep krytis-theme — build from the monorepo subdir).
+pkgname=krytis-prompter
+pkgver=2026.12.4
+pkgrel=0
+pkgdesc="Standalone GTK4 org.gnome.keyring.SystemPrompter for oo7/GCR clients"
+url="https://github.com/starlit-os/krytis-apps"
+arch="x86_64"
+license="MIT"
+depends=""
+makedepends="cargo pkgconf gtk4.0-dev gtk4-layer-shell-dev gcr4-dev"
+options="!check" # upstream tests need a private dbus-daemon + headless compositor
+source="$pkgname-$pkgver.tar.gz::https://github.com/starlit-os/krytis-apps/archive/refs/tags/krytis-prompter-v$pkgver.tar.gz"
+builddir="$srcdir/krytis-apps-krytis-prompter-v$pkgver"
+
+prepare() {
+	default_prepare
+	cargo fetch --locked --manifest-path "$builddir/krytis-prompter/Cargo.toml"
+}
+
+build() {
+	cargo build --release --locked --manifest-path "$builddir/krytis-prompter/Cargo.toml"
+}
+
+package() {
+	install -Dm755 "$builddir/krytis-prompter/target/release/krytis-prompter" \
+		"$pkgdir/usr/bin/krytis-prompter"
+	# session-bus activation: Exec=/usr/bin/krytis-prompter (the dinit shim
+	# override from krytis-prompter-user-dinit takes precedence via the
+	# materialized services dir, ADR-010).
+	install -Dm644 "$builddir/krytis-prompter/data/org.gnome.keyring.SystemPrompter.service" \
+		"$pkgdir/usr/share/dbus-1/services/org.gnome.keyring.SystemPrompter.service"
+	install -Dm644 "$builddir/LICENSE" \
+		-t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+sha512sums="
+444eb9e4ccc6c4e4cf07f9a03465902d3f84c0d47bf56987203bae07c8e0705f65abe9dc9bba4b84b7742b2c4e6e10a548051ecf941e539c09d36dae209172c2  krytis-prompter-2026.12.4.tar.gz
+"

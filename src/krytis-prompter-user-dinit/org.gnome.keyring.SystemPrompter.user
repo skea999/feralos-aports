@@ -1,0 +1,14 @@
+# feralos krytis-prompter-user-dinit: oo7's GNOME-backend unlock/create
+# prompt provider (org.gnome.keyring.SystemPrompter, ADR-010 canonical
+# session bus-name unit). Supplies the interactive prompt that niriAshell
+# otherwise lacks (oo7 #754) — memory-safe Rust GTK4 prompter.
+# Idle-exits 60s after the last prompt (short-lived app service): do NOT
+# respawn; the next prompt re-activates through the dbus shim.
+type = process
+command = /usr/bin/krytis-prompter
+smooth-recovery = false
+restart = on-failure
+working-dir = $HOME
+load-options = sub-vars
+logfile = /var/log/dinit/$USER/org.gnome.keyring.SystemPrompter.log
+depends-on = dbus.user

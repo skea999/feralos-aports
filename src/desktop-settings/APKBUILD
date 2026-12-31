@@ -5,6 +5,10 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.77.0 (r0): Flatpak theming fixes (KDE modern color keys + kdeglobals/
+# color-schemes mounts + platform theme env, LibreOffice Flatpak config path,
+# Thunderbird/Waterfox profile discovery, LocalSend/Organic Maps/Rclone Manager
+# config keys, full Mozilla chrome CSS).
 # v0.76.4 (r0): sidebar menu restyled to match Ursine — flat scrollable
 # navigation list, version footer + compact footer icon buttons, matching icon
 # rail; built on the complete self-contained GTK3/GTK4 gtk.css generator and
@@ -18,7 +22,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.76.4
+pkgver=0.77.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -79,4 +83,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="1959f0c8983b63d193874c588fc45624b9a879fbab6b5951761352be2118139d38dd71d6acb11f2d26aaea862ec16d84dea7bf928e33833211d1bdb01618c96e  desktop-settings-0.76.4.tar.gz"
+sha512sums="c218dae0d76f052ab0b0f135f7add441a9a9c6cee1f5df8595a09e272be9dcd810d19cb94b93835e7a6702997d437528b2340a17fc0339b4be42333d8312eea0  desktop-settings-0.77.0.tar.gz"

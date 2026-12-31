@@ -29,6 +29,11 @@ builddir="$srcdir/key-rack-274afb41a192297176f80cc7e6234a51076b65e5"
 
 prepare() {
 	default_prepare
+	# upstream forgot to bump its OWN entry in Cargo.lock at the 0.6.0
+	# release commit (stays 0.5.0 while Cargo.toml = 0.6.0) → cargo refuses
+	# --locked; fix the self version line in place (no dependency drift).
+	sed -i '/^name = "key-rack"$/{n;s/^version = "0.5.0"$/version = "0.6.0"/;}' \
+		"$builddir/Cargo.lock"
 	# fetch crates once here (the meson custom target runs cargo with its
 	# own CARGO_HOME inside the build dir — network is available at build)
 	cargo fetch --locked --manifest-path "$builddir/Cargo.toml"

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=app.drey.KeyRack
+Exec=/usr/libexec/dinit/dbus-activate app.drey.KeyRack.user -- /usr/bin/key-rack --gapplication-service

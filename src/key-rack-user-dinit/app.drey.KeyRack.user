@@ -1,0 +1,14 @@
+# feralos key-rack-user-dinit: D-Bus activation target for app.drey.KeyRack
+# (ADR-010). Native apk key-rack (replaced the Flathub flatpak 2026-12-31 —
+# the app ships its own GApplication activation file
+# /usr/share/dbus-1/services/app.drey.KeyRack.service, routed through the
+# dinit shim override in /usr/share/dinit/dbus-services/). Idle-exit: when
+# the instance quits the unit stops (activation restarts it); do NOT respawn.
+type = process
+command = /usr/bin/key-rack --gapplication-service
+smooth-recovery = false
+restart = on-failure
+working-dir = $HOME
+load-options = sub-vars
+logfile = /var/log/dinit/$USER/app.drey.KeyRack.log
+depends-on = dbus.user

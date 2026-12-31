@@ -1,0 +1,51 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# key-rack (app.drey.KeyRack) — view/edit secrets (Flatpak app keyrings +
+# system keyrings via org.freedesktop.secrets). native apk replaces the
+# former Flathub flatpak (owner 2026-12-31: no sandbox/runtime GNOME needed;
+# pure client — no org.freedesktop.secrets D-Bus service file, so NO
+# conflict with oo7-server/seahorse — the app's own GApplication activation
+# file app.drey.KeyRack.service IS shipped and routed through dinit by
+# key-rack-user-dinit, ADR-010).
+#
+# SOURCE PIN (exception to the tag policy, documented): upstream tags stop
+# at 0.5.0 — the 0.6.0 release exists ONLY as the release commit
+# 274afb41a192297176f80cc7e6234a51076b65e5 ("Release 0.6.0" on
+# gitlab.gnome.org/World/key-rack, same commit Flathub pins). 0.6.0 is
+# required: it fixes the crash when used with the oo7 keyring daemon on the
+# host. sha512 = integrity guard.
+pkgname=key-rack
+pkgver=0.6.0
+pkgrel=0
+pkgdesc="View and edit secrets (Flatpak app keyrings + system keyrings via oo7)"
+url="https://gitlab.gnome.org/World/key-rack"
+arch="x86_64"
+license="GPL-3.0-or-later"
+depends=""
+makedepends="cargo meson pkgconf gettext-dev gtk4.0-dev libadwaita-dev glib-dev"
+options="!check" # no test suite in the release; build + install = the smoke
+source="$pkgname-$pkgver.tar.gz::https://gitlab.gnome.org/World/key-rack/-/archive/274afb41a192297176f80cc7e6234a51076b65e5/key-rack-274afb41a192297176f80cc7e6234a51076b65e5.tar.gz"
+builddir="$srcdir/key-rack-274afb41a192297176f80cc7e6234a51076b65e5"
+
+prepare() {
+	default_prepare
+	# fetch crates once here (the meson custom target runs cargo with its
+	# own CARGO_HOME inside the build dir — network is available at build)
+	cargo fetch --locked --manifest-path "$builddir/Cargo.toml"
+}
+
+build() {
+	meson setup output \
+		--prefix=/usr \
+		--buildtype=release \
+		-Dprofile=release
+	meson compile -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install -C output --no-rebuild
+}
+
+sha512sums="
+9512477de6b6262b57a10c4b420608ee088345fd312a9eae4fcb91360edb586d7c7521f6cc66b7acc9f1052d83fc68963cd4335e960b3944d73f5d847101a400  key-rack-0.6.0.tar.gz
+"

@@ -61,6 +61,7 @@ lockstep with upstream. Rationale comment lives in each conflicting APKBUILD.
 - **Full-sweep evidence pattern:** re-fetched sums that match a previous validated sum (and a top-dir-normalized diff of `rc 0`) prove a re-published tag carries identical bytes — the safe baseline for a revert or a re-pin.
 - **Non-GitHub URLs** (Alpine mirrors, upstream hosts, GitLab): inventory them per APKBUILD. A versioned release artifact is fine; a moving target (`main`/`master`/HEAD) must be fixed to a pinned versioned artifact.
 - **Our own repos** (`skea999/feralos`, `skea999/ursine`, `skea999/dms-window-buttons`): cut a tag for each source state used by a package (e.g. `dbus-audit-0.1.0` for `feralos-dbus-audit`) instead of pinning by commit.
+- **Documented non-GitHub exception**: `key-rack` 0.6.0 — upstream tags stop at 0.5.0; the 0.6.0 release exists only as release commit `274afb410` on gitlab.gnome.org/World/key-rack (same commit Flathub pins; 0.6.0 is required — it fixes the crash with the oo7 host daemon). Commit-pinned in the APKBUILD with the sha512 guard + comment; re-pin if upstream cuts a tag.
 
 Toolchain: **GCC** (Alpine default) — decision record: `docs/TOOLCHAIN.md`.
 

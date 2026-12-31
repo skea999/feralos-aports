@@ -14,14 +14,14 @@ permissions:
 jobs:
   build:
     # runner = GitHub Ubuntu VM; steps run INSIDE the Alpine container below.
-    # alpine:latest = latest STABLE (matches installer's branch: latest-stable)
+    # alpine:3.25 = the pinned installer branch (ADR-020 — the build
+    # toolchain must match the target; the 3.24 pin was ADR-017, superseded).
     runs-on: ubuntu-latest
-    # alpine:latest = latest STABLE (matches installer's branch: latest-stable).
     # Registry history: Docker Hub anonymous pulls hit the rate limit (3
     # blocked runs), ECR Public then hit "Data limit exceeded" (3 more,
     # 2026-10-18) — mirror.gcr.io is Google's unauthenticated Docker Hub
     # mirror with generous limits.
-    container: mirror.gcr.io/library/alpine:3.24
+    container: mirror.gcr.io/library/alpine:3.25
     steps:
       - name: Install toolchain
         run: apk add --no-cache alpine-sdk git
@@ -411,7 +411,7 @@ jobs:
     needs: [build, deploy]
     runs-on: ubuntu-latest
     # same registry rationale as the build job (see container comment above)
-    container: mirror.gcr.io/library/alpine:3.24
+    container: mirror.gcr.io/library/alpine:3.25
     steps:
       - name: Checkout (package list)
         uses: actions/checkout@v4

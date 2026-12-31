@@ -22,7 +22,8 @@ url="https://gitlab.gnome.org/World/key-rack"
 arch="x86_64"
 license="GPL-3.0-or-later"
 depends=""
-makedepends="cargo meson pkgconf gettext-dev gtk4.0-dev libadwaita-dev glib-dev"
+makedepends="cargo meson pkgconf gettext-dev gtk4.0-dev libadwaita-dev glib-dev desktop-file-utils"  # desktop-file-utils: update-desktop-database (gnome.post_install at meson setup)
+# gtk4.0-dev pulls gtk4-update-icon-cache (gnome.post_install icon cache lookup)
 options="!check" # no test suite in the release; build + install = the smoke
 source="$pkgname-$pkgver.tar.gz::https://gitlab.gnome.org/World/key-rack/-/archive/274afb41a192297176f80cc7e6234a51076b65e5/key-rack-274afb41a192297176f80cc7e6234a51076b65e5.tar.gz"
 builddir="$srcdir/key-rack-274afb41a192297176f80cc7e6234a51076b65e5"

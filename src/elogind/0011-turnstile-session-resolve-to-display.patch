@@ -1,0 +1,42 @@
+--- a/src/login/logind-dbus.c
++++ b/src/login/logind-dbus.c
+@@ -410,6 +410,30 @@
+         return sd_bus_reply_method_return(message, "o", p);
+ }
+ 
++/* FeralOS: resolve a turnstile session to the user's display session.
++ *
++ * turnstile (via pam_turnstile + its own PAM service "turnstiled") registers
++ * the shared per-user user-manager session in logind as a seatless
++ * background session (Type=unspecified, Class=background). Clients that ask
++ * logind which session a process belongs to (e.g. oo7's prompter backend
++ * selection: graphical -> org.gnome.keyring.SystemPrompter, otherwise ->
++ * org.freedesktop.secrets.CliPrompter) would otherwise classify every
++ * turnstile-managed process as non-graphical. Report the user's display
++ * session (user->display, the real wayland/x11 login session) when one
++ * exists; without a graphical session the turnstiled session is returned
++ * unchanged. Adapted from Chimera Linux cports main/elogind
++ * turnstile-dbus-session.patch (same helper semantics; applied to the
++ * D-Bus session lookup instead of a single session method). */
++static Session *turnstile_session(Session *s) {
++        if (!s->service || strcmp(s->service, "turnstiled"))
++                return s;
++
++        if (s->user && s->user->display)
++                return s->user->display;
++
++        return s;
++}
++
+ /* Get login session of a process.  This is not what you are looking for these days,
+  * as apps may instead belong to a user service unit.  This includes terminal
+  * emulators and hence command-line apps. */
+@@ -444,6 +468,8 @@
+                                                  "PID "PID_FMT" does not belong to any known session", pid);
+         }
+ 
++        session = turnstile_session(session);
++
+         p = session_bus_path(session);
+         if (!p)
+                 return -ENOMEM;

@@ -62,6 +62,9 @@ binds {
     // custom-windows module click).
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: raffi" { spawn "/usr/bin/raffi-toggle"; }
+    // Owner 2027-01-01: Mod+Space (Super+Space on a TTY, Alt+Space in a
+    // nested window) toggles Raffi like the Ashell/Start button click.
+    Mod+Space hotkey-overlay-title="Run an Application: raffi" { spawn "/usr/bin/raffi-toggle"; }
     Mod+W hotkey-overlay-title="Window Switcher" { spawn "raffi" "-i" "win "; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: veila" { spawn "veila" "lock"; }
 

@@ -1,5 +1,8 @@
 [background]
 path = "/usr/share/wallpapers/feralos-default.png"
+# Fill the screen (GTK ContentFit.Fill: scales to fill, may stretch the
+# aspect ratio; "Cover" would crop instead). Requires GTK >= 4.8 support.
+fit = "Fill"
 
 [GTK]
 application_prefer_dark_theme = true

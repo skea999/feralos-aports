@@ -4,6 +4,9 @@
 # daemon (it restores the last wallpaper from the user cache at startup),
 # then seed the FeralOS default ONCE per user home (marker
 # ~/.config/wayle/.wallpaper-seeded — apk updates never re-impose it).
+# The seed uses --resize stretch = fill the screen without preserving the
+# aspect ratio (the awww counterpart of ReGreet/GTK ContentFit.Fill; the
+# awww default "crop" strips instead, "fit" letterboxes).
 # The wrapper holds the daemon for the session lifetime (dinit
 # type=process supervision).
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
@@ -21,7 +24,7 @@ awww-daemon &
 sleep 1
 if [ -f /usr/share/wallpapers/feralos-default.png ] && [ ! -f "$HOME/.config/wayle/.wallpaper-seeded" ]; then
     i=0
-    until awww img /usr/share/wallpapers/feralos-default.png >/dev/null 2>&1; do
+    until awww img --resize stretch /usr/share/wallpapers/feralos-default.png >/dev/null 2>&1; do
         i=$((i + 1))
         [ "$i" -ge 15 ] && break
         sleep 1

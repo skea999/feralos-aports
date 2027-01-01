@@ -1,0 +1,26 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# raffi-config: FeralOS Raffi skel configuration (ADR-013). Wires the
+# system commands to the FeralOS stack exactly like ashell-config:
+# lock -> veila lock, suspend -> loginctl suspend, reboot -> feralos-reboot
+# (init-agnostic), shutdown -> loginctl poweroff; hibernate hidden.
+pkgname=raffi-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS Raffi skel config: system commands wired to Veila/loginctl/feralos-reboot"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="raffi"
+makedepends=""
+source="raffi.yaml"
+options="!check" # static config, proven live by the raffi harness checks
+
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -d "$pkgdir/etc/skel/.config/raffi"
+	install -m644 "$srcdir/raffi.yaml" "$pkgdir/etc/skel/.config/raffi/raffi.yaml"
+}
+sha512sums="
+fa3b52b98b06809039363ea6f0c908245f2edb782ccba3f06b499d4340c30facba4b7c5bac1fabd0a5e1241fbcf7a00ae2fea99f73cb7a96db5cf1146f5ce637  raffi.yaml"

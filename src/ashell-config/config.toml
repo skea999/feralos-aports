@@ -162,3 +162,14 @@ shutdown_cmd = "loginctl poweroff"
 suspend_cmd = "loginctl suspend"
 reboot_cmd = "feralos-reboot"
 logout_cmd = "loginctl kill-user $(whoami)"
+
+# Logging: WARN and above by default, written under /var/log (the per-user
+# dinit log dir, created by the installer owned by the user). Ashell's
+# built-in flexi_logger rotates its own files (AgeOrSize: 1 day or 10 MB,
+# keeps 7). The installer's enableDebug flips `level` to "debug" in the
+# session user's copy (the wrapper unsets RUST_LOG: env_or_parse lets
+# RUST_LOG override `level`).
+[logging]
+level = "warn"
+target = "file"
+directory = "/var/log/dinit/$USER"

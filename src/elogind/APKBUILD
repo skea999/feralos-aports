@@ -82,7 +82,7 @@ subpackages="
 	$pkgname-bash-completion
 	busctl:_busctl
 	"
-source="https://github.com/elogind/elogind/archive/v$pkgver/elogind-v$pkgver.tar.gz
+source="https://github.com/elogind/elogind/archive/v$_upstream/elogind-v$_upstream.tar.gz
 	elogind.initd
 	0001-shared-remove-gshadow.patch
 	0002-basic-use-sh-instead-of-bash-in-the-shebang.patch

@@ -51,6 +51,8 @@ source="https://download.gnome.org/sources/xdg-desktop-portal-gnome/${_upstream%
 	gsettings-desktop-schemas-dep.patch
 	"
 options="!check" # no tests
+# tarball dir follows the UPSTREAM version, not our 999.<upstream> pkgver
+builddir="$srcdir/xdg-desktop-portal-gnome-$_upstream"
 
 build() {
 	abuild-meson \

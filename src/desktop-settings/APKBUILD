@@ -5,6 +5,8 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.77.1 (r0): KDE color scheme values use KConfig decimal r,g,b triplets
+# and complete KDE sections/effects/WM keys (fixes black KDE backgrounds).
 # v0.77.0 (r0): Flatpak theming fixes (KDE modern color keys + kdeglobals/
 # color-schemes mounts + platform theme env, LibreOffice Flatpak config path,
 # Thunderbird/Waterfox profile discovery, LocalSend/Organic Maps/Rclone Manager
@@ -22,7 +24,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.77.0
+pkgver=0.77.1
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -83,4 +85,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="c218dae0d76f052ab0b0f135f7add441a9a9c6cee1f5df8595a09e272be9dcd810d19cb94b93835e7a6702997d437528b2340a17fc0339b4be42333d8312eea0  desktop-settings-0.77.0.tar.gz"
+sha512sums="0993ca2e9690c6932c26d47d416a668214306f28d6b19459db07549c680c644f526d6cfdd2bc1b27845a62621c3977042d0265fc4b9c64da3118cfc63e2177cc  desktop-settings-0.77.1.tar.gz"

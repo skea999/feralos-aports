@@ -1,0 +1,29 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# netfilter-dns-config: FeralOS nftables drop-in blocking plaintext DNS
+# egress (UDP/TCP 53) once encrypted DNS is active (ADR-023). Installed
+# ONLY when firewall.enable && dns.encrypted (features/firewall.go package
+# selection); plain mode does not install it. Loopback (local dnscrypt stub)
+# and the dnscrypt service user (Alpine default bootstrap_resolvers /
+# netprobe on port 53) are exempted.
+pkgname=netfilter-dns-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS nftables drop-in: block plaintext DNS egress (UDP/TCP 53)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="nftables"
+makedepends=""
+source="70-feralos-dns.nft"
+options="!check" # static nftables rules; validated by the firewall selftests
+
+build() { return 0; }
+check() { return 0; }
+package() {
+	install -Dm644 "$srcdir/70-feralos-dns.nft" \
+		"$pkgdir/etc/nftables.d/70-feralos-dns.nft"
+}
+sha512sums="
+46a26b47fdd208eef68e57973ab8cfe716c125e265d84f3b0763122b29b51aa7ccac8edbef7ef35a828d2a7da357a35a6876c860283b75b68850b74705a16380  70-feralos-dns.nft
+"

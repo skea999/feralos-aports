@@ -1,0 +1,18 @@
+# FeralOS plaintext DNS egress block (ADR-023) — included by Alpine's
+# shipped /etc/nftables.nft after the base inet filter table. This config
+# package is installed ONLY when firewall.enable && dns.encrypted
+# (features/firewall.go package selection): plain DNS mode does not pull it
+# and keeps direct UDP/TCP 53 egress to the configured nameservers.
+#
+# Loopback allows the local dnscrypt-proxy stub on 127.0.0.1:53. The Alpine
+# default dnscrypt-proxy.toml still uses plaintext bootstrap_resolvers
+# (8.8.8.8:53, 1.1.1.1:53) and netprobe_address (8.8.8.8:53), so the
+# dnscrypt service user is exempted; no other process can send plaintext
+# DNS off-host. dnscrypt-proxy's DoH/DNSCrypt upstream traffic is on 443
+# and is unaffected.
+add rule inet filter output oifname "lo" udp dport 53 accept comment "FeralOS: allow local DNS stub (loopback UDP/53)"
+add rule inet filter output oifname "lo" tcp dport 53 accept comment "FeralOS: allow local DNS stub (loopback TCP/53)"
+add rule inet filter output meta skuid "dnscrypt" udp dport 53 accept comment "FeralOS: allow dnscrypt-proxy bootstrap DNS (UDP/53)"
+add rule inet filter output meta skuid "dnscrypt" tcp dport 53 accept comment "FeralOS: allow dnscrypt-proxy bootstrap DNS (TCP/53)"
+add rule inet filter output udp dport 53 counter drop comment "FeralOS: block plaintext DNS egress (UDP/53)"
+add rule inet filter output tcp dport 53 counter drop comment "FeralOS: block plaintext DNS egress (TCP/53)"

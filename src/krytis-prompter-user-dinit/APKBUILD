@@ -8,14 +8,14 @@
 # installed (by the niri-family package lists).
 pkgname=krytis-prompter-user-dinit
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="User dinit service for krytis-prompter (org.gnome.keyring.SystemPrompter)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="dinit krytis-prompter feralos-dbus-activate"
 makedepends=""
-source="org.gnome.keyring.SystemPrompter.user org.gnome.keyring.SystemPrompter.service"
+source="org.gnome.keyring.SystemPrompter.user org.gnome.keyring.SystemPrompter.service krytis-prompter-session"
 
 build() { return 0; }
 check() { return 0; }
@@ -26,9 +26,12 @@ package() {
 	# D-Bus activation override: the effective Exec starts the dinit unit.
 	install -Dm644 "$srcdir/org.gnome.keyring.SystemPrompter.service" \
 		"$pkgdir/usr/share/dinit/dbus-services/org.gnome.keyring.SystemPrompter.service"
+	install -Dm755 "$srcdir/krytis-prompter-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/krytis-prompter-session"
 }
 
 sha512sums="
-dec70de7e68685676e8bd95db276874ff9d9430137c655922fc779711ab0fc9e8ce6552d618130cb1fa645f40aa8bf1e40e4740db1bffa7b9b61a26cbfd5fc14  org.gnome.keyring.SystemPrompter.user
+6efcd0124774e13099207ba51dff43fec03d151c374c43e689472969af2c730bd814d27b674f98c299b4bfbd258a5fd8afe1ee7c5d2eca1462743f75a2c82db0  org.gnome.keyring.SystemPrompter.user
 bde82b29ead6aa580d5f6ddf299de90e33fcaa73428e45558771cc1c7ffc1d8d0d5b41a7e174c977d7c3cfd3ce7e2348a95d0bbc00982e3d37ec503b27ec4a11  org.gnome.keyring.SystemPrompter.service
+2ecca4df512376dbfccc31cf4e18b0650057df7a5bd695f48983a22460a87dc05805414260aa1154ac1933f48c216839e812cb90545eb4810bf5d173537c7b22  krytis-prompter-session
 "

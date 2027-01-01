@@ -5,7 +5,7 @@
 # dinit shim override in /usr/share/dinit/dbus-services/). Idle-exit: when
 # the instance quits the unit stops (activation restarts it); do NOT respawn.
 type = process
-command = /usr/bin/key-rack --gapplication-service
+command = /etc/dinit.d/user/scripts/key-rack-session
 smooth-recovery = false
 restart = on-failure
 working-dir = $HOME

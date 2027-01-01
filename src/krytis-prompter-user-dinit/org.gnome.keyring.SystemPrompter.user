@@ -5,7 +5,7 @@
 # Idle-exits 60s after the last prompt (short-lived app service): do NOT
 # respawn; the next prompt re-activates through the dbus shim.
 type = process
-command = /usr/bin/krytis-prompter
+command = /etc/dinit.d/user/scripts/krytis-prompter-session
 smooth-recovery = false
 restart = on-failure
 working-dir = $HOME

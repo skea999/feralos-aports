@@ -1,0 +1,20 @@
+#!/bin/sh
+# krytis-prompter-session: resolve the compositor wayland socket before exec (the
+# user-dinit environment carries no WAYLAND_DISPLAY; compositor socket is the
+# bare wayland-<n>, suffixed twins must not win). Same pattern as the portal
+# wrappers; D-Bus activation can race the compositor socket, so wait bounded.
+i=0
+while [ $i -lt 60 ]; do
+    for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+        [ -S "$s" ] || continue
+        case "${s##*/}" in
+        wayland-[0-9]|wayland-[0-9][0-9]) WAYLAND_DISPLAY="${s##*/}" ;;
+        esac
+    done
+    [ -n "${WAYLAND_DISPLAY:-}" ] && break
+    sleep 0.5
+    i=$((i + 1))
+done
+[ -n "${WAYLAND_DISPLAY:-}" ] || { echo "krytis-prompter-session: no compositor wayland socket after 30s" >&2; exit 1; }
+export WAYLAND_DISPLAY
+exec /usr/bin/krytis-prompter

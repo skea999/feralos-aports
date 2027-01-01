@@ -8,14 +8,14 @@
 # the install-time feralos-dbus-audit resolves and apk-adds it.
 pkgname=key-rack-user-dinit
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="User dinit service for key-rack (app.drey.KeyRack GApplication)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
 license="MIT"
 depends="dinit key-rack feralos-dbus-activate"
 makedepends=""
-source="app.drey.KeyRack.user app.drey.KeyRack.service"
+source="app.drey.KeyRack.user app.drey.KeyRack.service key-rack-session"
 
 build() { return 0; }
 check() { return 0; }
@@ -26,9 +26,12 @@ package() {
 	# D-Bus activation override: the effective Exec starts the dinit unit.
 	install -Dm644 "$srcdir/app.drey.KeyRack.service" \
 		"$pkgdir/usr/share/dinit/dbus-services/app.drey.KeyRack.service"
+	install -Dm755 "$srcdir/key-rack-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/key-rack-session"
 }
 
 sha512sums="
-a1f27bde34760a382bd564a868581a05cbaf3ad43da88f3051c3f0d60e674336571f71d12f4f4df77efeb3c89ce490e463c3f65cff3d3cbc61bafd711bcbd197  app.drey.KeyRack.user
+6e5e3f07e81e1d6f6e44b35aeee6a94ca6b3397a910c3b56468455f3b74b7c75d8da1ffd563266c34fc8aa61ecdf9571ea3bab6cf6f4093c464d3a2ef0ce63d8  app.drey.KeyRack.user
 34e9a23830230b30f260abb03f29bd5a2f9bc6d20c14f69e29f9421c8e4a147d83ad50fc98e7ba98356a862a771c389d16f84c26e9262d1b5e13006dc484a4e8  app.drey.KeyRack.service
+971ebc5581dcb3fd5e2dccd3810c489c0e81081b8f9192ee791a3cf7c5b704a7ff112181b84cb10843166ab118c8f5b258245d027a867d6b8094ddaefb799ce5  key-rack-session
 "

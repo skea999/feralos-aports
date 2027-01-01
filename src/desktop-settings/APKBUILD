@@ -5,6 +5,8 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.79.0 (r0): awww resize mode dropdown/preference (crop/fit/stretch/no)
+# in both awww sections, Niri startup --resize, and CLI parity.
 # v0.78.0 (r0): log-notify integration (userspace-only config editor,
 # copy-system-config from /etc, upstream log-notify --validate v0.3.0).
 # v0.77.1 (r0): KDE color scheme values use KConfig decimal r,g,b triplets
@@ -26,7 +28,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.78.0
+pkgver=0.79.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -87,4 +89,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="020652a31bbdeed8542d3f5533f2fbaf20281f9284c8094f554dd96d77651320c11f0ff97ff6b17ff16e45ff9f42f3dda4d5b693361deb18172b4f01595385f6  desktop-settings-0.78.0.tar.gz"
+sha512sums="25e95b839b85745a9aa214e47ae5d6bb73dc29bc261b988068d9ddc7349d6cdf8f233164d9ab12ab6894bbfed276b0dded47d0c737817bd3bc802c36e4c6593d  desktop-settings-0.79.0.tar.gz"

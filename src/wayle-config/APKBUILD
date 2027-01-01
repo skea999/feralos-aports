@@ -17,8 +17,8 @@
 #     the skel carries it and nothing writes /home at install anymore)
 #   - the reboot command = the standalone `feralos-reboot` package (the
 #     init-agnostic wrapper; wayle-config depends on it)
-#   - /usr/share/wayle/niri/base.kdl — the niri STATIC base the
-#     user config includes (prefer-no-csd, environment minus the per-install
+#   - /usr/share/niri/base.kdl — the niri STATIC base the user config
+#     includes (niri-base-config; environment minus the per-install
 #     XDG_DATA_DIRS, xwayland-satellite, the full binds set). niri >=25.11
 #     merges most sections PER-PROPERTY across includes — user overrides
 #     live in their config.kdl (installer-written), the base is

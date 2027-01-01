@@ -9,7 +9,7 @@
 # session.log redirect). grep by filename: greetd-config dispatches through
 # the names, never through a shared path.
 # This package also ships the niri STATIC base (/usr/share/dux/niri/
-# base.kdl — prefer-no-csd, environment minus the per-install XDG_DATA_DIRS,
+# base.kdl — environment minus the per-install XDG_DATA_DIRS,
 # xwayland-satellite, the xdg-user-dirs spawn) that the user config includes
 # via ABSOLUTE path (niri >=25.11 merges most sections PER-PROPERTY; user
 # overrides live in their installer-written config.kdl, the base is
@@ -47,7 +47,7 @@
 # for both DEs; owner rule: aesthetic merges).
 pkgname=dux-config
 pkgver=0.3.2
-pkgrel=1
+pkgrel=2
 pkgdesc="FeralOS niri (DMS) statics: greeter script, niri base.kdl, /etc/xdg global defaults, skel seeds"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -74,7 +74,7 @@ package() {
 	install -Dm644 "$srcdir/xdg-terminals.list" "$pkgdir/etc/xdg/xdg-terminals.list"
 }
 sha512sums="
-4a4eafbf7f1a59c195006e877857e066c6137cfccf6e0f3e2a6b4f659cfe376445ea372375d011c216f7a368c886952ab51f39822069a738934943fa2d3892b3  niri-base.kdl
+2d05ec5926ac37be7ead4cc038406a6970dbb10ec6372bcffb43bb6498745ad3cce8b330d575d8bb33a628c2ceb5bc85d89acbd00812136d798b758c67eb1f36  niri-base.kdl
 31886a632689055418afc7a6db33722cb46ffcba6403ddd4e4b916dba43bc77605424cd03737b5115345c2d9a0729d892dcafcb65d18dbee85c1cf70a4a315c1  mimeapps.list
 4adc50c4c87e1571fd12ebd5f8f26bea8524588a6f343e092f1f8226b905ecb2be2f5b530bceda6e8a6002fcfeccd18db720a74ce97dc3e9797fc3f4e43640ed  xdg-terminals.list
 6bf1a4ffbd5cf68ff1ab504b66c2f164fb0a5c5e9854601d555e6d761d6acc192aea4fd2a50c06ce19cd5503d1305634a3b1cfea90e0708e8e4295710090f494  skel-settings.json

@@ -21,8 +21,7 @@ package() {
 	# icons as iced TEXT glyphs of an installed font (no SVG/PNG lookup) and
 	# the TTF carries the bear in ALL color formats (CBDT+COLRv1+silhouette)
 	# — see feralos-branding/APKBUILD + tools/iconfont/build_iconfont.py.
-	# niri static base (DE-agnostic — shared shape with wayle-config):
-	# prefer-no-csd, env, xwayland-satellite, the full binds set.
+	# (niri static base/CSD settings live in niri-base-config, not here.)
 }
 sha512sums="
 ba0a16d7471f74a773c65bf1cc5c82920bf4948be4bdedf002e8e8e4cec522ddeef508a93e92044748180cac20b6d6bdaaee945858e8f1c3a09a6b829e59c78a  config.toml"

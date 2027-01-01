@@ -1,19 +1,19 @@
-// FeralOS niriWayle — niri STATIC base (wayle-config; ADR-013 wave C).
+// FeralOS niri-family — niri STATIC base (niri-base-config; ADR-013 wave C).
 // The installer's /home/<user>/.config/niri/config.kdl carries the
 // per-install parts (input keymap + XDG_DATA_DIRS) and includes THIS file:
 //
-//     include "/usr/share/feralos/wayle/niri/base.kdl"
+//     include "/usr/share/niri/base.kdl"
 //
 // niri (>=25.11) merges most sections PER-PROPERTY across includes — to
 // override a single bind, add your own binds block in config.kdl; only
 // the keys you set change (the base file is package-owned: upgrades
 // replace it, customize via your config.kdl instead).
-// Merged here: prefer-no-csd, environment (per-key; XDG_DATA_DIRS stays
-// per-install in config.kdl), xwayland-satellite, and the FULL binds set.
+// Merged here: environment (per-key; XDG_DATA_DIRS stays per-install in
+// config.kdl), xwayland-satellite, and the FULL binds set.
+// NO prefer-no-csd: client-side headerbars/CSD stay enabled (owner
+// decision 2027-01-01 — apps draw their own headerbar).
 // NOTE: no hotkey-overlay skip-at-startup — the "Important Hotkeys"
 // overlay is wanted (shows the keybind cheatsheet at login).
-
-prefer-no-csd
 
 environment {
     XDG_SESSION_TYPE "wayland"
@@ -21,10 +21,6 @@ environment {
     XDG_CURRENT_DESKTOP "niri"
     QT_QPA_PLATFORM "wayland"
     QT_QPA_PLATFORMTHEME "xdgdesktopportal"
-    // Hard override: Qt drops client-side decorations (niri's prefer-no-csd
-    // also works via xdg-decoration negotiation; this env guarantees it —
-    // value must be numeric "1", "true" parses to 0 and does NOT disable).
-    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
     SDL_VIDEO_DRIVER "wayland"
     CLUTTER_BACKEND "wayland"

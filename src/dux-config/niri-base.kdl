@@ -1,22 +1,16 @@
-// FeralOS niri (DMS) — niri STATIC base (dms-config; ADR-013 wave C).
+// FeralOS niri (Dux/DMS) — niri STATIC base (dux-config; ADR-013 wave C).
 // The installer's /home/<user>/.config/niri/config.kdl carries the
 // per-install parts (input keymap + XDG_DATA_DIRS) and the per-version DMS
 // fragments (`dms setup` generates ~/.config/niri/dms/*.kdl) and includes
 // THIS file:
 //
-//     include "/usr/share/dms/niri/base.kdl"
+//     include "/usr/share/dux/niri/base.kdl"
 //
 // niri (>=25.11) merges most sections PER-PROPERTY across includes — user
 // overrides live in their config.kdl (installer-written), the base is
 // package-owned and upgrade-replaceable by design.
-
-// CSD off (Windows-like): niri asks apps to omit client-side titlebars —
-// window controls live on the DMS bar (dms-window-buttons widget) plus keys
-// (Mod+Q close / Mod+F maximize / Mod+Shift+F fullscreen). DMS's own embedded
-// niri config ships prefer-no-csd active too. Caveats (niri docs): floating
-// windows lose resize handles — resize with Mod+right-click; apps must be
-// restarted for the change to apply.
-prefer-no-csd
+// NO prefer-no-csd: client-side headerbars/CSD stay enabled (owner
+// decision 2027-01-01 — apps draw their own headerbar).
 
 environment {
     XDG_SESSION_TYPE "wayland"
@@ -24,10 +18,6 @@ environment {
     XDG_CURRENT_DESKTOP "niri"
     QT_QPA_PLATFORM "wayland"
     QT_QPA_PLATFORMTHEME "xdgdesktopportal"
-    // Hard override: Qt drops client-side decorations (niri's prefer-no-csd
-    // also works via xdg-decoration negotiation; this env guarantees it —
-    // value must be numeric "1", "true" parses to 0 and does NOT disable).
-    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
     SDL_VIDEO_DRIVER "wayland"
     CLUTTER_BACKEND "wayland"

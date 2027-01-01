@@ -1,0 +1,26 @@
+#!/bin/sh
+# xdg-desktop-portal-gnome session wrapper: resolve the compositor wayland
+# socket and pin GDK to wayland (same pattern as the gtk portal wrapper —
+# the user-dinit env carries neither WAYLAND_DISPLAY nor DISPLAY at unit
+# start, and a missing wayland display would make GTK abort). Waits bounded
+# for the bare wayland-<n> socket (suffixed twins like wayland-1-awww-daemon
+# sort later and must not win). The Gnome portal backend serves niri's
+# ScreenCast (org.gnome.Mutter.ScreenCast) and Screenshot
+# (org.gnome.Shell.Screenshot) dialogs.
+i=0
+while [ $i -lt 60 ]; do
+    for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+        [ -S "$s" ] || continue
+        case "${s##*/}" in
+        wayland-[0-9]|wayland-[0-9][0-9]) WAYLAND_DISPLAY="${s##*/}" ;;
+        esac
+    done
+    [ -n "${WAYLAND_DISPLAY:-}" ] && break
+    sleep 0.5
+    i=$((i + 1))
+done
+echo "portal-gnome wrapper: XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-UNSET} resolved=${WAYLAND_DISPLAY:-NONE} waited_loops=$i" >&2
+[ -n "${WAYLAND_DISPLAY:-}" ] || { echo "portal-gnome wrapper: no compositor wayland socket after 30s" >&2; exit 1; }
+export WAYLAND_DISPLAY
+export GDK_BACKEND=wayland
+exec /usr/libexec/xdg-desktop-portal-gnome

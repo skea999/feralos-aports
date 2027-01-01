@@ -1,0 +1,14 @@
+# dinit user service: xdg-desktop-portal-gnome
+# (org.freedesktop.impl.portal.desktop.gnome). Unit name = canonical session
+# D-Bus bus name (ADR-010); D-Bus activation is routed through
+# $XDG_RUNTIME_DIR/dbus-1/services/org.freedesktop.impl.portal.desktop.gnome.service
+# -> feralos-dbus-activate -> this unit. The session wrapper resolves
+# WAYLAND_DISPLAY and pins GDK_BACKEND=wayland (same as the gtk portal).
+type = process
+smooth-recovery = true
+restart = on-failure
+load-options = sub-vars
+logfile = /var/log/dinit/$USER/org.freedesktop.impl.portal.desktop.gnome.log
+command = /etc/dinit.d/user/scripts/xdg-desktop-portal-gnome-session
+working-dir = $HOME
+depends-on = dbus.user

@@ -1,0 +1,38 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# User dinit service for xdg-desktop-portal-gnome (org.freedesktop.impl.portal.desktop.gnome):
+# niri's ScreenCast/Screenshot backend (org.gnome.Mutter.ScreenCast +
+# org.gnome.Shell.Screenshot). Unit name = canonical session bus name
+# (ADR-010); the activation override here routes D-Bus activation through
+# feralos-dbus-activate to the supervised unit. Package name =
+# <who-owns(Exec)>-user-dinit so the install-time feralos-dbus-audit resolves
+# and apk-adds it when xdg-desktop-portal-gnome is installed.
+pkgname=xdg-desktop-portal-gnome-user-dinit
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="User dinit service for xdg-desktop-portal-gnome (ScreenCast/Screenshot)"
+url="https://github.com/skea999/feralos-aports"
+arch="all"
+license="MIT"
+depends="dinit xdg-desktop-portal-gnome feralos-dbus-activate"
+makedepends=""
+source="org.freedesktop.impl.portal.desktop.gnome.user org.freedesktop.impl.portal.desktop.gnome.service xdg-desktop-portal-gnome-session"
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/org.freedesktop.impl.portal.desktop.gnome.user" \
+		"$pkgdir/etc/dinit.d/user/org.freedesktop.impl.portal.desktop.gnome.user"
+	# D-Bus activation override: the effective Exec starts the dinit unit.
+	install -Dm644 "$srcdir/org.freedesktop.impl.portal.desktop.gnome.service" \
+		"$pkgdir/usr/share/dinit/dbus-services/org.freedesktop.impl.portal.desktop.gnome.service"
+	install -Dm755 "$srcdir/xdg-desktop-portal-gnome-session" \
+		"$pkgdir/etc/dinit.d/user/scripts/xdg-desktop-portal-gnome-session"
+}
+
+sha512sums="
+9dae28ca59737c4acfc831c6a54ee8ee6da724bc6f7107ae43f30b6a416e49b401c2025b744110f2459f492dab9c89577e1af0bcedd342cf33a5eec612f34fa1  org.freedesktop.impl.portal.desktop.gnome.service
+614c653f8b7ebbc7d40580ed2cf6e35c4474ecbe8ef0a4054a3b30834fc5d9b206f6e6db4eb407166c0b63e042e6f28542f766b93d5640a45d5a6e466009148f  org.freedesktop.impl.portal.desktop.gnome.user
+0e1c331b360b6376195511c3af7b2d2c13c73cc23fa1dc46e0c89e2b2593a47fdcebafeec7fb3a54b6f3ef82ca79bfb3d709aae05d6451263d5944ada69b33b4  xdg-desktop-portal-gnome-session
+"

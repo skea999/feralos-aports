@@ -37,6 +37,8 @@ lockstep with upstream. Rationale comment lives in each conflicting APKBUILD.
 | `elogind-dinit` / `seatd-dinit`, DM services | ours | 7 |
 | `turnstile` | [chimera-linux/turnstile](https://github.com/chimera-linux/turnstile) (989.0.1.11) | 7 |
 | `polkit` (patched) | Alpine APKBUILD + Chimera `turnstile.patch` (989.127) | 7 |
+| `elogind` (patched) | Alpine APKBUILD 255.24 + `0011-turnstile-session-resolve-to-display.patch` (989.255.24): `Manager.GetSessionByPID` resolves a `turnstiled` session to the user's display session (Chimera cports `turnstile-dbus-session.patch` helper, applied to the D-Bus lookup) so oo7/other clients classify user-dinit processes as graphical; update procedure in `src/elogind/README.md` | desktop |
+| `xdg-desktop-portal-gnome` (patched) | Alpine APKBUILD 51.0 (999.51.0) without `nautilus` + `-Dsystemd=disabled`: real niri ScreenCast (`org.gnome.Mutter.ScreenCast`) / Screenshot (`org.gnome.Shell.Screenshot`) backend; replaces the former empty 999 shadow dummy; update procedure in `src/xdg-desktop-portal-gnome/README.md` | desktop |
 | `cli11` | [CLIUtils/CLI11](https://github.com/CLIUtils/CLI11) (2.7.2) — quickshell build dep, absent in Alpine | desktop |
 | `quickshell` | [outfoxxed/quickshell](https://quickshell.org/) (0.3.1) — QtQuick shell toolkit (DMS runtime dep); crash-handler dropped (cpptrace absent in Alpine) | desktop |
 | `dms-shell` | [duxlabs-dev/dux-shell](https://github.com/duxlabs-dev/dux-shell) (1.6.2, tag `v1.6.2`) — Quickshell desktop shell, QML embedded in Go binary (+ `dank-qml-common` merged from tag `v1.6.0` in `prepare()`); musl native, replaces nix dms-shell | desktop |
@@ -79,8 +81,8 @@ Client setup on an Alpine system (key + repositories + verification):
 
 ## CI / Publishing
 
-GitHub Actions (`.github/workflows/build.yml`): build on `alpine:latest`
-(latest stable — matches installer's `branch: latest-stable`) →
+GitHub Actions (`.github/workflows/build.yml`): build on `alpine:3.25`
+(pinned to the installer's branch per ADR-020) →
 `apk index` + `abuild-sign` → GitHub Pages.
 Published layout: `feralos.pub` + `feralos-aports/x86_64/{APKINDEX.tar.gz,*.apk}`.
 

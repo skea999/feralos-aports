@@ -4,6 +4,9 @@
 # run WITHOUT a shell (no $(whoami) etc.); unset entries keep Raffi defaults
 # (display_off/ logout use the detected niri compositor commands).
 version: 1
+# desktop-settings (dsctl theming apply) requires a general mapping to parse
+# and rewrite the managed theme keys; Raffi itself defaults every field.
+general: {}
 addons:
   system:
     enabled: true

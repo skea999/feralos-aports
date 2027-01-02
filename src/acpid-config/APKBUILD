@@ -1,0 +1,28 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# acpid-config: FeralOS ACPI event handler (ADR-013 static config). Replaces
+# Alpine's /etc/acpi/handler.sh (replaces="acpid") so the power button always
+# reaches /usr/bin/poweroff -> /usr/libexec/feralos-power, headless and
+# desktop alike. Sleep/lid use the same central helper. elogind is told to
+# ignore system buttons/lid via elogind-config (one owner only).
+pkgname=acpid-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS ACPI handler: power/sleep/lid through the central power helper"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends="acpid feralos-power"
+replaces="acpid"
+makedepends=""
+source="handler.sh"
+options="!check" # static handler, proven live by the power harness checks
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm755 "$srcdir/handler.sh" "$pkgdir/etc/acpi/handler.sh"
+}
+sha512sums="
+1b520b8ea82c23fc82f262f96dfed1505c3734c78216ff5568a275e75af48eadffc91aae8af2723e3eaccc119a4707bac7a28bf78d78f78acd683653ef954904  handler.sh"

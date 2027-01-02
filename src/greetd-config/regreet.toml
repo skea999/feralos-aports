@@ -11,10 +11,6 @@ font_name = "DejaVu Sans 16"
 icon_theme_name = "Adwaita"
 theme_name = "Adwaita"
 
-[commands]
-reboot = ["reboot"]
-poweroff = ["poweroff"]
-
 [appearance]
 greeting_msg = "Welcome back!"
 

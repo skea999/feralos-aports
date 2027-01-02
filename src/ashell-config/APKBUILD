@@ -1,7 +1,7 @@
 # Maintainer: FeralOS <dev@feralos.org>
 pkgname=ashell-config
 pkgver=1.0.0
-pkgrel=20
+pkgrel=21
 pkgdesc="FeralOS Ashell session config: skel config.toml (zero-config ready, hot-reload)"
 url="https://github.com/skea999/feralos-aports"
 arch="all"
@@ -24,4 +24,4 @@ package() {
 	# (niri static base/CSD settings live in niri-base-config, not here.)
 }
 sha512sums="
-24e8a8bd19e5a42ced0b105f87c4629a405ff8fa95f737d77f2b2e43f78d41cb48028e0762e1d3690720567ad776acaf7f65e41026d1da809dbe3bac718456bb  config.toml"
+39b7dd8ae02add9e7931427bea9a1f28eeac0ca4f32f406b9ffacbc6d8c2e96bbd41ce8db259637158875d2dec67642a17b0874e1b06044bb9870984954a2026  config.toml"

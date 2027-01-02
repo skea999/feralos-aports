@@ -23,7 +23,7 @@
 # identically (greeter user, dirs, fontconfig USER-cache pre-build).
 pkgname=greetd-config
 pkgver=0.2.0
-pkgrel=5
+pkgrel=6
 pkgdesc="FeralOS common greetd configuration (vt 7, greeter.sh entry point)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -49,5 +49,5 @@ package() {
 	install -Dm644 "$srcdir/regreet.toml" "$pkgdir/etc/greetd/regreet.toml"
 }
 sha512sums="
-2f17ebad5b11889e0acd35305d3f3862a0fee1420b5e1f2768b40c52cc7e59dab2aeeadbdbf50981c62840b39d2dbcee72e10a7ddeda71249158e01fac242579  regreet.toml
+5b5d9ca4311c8e6b417bb06a1aae93276338afbeca9b40c3b2c0da0ddb6ce39a4eaa2b56aa8aaaf5fbd6629be96feb62daed00a333ff3aa1b8dc6ea09a00eb77  regreet.toml
 509eef836d2e0b37f40a9486422de5f9ab8157125c084c10db043a99ec5e923ce683928800e115fab486ee68f03ffe2d823dbe1dfbd5604d98c8cc88a3e66359  greetd-config.post-install"

@@ -22,12 +22,12 @@
 #   - the FeralOS branding: logo as a system hicolor icon (Wayle/Raffi
 #     launcher) + the default wallpapers (the regreet background points at
 #     the 1080p target)
-#   - /usr/bin/feralos-reboot — the init-agnostic session reboot wrapper
+#   - /usr/bin/feralos-power — the init-agnostic session reboot wrapper
 #     (dinit: `sudo -n /usr/bin/reboot` — the loginctl path is broken
 #     there, elogind's busybox follow-up makes dinit overwrite
 #     REBOOT→HALT — vs `loginctl reboot` under OpenRC; /run/dinitctl
 #     probe). The sudoers NOPASSWD rule the sudo path requires ships in
-#     feralos-reboot (this package's depends).
+#     feralos-power (this package's depends).
 #   - /usr/bin/xdg-su — the niri wrapper (alacritty + su; matches *niri*
 #     so both session types hit it). NO Alpine package ships
 #     /usr/bin/xdg-su (verified: apk file-search empty) — the path is
@@ -58,12 +58,12 @@
 #     written by the installer (a69b48c); ADR-013 static config.
 pkgname=niri-base-config
 pkgver=0.4.0
-pkgrel=11
+pkgrel=12
 pkgdesc="FeralOS shared niri-family statics (dconf, NM, skel niri entry, branding, oo7 passwd PAM, portals)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="adwaita-icon-theme feralos-branding xdg-su feralos-reboot"
+depends="adwaita-icon-theme feralos-branding xdg-su feralos-power"
 makedepends=""
 source="dconf-profile-user 10-manage.conf interfaces
 	niri-base-config.post-install skel-niri-config.kdl pam-passwd niri-portals.conf niri-base.kdl
@@ -119,7 +119,7 @@ package() {
 	install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
 	ln -s ../../../../feralos/branding/feralos-logo.svg \
 		"$pkgdir/usr/share/icons/hicolor/scalable/apps/feralos-logo.svg"
-	# the standalone tools (feralos-reboot, xdg-su) = their OWN packages
+	# the standalone tools (feralos-power, xdg-su) = their OWN packages
 	# (owner rule) — pulled here via depends, not shipped
 }
 sha512sums="

@@ -1,0 +1,124 @@
+#!/bin/sh
+# feralos-power — FeralOS init-agnostic power helper + standard command shim.
+# Installed at /usr/libexec/feralos-power; /usr/bin/{reboot,poweroff,halt,
+# shutdown,soft-reboot,systemctl} are symlinks to this file (argv[0] selects
+# the front-end). Root calls dispatch directly to the init (dinit-shutdown /
+# OpenRC busybox); non-root goes through loginctl (elogind + polkit).
+# elogind (patched 0012) invokes this file as root with an explicit action.
+
+set -u
+prog=${0##*/}
+
+die() { echo "feralos-power: $*" >&2; exit 1; }
+is_root() { [ "$(id -u)" = 0 ]; }
+
+init_dispatch() {
+	action=$1
+	case "$action" in
+	poweroff|reboot|halt|soft-reboot)
+		if [ -S /run/dinitctl ]; then
+			case "$action" in
+			poweroff) exec /usr/sbin/dinit-poweroff ;;
+			reboot) exec /usr/sbin/dinit-reboot ;;
+			halt) exec /usr/sbin/dinit-halt ;;
+			soft-reboot) exec /usr/sbin/dinit-soft-reboot ;;
+			esac
+		else
+			case "$action" in
+			poweroff) exec /sbin/poweroff ;;
+			reboot) exec /sbin/reboot ;;
+			halt) exec /sbin/halt ;;
+			soft-reboot) die "soft-reboot requires dinit" ;;
+			esac
+		fi
+		;;
+	suspend)
+		if command -v loginctl >/dev/null 2>&1 && \
+		   [ -S /run/dbus/system_bus_socket ] && \
+		   loginctl suspend >/dev/null 2>&1; then
+			exit 0
+		fi
+		if [ -w /sys/power/state ]; then
+			echo mem > /sys/power/state
+			exit $?
+		fi
+		die "cannot suspend (no elogind and /sys/power/state not writable)"
+		;;
+	hibernate|hybrid-sleep|suspend-then-hibernate)
+		command -v loginctl >/dev/null 2>&1 || die "$action requires elogind"
+		exec loginctl "$action"
+		;;
+	kexec)
+		[ -x /sbin/kexec ] || die "kexec not available"
+		exec /sbin/kexec -e
+		;;
+	*)
+		die "unknown action: $action"
+		;;
+	esac
+}
+
+run_action() {
+	action=$1
+	if is_root; then
+		init_dispatch "$action"
+	else
+		command -v loginctl >/dev/null 2>&1 || die "$action requires root (no elogind/loginctl)"
+		exec loginctl "$action"
+	fi
+}
+
+cmd_shutdown() {
+	action=poweroff
+	skip_time=0
+	for arg in "$@"; do
+		if [ "$skip_time" = 1 ]; then skip_time=0; continue; fi
+		case "$arg" in
+		-r|--reboot) action=reboot ;;
+		-h|-P|-p|--poweroff) action=poweroff ;;
+		-H|--halt) action=halt ;;
+		-c|--cancel) exit 0 ;;
+		-k|--kexec) action=kexec ;;
+		-f|-n) ;;
+		-t) skip_time=1 ;;
+		now|+[0-9]*|[0-9]*) ;;
+		-*) die "unsupported shutdown option: $arg" ;;
+		esac
+	done
+	run_action "$action"
+}
+
+cmd_systemctl() {
+	verb=""
+	for arg in "$@"; do
+		case "$arg" in
+		--now|--force|--no-wall|--no-block|--ignore-inhibitors|--quiet|--no-legend|--no-pager|--system|-f|-i|-q) ;;
+		--user) die "systemctl --user is not supported (FeralOS has no systemd)" ;;
+		--*) die "unsupported systemctl option: $arg" ;;
+		-*) ;;
+		*) [ -z "$verb" ] && verb=$arg ;;
+		esac
+	done
+	[ -n "$verb" ] || die "systemctl: missing command"
+	case "$verb" in
+	poweroff|reboot|halt|suspend|hibernate|hybrid-sleep|suspend-then-hibernate)
+		run_action "$verb"
+		;;
+	*) die "systemctl: '$verb' is not supported (FeralOS has no systemd; only power actions are emulated)" ;;
+	esac
+}
+
+case "$prog" in
+feralos-power)
+	[ $# -ge 1 ] || die "usage: feralos-power <poweroff|reboot|halt|soft-reboot|suspend>"
+	action=$1; shift
+	run_action "$action"
+	;;
+reboot) run_action reboot ;;
+poweroff) run_action poweroff ;;
+halt) run_action halt ;;
+soft-reboot) run_action soft-reboot ;;
+shutdown) cmd_shutdown "$@" ;;
+systemctl) cmd_systemctl "$@" ;;
+*) die "unsupported invocation name: $prog" ;;
+esac

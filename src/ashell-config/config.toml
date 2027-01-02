@@ -82,21 +82,12 @@ toast_position = "BottomRight"
 # [tempo]
 # weather_location = { City = "Roma" }
 
-# FeralOS wiring — the ashell Settings panel commands (the defaults are
-# wrong on FeralOS: hyprlock is absent, Alpine has no systemctl):
-#   lock     -> veila lock          (the veila screen locker, veila-session)
-#   suspend  -> loginctl suspend    (elogind; Alpine has no systemctl)
-#   shutdown -> loginctl poweroff   (the wayle-proven poweroff path: the
-#                                     upstream default `shutdown now` = the
-#                                     busybox halt under dinit — the OS dies
-#                                     but the machine stays on)
-#   reboot   -> feralos-reboot      (init-agnostic: `sudo -n /usr/bin/reboot`
-#                                     under dinit — the upstream default
-#                                     `systemctl reboot` = absent binary, and
-#                                     `loginctl reboot` = the elogind
-#                                     REBOOT→HALT overwrite, the
-#                                     feralos-reboot package comment)
-#   logout   -> loginctl kill-user  (the elogind default, pinned explicitly)
+# Settings: only the lock command is FeralOS-specific (niri has no logind
+# Lock handler for loginctl lock-session; veila owns the lock screen). All
+# other actions use Ashell's built-in defaults: `shutdown now` goes through
+# the standard /usr/bin/shutdown wrapper, `systemctl reboot/suspend` through
+# the feralos-power systemctl shim (or its loginctl fallback), and logout's
+# `loginctl kill-user $(whoami)` through elogind.
 # The FeralOS green palette (the branding greens: #237742 the primary, the
 # near-black green background #0b130d — the same matugen palette the wayle
 # bar derives from the wallpaper).
@@ -158,10 +149,6 @@ background = "#00000000"
 
 [settings]
 lock_cmd = "veila lock"
-shutdown_cmd = "loginctl poweroff"
-suspend_cmd = "loginctl suspend"
-reboot_cmd = "feralos-reboot"
-logout_cmd = "loginctl kill-user $(whoami)"
 
 # Logging: WARN and above by default, written under /var/log (the per-user
 # dinit log dir, created by the installer owned by the user). Ashell's

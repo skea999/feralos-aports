@@ -1,7 +1,7 @@
 # elogind (FeralOS override, 989 series)
 
 Port of Alpine community/elogind **255.24** — FeralOS overrides the package
-only for one patch:
+for two patches (0011 turnstile session resolution + 0012 unified power/logout):
 
 ## Turnstile session lookup → user display session
 
@@ -66,3 +66,18 @@ patch (`aports/src/polkit/patches/turnstile.patch`) that ignores the
 5. Test: harness (selftest `turnstile_display_lookup`: `GetSessionByPID` of a
    user-dinit process must report the display session with `Type=wayland`)
    and live KeyRack/krytis prompt.
+
+## Unified power + turnstile logout (ADR-026)
+
+**Patch**: `0012-feralos-power-and-logout.patch`
+
+- `elogind_run_helper()` executes `/usr/libexec/feralos-power <verb>`
+  (poweroff/reboot/halt/kexec) as root instead of the configured
+  `/sbin/{poweroff,reboot,halt}` busybox paths. The helper dispatches to
+  dinit-shutdown on dinit and `/sbin/*` on OpenRC, so `loginctl
+  poweroff/reboot/halt` works on both inits (no REBOOT→HALT race, no
+  system-shutdown hook needed).
+- `bus_session_method_terminate()` calls `user_stop(user, force=true)` when
+  the target session's service is `turnstiled`, so standard
+  `loginctl terminate-session` logs the user out (stops both the shared
+  user-manager session and the display session).

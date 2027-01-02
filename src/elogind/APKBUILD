@@ -44,7 +44,7 @@
 pkgname=elogind
 _upstream=255.24
 pkgver=989.$_upstream
-pkgrel=0
+pkgrel=1
 pkgdesc="Standalone fork of systemd's elogind"
 url="https://github.com/elogind/elogind"
 arch="all"
@@ -95,6 +95,7 @@ source="https://github.com/elogind/elogind/archive/v$_upstream/elogind-v$_upstre
 	0009-sd-journal-remove-last_stat.patch
 	0010-login-Queue-session-for-garbage-collection-on-leader.patch
 	0011-turnstile-session-resolve-to-display.patch
+	0012-feralos-power-and-logout.patch
 	"
 
 build() {
@@ -169,4 +170,5 @@ dc2f6f4c20b4048bf978e188fff9fdf8667980df3b75bc744657a2073a79bd2417079a07bf0771c8
 eb556e1ca69aa0182702ac48b8d6cd1c3e97d14a4c8cf90b361dd0d1e62788728fea3a0121e7eadb0b2de358c33d0febd487d2bef33223a3b1ae409655afadfb  0009-sd-journal-remove-last_stat.patch
 788082d7a556e7b7925da9473ef242e8f8abb4f7cc26859ccd09e05040440c3cea830d77a1c7c20bbd10c646385b1953f752eb8e96b2fc772bd4b03e73d941fd  0010-login-Queue-session-for-garbage-collection-on-leader.patch
 a9aa2a2ddd8df12504f84f6d4fbe7bb205a24e726efdd185a8bb301830541565bb841c9456a0c70b7b54cb76d5dfe170bf6b4d7ae59e63d043186617cebfbbd6  0011-turnstile-session-resolve-to-display.patch
+4bd025f9753e174b50dc93602417a2c2d46f5839d0be5d34e5104a59a14f4d6a38bc947a09c875acc191febfe6f6fc993440fbb509386d7710c87186030bbbfa  0012-feralos-power-and-logout.patch
 "

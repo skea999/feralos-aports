@@ -1,0 +1,33 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# feralos-power: the single init-agnostic power layer (replaces feralos-reboot
+# and dinit-config's wrappers + elogind bridge). Ships the root helper
+# /usr/libexec/feralos-power (dinit-shutdown on dinit, /sbin/* on OpenRC) and
+# the standard command front-ends /usr/bin/{reboot,poweroff,halt,shutdown,
+# soft-reboot,systemctl} as symlinks to it. Root calls dispatch directly;
+# non-root uses loginctl (elogind + polkit). elogind 0012 invokes the helper
+# directly as root.
+pkgname=feralos-power
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS init-agnostic power helper + standard reboot/poweroff/systemctl commands"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends=""
+makedepends=""
+source="feralos-power"
+options="!check" # static shell helper, proven live by the power harness checks
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm755 "$srcdir/feralos-power" "$pkgdir/usr/libexec/feralos-power"
+	for name in reboot poweroff halt shutdown soft-reboot systemctl; do
+		install -d "$pkgdir/usr/bin"
+		ln -sf /usr/libexec/feralos-power "$pkgdir/usr/bin/$name"
+	done
+}
+sha512sums="
+91303554f3eef1345973c2b7443c88d82ba4de03ade974fd8607e2a3519280034fb77c2cfaaebddb0a051bd50a015a0fbdbead4eafe7ea0192a14952e41ffda0  feralos-power"

@@ -68,8 +68,6 @@ left-click = "dropdown:dashboard"
 border-show = true
 dropdown-lock-command = "veila lock"
 dropdown-logout-command = "niri msg action quit --skip-confirmation"
-dropdown-reboot-command = "feralos-reboot"
-dropdown-poweroff-command = "loginctl poweroff"
 
 [[bar.layout]]
 monitor = "*"

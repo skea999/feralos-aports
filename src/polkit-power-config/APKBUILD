@@ -13,7 +13,7 @@
 # Harmless under OpenRC.
 pkgname=polkit-power-config
 pkgver=0.1.0
-pkgrel=0
+pkgrel=1
 pkgdesc="FeralOS polkit rule for power actions and power-profile switching (wheel)"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -30,5 +30,5 @@ package() {
 	install -Dm644 "$srcdir/feralos-power.rules" "$pkgdir/etc/polkit-1/rules.d/49-feralos-power.rules"
 }
 sha512sums="
-afeba1aca8b709168c487b251a17d059448b5a50275adbbe8455c41d67c2cb523b041b628500639385088fd5da92648a77fd321f1e9e414a95d405e76d726aa8  feralos-power.rules
+890e2e2323d08b4dd5be5e123ae17006d1051be02e97c45b6388aa32af6ea983f3bdee8f74e928c99302c2f3b624797d64d952628cf42b5c8fc87c6c1b135c5d  feralos-power.rules
 "

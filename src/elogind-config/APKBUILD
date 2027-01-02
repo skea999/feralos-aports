@@ -1,0 +1,25 @@
+# Contributor: FeralOS <dev@feralos.org>
+# Maintainer: FeralOS <dev@feralos.org>
+# elogind-config: static /etc/elogind/logind.conf making acpid the single owner
+# of ACPI/button events (power/sleep/hibernate/lid). Installed on every desktop
+# that ships elogind; headless installs have no elogind and need no config.
+pkgname=elogind-config
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="FeralOS elogind config: ignore system buttons/lid (acpid is the single owner)"
+url="https://github.com/skea999/feralos-aports"
+arch="noarch"
+license="ISC"
+depends=""
+makedepends=""
+source="logind.conf"
+options="!check" # static config, proven live by the power harness checks
+
+build() { return 0; }
+check() { return 0; }
+
+package() {
+	install -Dm644 "$srcdir/logind.conf" "$pkgdir/etc/elogind/logind.conf"
+}
+sha512sums="
+708f7474b510fbb78f18a51a8bc3bd45202cad023e31d683bce040f793943a0be4b9353fd33c39ef19f32760a323d8f2850ea697a731bdc070964fde20700c13  logind.conf"

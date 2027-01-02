@@ -12,11 +12,11 @@
 #   - /etc/skel/.config/wayle/config.toml — the wayle session config for
 #     EVERY user (the install-time user via the skel copy at adduser —
 #     packages install BEFORE user creation — and future users). 100%
-#     static since feralos-reboot (owner decision: $HOME configs stay
-#     installer-written was REVISED 2026-11-25 — the config is static, so
-#     the skel carries it and nothing writes /home at install anymore)
-#   - the reboot command = the standalone `feralos-reboot` package (the
-#     init-agnostic wrapper; wayle-config depends on it)
+#     static (owner decision: $HOME configs stay installer-written was
+#     REVISED 2026-11-25 — the config is static, so the skel carries it and
+#     nothing writes /home at install anymore)
+#   - reboot/poweroff use Wayle's default systemctl commands via the
+#     feralos-power shim; lock/logout remain Wayle config (veila/niri)
 #   - /usr/share/niri/base.kdl — the niri STATIC base the user config
 #     includes (niri-base-config; environment minus the per-install
 #     XDG_DATA_DIRS, xwayland-satellite, the full binds set). niri >=25.11
@@ -30,12 +30,12 @@
 #     packages would collide on the same path; CI run 45301085299).
 pkgname=wayle-config
 pkgver=0.1.6
-pkgrel=2
+pkgrel=3
 pkgdesc="FeralOS niriWayle statics: greeter script, niri base.kdl, wayle session config"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
 license="ISC"
-depends="greetd-wayle-config greetd-config feralos-reboot"
+depends="greetd-wayle-config greetd-config"
 makedepends=""
 source="config.toml"
 options="!check" # static pieces, proven live by the greeter + wayle harness checks
@@ -48,4 +48,4 @@ package() {
 	install -m644 "$srcdir/config.toml" "$pkgdir/etc/skel/.config/wayle/config.toml"
 }
 sha512sums="
-688bf9af9cc003d38d253fb4e3b077846236c13dd3199ea981653d1e199b7ebe05b4115c2d0d6b99f1f01a8218808daf87ae5140a776edf0e91ac72fc88da2b0  config.toml"
+cc57b13ed21c92c58ee82fc191292c405a64fc520f483f96551d317784049759da3b28e46127812c81b4facbf209a171353e11d9fe8c849a033b0bf68537daba  config.toml"

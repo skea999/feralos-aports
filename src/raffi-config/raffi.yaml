@@ -1,8 +1,8 @@
 # FeralOS Raffi 0.26 configuration (raffi-config package; skel copy at
-# user creation). System commands wired like ashell-config: Alpine has no
-# systemctl and the FeralOS power paths differ. Commands are argument lists
-# run WITHOUT a shell (no $(whoami) etc.); unset entries keep Raffi defaults
-# (display_off/ logout use the detected niri compositor commands).
+# user creation). Only the niri-specific lock override remains (logind's
+# lock-session is a no-op here) plus hiding unsupported hibernate; reboot /
+# poweroff / suspend / logout use Raffi's standard defaults through the
+# feralos-power systemctl shim and the compositor.
 version: 1
 # desktop-settings (dsctl theming apply) requires a general mapping to parse
 # and rewrite the managed theme keys; Raffi itself defaults every field.
@@ -13,7 +13,4 @@ addons:
     trigger: sys
     commands:
       lock: [veila, lock]
-      suspend: [loginctl, suspend]
-      reboot: [feralos-reboot]
-      shutdown: [loginctl, poweroff]
     hide: [hibernate]

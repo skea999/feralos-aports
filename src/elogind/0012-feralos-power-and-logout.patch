@@ -1,0 +1,61 @@
+diff --git a/src/login/logind-dbus.c b/src/login/logind-dbus.c
+index e527dfc..1a889d9 100644
+--- a/src/login/logind-dbus.c
++++ b/src/login/logind-dbus.c
+@@ -1925,15 +1925,23 @@ static int elogind_run_helper( Manager* m, const char* helper, const char* arg_v
+         if ( m->allow_poweroff_interrupts )
+                 (void) send_prepare_for(m, handle_action_lookup(HANDLE_POWEROFF), true );
+ 
+-        r = safe_fork( helper, FORK_RESET_SIGNALS | FORK_REOPEN_LOG, &m->tool_fork_pid );
++        /* FeralOS: route the action through the init-aware helper instead of
++         * exec'ing the configured busybox path (/sbin/reboot, ...). The helper
++         * dispatches to dinit-shutdown on dinit and to /sbin/* on OpenRC, so
++         * loginctl power actions work on both inits and no longer race with a
++         * second poweroff helper. `helper` stays in the signature for the
++         * upstream call sites; the verb is the actual action. */
++        (void) helper;
++
++        r = safe_fork( "feralos-power", FORK_RESET_SIGNALS | FORK_REOPEN_LOG, &m->tool_fork_pid );
+ 
+         if ( r < 0 )
+-                return log_error_errno( errno, "Failed to fork run %s: %m", helper );
++                return log_error_errno( errno, "Failed to fork /usr/libexec/feralos-power %s: %m", arg_verb );
+ 
+         if ( 0 == r ) {
+                 /* Child */
+-                execlp( helper, helper, NULL );
+-                log_error_errno( errno, "Failed to execute %s: %m", helper );
++                execl( "/usr/libexec/feralos-power", "/usr/libexec/feralos-power", arg_verb, (char*) NULL );
++                log_error_errno( errno, "Failed to execute /usr/libexec/feralos-power %s: %m", arg_verb );
+                 _exit( EXIT_FAILURE );
+         }
+ 
+diff --git a/src/login/logind-session-dbus.c b/src/login/logind-session-dbus.c
+index c2b718f..d27ebaa 100644
+--- a/src/login/logind-session-dbus.c
++++ b/src/login/logind-session-dbus.c
+@@ -18,6 +18,7 @@
+ #include "logind-session-device.h"
+ #include "logind-session.h"
+ #include "logind-user-dbus.h"
++#include "logind-user.h"
+ #include "logind.h"
+ #include "missing_capability.h"
+ #include "path-util.h"
+@@ -174,7 +175,15 @@ int bus_session_method_terminate(sd_bus_message *message, void *userdata, sd_bus
+ 
+         log_debug_elogind("UID %u called dbus method 'terminate' on session %s",
+                           s->user->user_record->uid, s->id);
+-        r = session_stop(s, /* force = */ true);
++        /* FeralOS: turnstile registers the shared user-manager session as its
++         * own logind session. Terminating that session must log the user out
++         * (terminate the user's sessions, including the display session),
++         * otherwise only the connection-manager session is stopped and the
++         * compositor keeps running. */
++        if (s->service && streq(s->service, "turnstiled"))
++                r = user_stop(s->user, /* force = */ true);
++        else
++                r = session_stop(s, /* force = */ true);
+         if (r < 0)
+                 return r;
+ 

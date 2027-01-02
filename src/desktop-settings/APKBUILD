@@ -5,6 +5,9 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.79.1 (r0): set Wayland app_id/WM_CLASS desktop-settings, StartupWMClass,
+# intrinsic icon size, and hicolor-icon-theme runtime dependency so the ashell
+# Dock resolves the desktop-settings icon.
 # v0.79.0 (r0): awww resize mode dropdown/preference (crop/fit/stretch/no)
 # in both awww sections, Niri startup --resize, and CLI parity.
 # v0.78.0 (r0): log-notify integration (userspace-only config editor,
@@ -28,13 +31,13 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.79.0
+pkgver=0.79.1
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
 arch="x86_64"
 license="GPL-3.0-or-later"
-depends=""
+depends="hicolor-icon-theme"
 makedepends="cargo pkgconf"
 options="!check" # the workspace tests = the fixtures/taplo layers; the binary smoke = the GUI launch
 source="https://github.com/skea999/desktop-settings/archive/refs/tags/v$pkgver/desktop-settings-$pkgver.tar.gz"
@@ -89,4 +92,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="25e95b839b85745a9aa214e47ae5d6bb73dc29bc261b988068d9ddc7349d6cdf8f233164d9ab12ab6894bbfed276b0dded47d0c737817bd3bc802c36e4c6593d  desktop-settings-0.79.0.tar.gz"
+sha512sums="96cf202d234415665ab92da453ae68f652209a7280188d4ba13e8265bf2c469932c8046719304c1c4dcd5e954a4f5924fec9847f383ba3481c94f11c4ec28053  desktop-settings-0.79.1.tar.gz"

@@ -46,7 +46,7 @@
 # for both DEs; owner rule: aesthetic merges).
 pkgname=dux-config
 pkgver=0.3.2
-pkgrel=3
+pkgrel=4
 pkgdesc="FeralOS niri (DMS) statics: greeter script, niri base.kdl, /etc/xdg global defaults, skel seeds"
 url="https://github.com/skea999/feralos-aports"
 arch="noarch"
@@ -73,7 +73,7 @@ package() {
 	install -Dm644 "$srcdir/xdg-terminals.list" "$pkgdir/etc/xdg/xdg-terminals.list"
 }
 sha512sums="
-2d05ec5926ac37be7ead4cc038406a6970dbb10ec6372bcffb43bb6498745ad3cce8b330d575d8bb33a628c2ceb5bc85d89acbd00812136d798b758c67eb1f36  niri-base.kdl
+761e5b141e62bd5e84ca1f92547569ef354ec93fca25f6f39cc1e7035ea166cc7f20478fbec96cc440c08026d9001031c9d38a51ae53652f4ae57a34b623e39d  niri-base.kdl
 31886a632689055418afc7a6db33722cb46ffcba6403ddd4e4b916dba43bc77605424cd03737b5115345c2d9a0729d892dcafcb65d18dbee85c1cf70a4a315c1  mimeapps.list
 4adc50c4c87e1571fd12ebd5f8f26bea8524588a6f343e092f1f8226b905ecb2be2f5b530bceda6e8a6002fcfeccd18db720a74ce97dc3e9797fc3f4e43640ed  xdg-terminals.list
 d3b26f699f081efdc222f3fd2e417a9edf0d015969934488064dcc14226b784bc5d059ae88b0e641b004ae19b0abe781541cbca9c42cc0527924b2e6c3472bc4  skel-settings.json

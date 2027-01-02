@@ -29,6 +29,14 @@ environment {
 // overlay is wanted (user request; shows the keybind cheatsheet at login).
 // Do not add a skip block.
 
+// Power button is owned by acpid + feralos-power (ADR-026). niri otherwise
+// hardcodes KEY_XF86PowerOff -> Action::PowerKeySuspend (D-Bus Manager.Suspend)
+// and takes a logind handle-power-key block inhibitor; on a hypervisor power
+// button that races acpid's dinit-poweroff and suspends the guest mid-shutdown.
+input {
+    disable-power-key-handling
+}
+
 // --- XWayland for X11 apps ---
 xwayland-satellite {
     path "xwayland-satellite"

@@ -5,6 +5,11 @@
 # from $XDG_CONFIG_HOME + the SYSTEM greeter files (/etc/greetd/
 # {config,regreet}.toml via privilege elevation). TAG-PINNED per the
 # source-pinning policy (sha512 = the integrity guard).
+# v0.80.0 (r0): COSMIC-style window controls + generated cosmic icon theme,
+# KDE foreground/header parity, and app theming fixes (Alacritty CSD variant,
+# LibreOffice LibreOfficeTheme, LocalSend Flatpak prefs/GTK3 chrome, Logseq
+# global-config CSS, Thunderbird/Waterfox chrome tokens, standard color-scheme
+# GSetting).
 # v0.79.1 (r0): set Wayland app_id/WM_CLASS desktop-settings, StartupWMClass,
 # intrinsic icon size, and hicolor-icon-theme runtime dependency so the ashell
 # Dock resolves the desktop-settings icon.
@@ -31,7 +36,7 @@
 # 644 fix are GONE; two new standalone validators (raffi, greetd) join the
 # bin set, mirroring the upstream release-package.sh layout.
 pkgname=desktop-settings
-pkgver=0.79.1
+pkgver=0.80.0
 pkgrel=0
 pkgdesc="FeralOS desktop settings GUI (ashell/niri/veila/stasis/raffi + the greetd greeter files)"
 url="https://github.com/skea999/desktop-settings"
@@ -92,4 +97,4 @@ package() {
 		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
-sha512sums="96cf202d234415665ab92da453ae68f652209a7280188d4ba13e8265bf2c469932c8046719304c1c4dcd5e954a4f5924fec9847f383ba3481c94f11c4ec28053  desktop-settings-0.79.1.tar.gz"
+sha512sums="7ab5818bf63de5d2f5ec52e7500692e01356fbe7c76cd58a70f1d9f984a2d3641afd6991de7a7a15aada01914240b5bee44192a2bd37a1edfd2fddc54ca39aac  desktop-settings-0.80.0.tar.gz"

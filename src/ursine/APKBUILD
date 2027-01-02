@@ -56,8 +56,10 @@
 # while the GUI binary links GPL-3.0-or-later crates (THIRD-PARTY-NOTICES.md +
 # LICENSES/GPL-3.0-or-later.txt shipped under /usr/share/licenses/ursine).
 # Responsive wide/compact/narrow shell (64 px icon rail below 900 px), child
-# windows, complete self-contained generated GTK3/GTK4 gtk.css palette (v0.51.3)
-# and reliable window-size refresh on open/focus (v0.51.4). No new system
+# windows, StartupWMClass org.feralos.Ursine, complete self-contained generated GTK3/GTK4 gtk.css palette (v0.51.3)
+# and reliable window-size refresh on open/focus (v0.51.4). v0.51.5 restores the
+# iced window application_id org.feralos.Ursine so the ashell Dock resolves the
+# icon. No new system
 # build deps; service files unchanged.
 # v0.50.0 (wire protocol still v7; main now carries a -dev version between
 # tags, so a build from an untagged commit never reports a release number):
@@ -101,7 +103,7 @@
 # plus the -crt-static=off rustflag: dynamic musl, the GUI links
 # libxkbcommon dynamically).
 pkgname=ursine
-pkgver=0.51.4
+pkgver=0.51.5
 pkgrel=0
 pkgdesc="FeralOS control center: shadow-authenticated root daemon + iced GUI client"
 url="https://github.com/skea999/ursine"
@@ -253,7 +255,7 @@ package() {
 }
 
 sha512sums="
-10191df7c23d07c6ca9c897d8adc3e9c0c6ff4f94db1a7f76237bf48d553bcb4627c8271e4b09de0414308de8e7759da153df8e94bff318a53b04204b6334a99  ursine-v0.51.4.tar.gz
+31a325912ed52baebe1226ddd9bfaa43d65876bd1399c29bf2e363343c6eca84bd7ceeb8c3246bfe4a2edcdbf7b36872eeda7df198de11b35cabf8ecb2b54c93  ursine-v0.51.5.tar.gz
 076dcc24d4a86ffb207668b08b1c908a2b8e874f9702293c7dd618a0c70753971fd82ef36e55cfa133cce243540a4a7fd02281bb17992778d4c1d9f7f58d67be  ursined.dinit
 0c579b35c886812e935848b66bb9951945e4cf13025ad52175ded5329ad4f3590f0980e2e111a3ede85dac7824eddeffc5ade5ae2140d2da99528fb21e36c705  ursined.script
 c00cac245ceb52886690e0c139f086c0fe4367b75dd5b9abd200701631f32ae56b7b682d247910c0fd32f2ad7fe51e9d30e7c7a08f581eb985a45acafee8ca9b  ursined.conf

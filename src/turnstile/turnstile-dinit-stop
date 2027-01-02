@@ -1,0 +1,48 @@
+#!/bin/sh
+# FeralOS dinit stop-command for turnstiled (ADR-026). Mirrors the OpenRC
+# turnstiled.initd stop(): end the supervised user sessions FIRST, while
+# dbus/elogind are still up, so their PAM close reaches elogind and
+# /run/user is freed. Without this, dinit signals only turnstiled; its
+# user-dinit SIGTERM wait can loop for minutes and hang system shutdown.
+for udir in /run/user/*; do
+	[ -d "$udir" ] || continue
+	uid=${udir##*/}
+	case "$uid" in ''|*[!0-9]*) continue ;; esac
+	pkill -TERM -u "$uid" 2>/dev/null || :
+done
+
+# Bounded grace for the user manager/session to exit, then force stragglers.
+i=0
+while [ "$i" -lt 30 ]; do
+	alive=0
+	for p in /proc/[0-9]*; do
+		[ -r "$p/status" ] || continue
+		u=$(sed -n 's/^Uid:[[:space:]]*\([0-9]*\).*/\1/p' "$p/status" 2>/dev/null)
+		case "$u" in ''|0) continue ;; esac
+		for udir in /run/user/*; do
+			[ -d "$udir" ] || continue
+			[ "${udir##*/}" = "$u" ] && { alive=1; break; }
+		done
+		[ "$alive" = 1 ] && break
+	done
+	[ "$alive" = 0 ] && break
+	sleep 0.1
+	i=$((i + 1))
+done
+
+for udir in /run/user/*; do
+	[ -d "$udir" ] || continue
+	uid=${udir##*/}
+	case "$uid" in ''|*[!0-9]*) continue ;; esac
+	pkill -KILL -u "$uid" 2>/dev/null || :
+done
+
+# dinit runs stop-command instead of signalling the daemon: stop it here.
+for p in $(pidof turnstiled); do kill -TERM "$p"; done
+i=0
+while [ "$i" -lt 50 ] && pidof turnstiled >/dev/null 2>&1; do
+	sleep 0.1
+	i=$((i + 1))
+done
+for p in $(pidof turnstiled); do kill -KILL "$p"; done
+exit 0

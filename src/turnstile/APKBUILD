@@ -37,7 +37,7 @@
 _upstream=0.1.11
 pkgname=turnstile
 pkgver=989.$_upstream
-pkgrel=9
+pkgrel=10
 pkgdesc="Independent session/login tracker"
 url="https://github.com/chimera-linux/turnstile"
 arch="all"
@@ -52,6 +52,7 @@ subpackages="$pkgname-doc $pkgname-openrc"
 source="$pkgname-$_upstream.tar.gz::https://github.com/chimera-linux/turnstile/archive/refs/tags/v$_upstream.tar.gz
 	turnstiled.initd
 	turnstiled.confd
+	turnstile-dinit-stop
 	"
 options="!check" # no tests
 # tarball dir follows the UPSTREAM version, not our 989.<upstream> pkgver
@@ -89,6 +90,12 @@ package() {
 	# elogind's dinit unit carries the OpenRC initd name (elogind, ADR-010
 	# R1 amendment).
 	printf 'depends-on: elogind\n' >> "$pkgdir"/etc/dinit.d/turnstiled
+	# Shutdown: end user sessions before turning off turnstiled (mirrors
+	# the OpenRC initd stop()); without this, dinit's SIGTERM to turnstiled
+	# can wait on user-dinit teardown and hang system shutdown (ADR-026).
+	# stop-command REPLACES dinit's own signal; the script stops turnstiled.
+	install -Dm755 "$srcdir"/turnstile-dinit-stop "$pkgdir"/usr/libexec/turnstile-dinit-stop
+	printf 'stop-command = /usr/libexec/turnstile-dinit-stop\nstop-timeout = 30\n' >> "$pkgdir"/etc/dinit.d/turnstiled
 	# OpenRC side (the default_openrc splitfunc moves these into the
 	# turnstile-openrc subpackage): same daemon, same dinit user backend.
 	install -Dm755 "$srcdir"/turnstiled.initd "$pkgdir"/etc/init.d/turnstiled
@@ -99,4 +106,4 @@ sha512sums="
 dc53396e3fe4eb2155d1d10680e22696f69f57a2b345fac541671618a8db9a7c24cf937ae4454598aa67c025da698d4bc14dc34b2b77b59b53328c157315b92c  turnstile-0.1.11.tar.gz
 da79f4689fede34f4894d2e664adaf9d5818223eae549b0aeacb51ea6e5394c13d27005dc15ea73d3d97c9090a210f57256d539941cd55717f6d98a5de73374e  turnstiled.initd
 4798d04b707e3b44467c1e75481a5123dbf4755ef1bdd09ac31d180762f67085a7030c4ba7d1f27b1ef30910785d8739375a730f32647c7d554142fac4d6b824  turnstiled.confd
-"
+f0b656d787d890145b9ac621165288d638778e04e8ed890d015bff4e84a93af929e047f56adc57609db40c10905ba89df5a69f320430bd51a8b7beed458fa5b7  turnstile-dinit-stop"
